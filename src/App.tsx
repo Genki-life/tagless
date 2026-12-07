@@ -1,0 +1,992 @@
+import React, { useEffect, useState } from 'react';
+import { Compass, MessageCircle, User, Plus, RotateCcw, X } from 'lucide-react';
+import {
+  ChatThread,
+  CommentItem,
+  FeedCard,
+  FeedFilter,
+  HistoryDiveCard,
+  MainTab,
+  RadarCandidate,
+  RarityResult,
+  UserProfile,
+  ViewMode,
+} from './types';
+import {
+  INITIAL_FEEDS,
+  INITIAL_HISTORY_DIVES,
+  INITIAL_RADAR,
+  INITIAL_THREADS,
+  INITIAL_USER,
+} from './data/seedData';
+import { generateSimulatedReply } from './utils/scoring';
+import { FeedView } from './components/FeedView';
+import { DailyDiveDrawer } from './components/DailyDiveDrawer';
+import { ScorecardModal } from './components/ScorecardModal';
+import { DetailModal } from './components/DetailModal';
+import { PublishModal } from './components/PublishModal';
+import { MessagesView } from './components/MessagesView';
+import { BombPartyModal } from './components/BombPartyModal';
+import { ProfileView } from './components/ProfileView';
+import { PanoramaView } from './components/PanoramaView';
+
+const STORAGE_KEY = 'deepchoice_v4_local_state';
+
+interface PersistedState {
+  cards: FeedCard[];
+  threads: ChatThread[];
+  radar: RadarCandidate[];
+  historyDives: HistoryDiveCard[];
+  user: UserProfile;
+  diveResult: RarityResult | null;
+}
+
+function loadState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return JSON.parse(raw) as PersistedState;
+    }
+  } catch {
+    // fallback
+  }
+  return {
+    cards: INITIAL_FEEDS,
+    threads: INITIAL_THREADS,
+    radar: INITIAL_RADAR,
+    historyDives: INITIAL_HISTORY_DIVES,
+    user: INITIAL_USER,
+    diveResult: null,
+  };
+}
+
+export const App: React.FC = () => {
+  const initial = loadState();
+  const [viewMode, setViewMode] = useState<ViewMode>('single');
+  const [mainTab, setMainTab] = useState<MainTab>('explore');
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
+  const [activeCardIdx, setActiveCardIdx] = useState(0);
+
+  const [cards, setCards] = useState<FeedCard[]>(initial.cards);
+  const [threads, setThreads] = useState<ChatThread[]>(initial.threads);
+  const [radar, setRadar] = useState<RadarCandidate[]>(initial.radar);
+  const [historyDives, setHistoryDives] = useState<HistoryDiveCard[]>(initial.historyDives);
+  const [user, setUser] = useState<UserProfile>(initial.user);
+  const [diveResult, setDiveResult] = useState<RarityResult | null>(initial.diveResult);
+
+  // Overlays & Active selections
+  const [showDiveDrawer, setShowDiveDrawer] = useState(false);
+  const [showScorecard, setShowScorecard] = useState(false);
+  const [detailCardId, setDetailCardId] = useState<string | null>(null);
+  const [showPublish, setShowPublish] = useState(false);
+  const [showBombParty, setShowBombParty] = useState(false);
+  const [showReceiptVictims, setShowReceiptVictims] = useState(false);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const payload: PersistedState = { cards, threads, radar, historyDives, user, diveResult };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota errors
+    }
+  }, [cards, threads, radar, historyDives, user, diveResult]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((curr) => (curr === msg ? null : curr));
+    }, 2400);
+  };
+
+  const handleReset = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setCards(INITIAL_FEEDS);
+    setThreads(INITIAL_THREADS);
+    setRadar(INITIAL_RADAR);
+    setHistoryDives(INITIAL_HISTORY_DIVES);
+    setUser(INITIAL_USER);
+    setDiveResult(null);
+    setActiveCardIdx(0);
+    setFeedFilter('all');
+    setDetailCardId(null);
+    setActiveThreadId(null);
+    setShowDiveDrawer(false);
+    setShowScorecard(false);
+    setShowPublish(false);
+    setShowBombParty(false);
+    setMainTab('explore');
+    showToast('已重置为初始演示状态');
+  };
+
+  const filteredCards = cards.filter((c) => {
+    if (feedFilter === 'all') return true;
+    return c.type === feedFilter;
+  });
+
+  const detailCard = detailCardId ? cards.find((c) => c.id === detailCardId) || null : null;
+  const totalUnread = threads.reduce((acc, t) => acc + t.unread, 0);
+
+  // Vote in-place (投票不秒切原则)
+  const handleVote = (cardId: string, vote: 'buy' | 'skip') => {
+    setCards((prev) =>
+      prev.map((c) => {
+        if (c.id !== cardId) return c;
+        const already = c.userVote;
+        if (already === vote) return c;
+        const buyVotes = c.buyVotes + (vote === 'buy' ? 1 : already === 'buy' ? -1 : 0);
+        const skipVotes = c.skipVotes + (vote === 'skip' ? 1 : already === 'skip' ? -1 : 0);
+        const hasMe = c.avatars.some((a) => a.char === user.avatarChar);
+        const nextAvatars = hasMe
+          ? c.avatars.map((a) => (a.char === user.avatarChar ? { ...a, stance: vote } : a))
+          : [...c.avatars.slice(0, 4), { char: user.avatarChar, bg: '#111318', text: '#FFFFFF', stance: vote }];
+        return { ...c, buyVotes, skipVotes, userVote: vote, avatars: nextAvatars };
+      })
+    );
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 10 }));
+    showToast('已表态 · +10 清醒值');
+  };
+
+  const handleToggleGroupStance = (cardId: string) => {
+    const target = cards.find((c) => c.id === cardId);
+    if (!target) return;
+    handleVote(cardId, target.userVote === 'buy' ? 'skip' : 'buy');
+  };
+
+  const handleResonateReceipt = (cardId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id === cardId && !c.userResonated
+          ? { ...c, resonateCount: (c.resonateCount || 412) + 1, userResonated: true }
+          : c
+      )
+    );
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 10 }));
+    setShowReceiptVictims(true);
+    showToast('共鸣成功！找到同款踩坑冤种 +10 清醒值');
+  };
+
+  const handleDiveSubmit = (res: RarityResult) => {
+    setDiveResult(res);
+    setShowDiveDrawer(false);
+    setUser((u) => ({
+      ...u,
+      clarityPoints: u.clarityPoints + res.points,
+      maxDepth: Math.max(u.maxDepth, res.depthMeters),
+      totalDiveKm: Number((u.totalDiveKm + res.depthMeters / 1000).toFixed(1)),
+    }));
+    setHistoryDives((prev) => [
+      {
+        id: `hd-today-${Date.now()}`,
+        dateLabel: '今日',
+        category: '居家家电',
+        depthMeters: res.depthMeters,
+        percentileText: res.percentileText,
+        percentileNum: res.percentileNum,
+        rankTitle: res.rankTitle,
+        tier: res.tier,
+        surfaceColor: '#EBF0FC',
+      },
+      ...prev,
+    ]);
+    showToast(`下潜 ${res.depthMeters.toLocaleString()}m · +${res.points} 清醒值`);
+  };
+
+  const handleCopyEmojiCard = () => {
+    if (!diveResult) return;
+    const tierIcon: Record<string, string> = {
+      plankton: '🫧',
+      too_clever: '🤡',
+      schooler: '🐟',
+      rare: '🦑',
+      deep_cut: '🏮',
+      krillion: '🌟',
+    };
+    const str = `潜流购物深潜 #042 | ${diveResult.depthMeters.toLocaleString()}m (${diveResult.percentileText}) ${
+      tierIcon[diveResult.tier] || '🏮'
+    }\n来测测你的消费清醒度比我深几米 👉 deepchoice.app/#invite`;
+    navigator.clipboard?.writeText(str).catch(() => {});
+    showToast('已复制零剧透战绩串');
+  };
+
+  const handleNominateAnswer = () => {
+    if (!diveResult || diveResult.nominated) return;
+    setDiveResult({ ...diveResult, nominated: true });
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 50 }));
+    showToast('已提名入库 · 审核奖励 +50 清醒值');
+  };
+
+  const openOrCreateDm = (opts: {
+    name: string;
+    char: string;
+    bg: string;
+    relationTag: string;
+    aiContext: string;
+    icebreakers: string[];
+    kind?: 'dm' | 'emergency';
+  }) => {
+    const existing = threads.find((t) => t.title === opts.name && t.kind === (opts.kind || 'dm'));
+    if (existing) {
+      setThreads((prev) => prev.map((t) => (t.id === existing.id ? { ...t, unread: 0 } : t)));
+      setActiveThreadId(existing.id);
+    } else {
+      const newThread: ChatThread = {
+        id: `dm-${Date.now()}`,
+        kind: opts.kind || 'dm',
+        title: opts.name,
+        subtitle: opts.relationTag,
+        avatarChar: opts.char,
+        avatarBg: opts.bg,
+        unread: 0,
+        lastTime: '刚刚',
+        relationTag: opts.relationTag,
+        aiContext: opts.aiContext,
+        icebreakers: opts.icebreakers,
+        isBuddy: false,
+        unrepliedCount: 0,
+        partnerReplied: false,
+        emergencyMinutesLeft: opts.kind === 'emergency' ? 15 : undefined,
+        messages: [
+          {
+            id: `init-${Date.now()}`,
+            sender: 'other',
+            senderName: opts.name,
+            senderChar: opts.char,
+            senderBg: opts.bg,
+            text:
+              opts.kind === 'emergency'
+                ? `你好，我是${opts.name}。把你想买的具体型号、预算和使用频率发我，15 分钟内帮你算出值不值！`
+                : `哈喽！看到我们的消费观刚好同频，最近有在纠结什么想拔草的吗？`,
+            time: '刚刚',
+          },
+        ],
+      };
+      setThreads((prev) => [newThread, ...prev]);
+      setActiveThreadId(newThread.id);
+    }
+    setDetailCardId(null);
+    setShowScorecard(false);
+    setShowReceiptVictims(false);
+    setMainTab('messages');
+  };
+
+  const handleOpenGroup = (groupId?: string) => {
+    const targetId = groupId || 'grp-headphones';
+    setThreads((prev) => prev.map((t) => (t.id === targetId ? { ...t, unread: 0 } : t)));
+    setDetailCardId(null);
+    setMainTab('messages');
+    setActiveThreadId(targetId);
+  };
+
+  const handleCallEmergency = (card: FeedCard) => {
+    if (user.clarityPoints < 20) {
+      showToast('清醒值不足 20，参与投票或答题即可赚取');
+      return;
+    }
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints - 20 }));
+    openOrCreateDm({
+      name: '冷面阿哲',
+      char: '哲',
+      bg: '#111318',
+      kind: 'emergency',
+      relationTag: `${card.category} 1v1 急诊`,
+      aiContext: `15 分钟大额消费急诊：围绕「${card.title} ¥${card.price?.toLocaleString()}」一对一避坑`,
+      icebreakers: [`帮我看下「${card.title}」值不值`, '有没有 1/3 价格的硬核平替？'],
+    });
+    showToast('已消耗 20 清醒值 · 接通数码鉴宝师');
+  };
+
+  const handleAddComment = (
+    cardId: string,
+    payload: { stance: 'buy' | 'skip' | 'dupe'; content: string; dupeName?: string; dupePrice?: number }
+  ) => {
+    const newComment: CommentItem = {
+      id: `cm-${Date.now()}`,
+      author: user.name,
+      avatarChar: user.avatarChar,
+      avatarBg: '#111318',
+      badge: `${user.rankTitle} · 帮省¥${user.helpedSavedAmount.toLocaleString()}`,
+      stance: payload.stance,
+      content: payload.content,
+      dupeName: payload.dupeName,
+      dupePrice: payload.dupePrice,
+      likes: 1,
+      clicheCount: 0,
+      time: '刚刚',
+    };
+    setCards((prev) =>
+      prev.map((c) => (c.id === cardId ? { ...c, comments: [newComment, ...c.comments] } : c))
+    );
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 15 }));
+    showToast('审判理由已发布 · +15 清醒值');
+  };
+
+  const handleAddAuthorUpdate = (cardId: string, text: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id === cardId
+          ? { ...c, authorUpdates: [...c.authorUpdates, { id: `u-${Date.now()}`, time: '刚刚', text }] }
+          : c
+      )
+    );
+    showToast('已追加作者补充');
+  };
+
+  const handleSettleCard = (cardId: string, outcome: 'saved' | 'bought_happy' | 'regret') => {
+    const target = cards.find((c) => c.id === cardId);
+    const amount = target?.price || 1000;
+    const labelMap = {
+      saved: `已听劝省下 ¥${amount.toLocaleString()}`,
+      bought_happy: '已拔草真香',
+      regret: '踩坑预警',
+    };
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id === cardId
+          ? {
+              ...c,
+              settlement: { outcome, label: labelMap[outcome], amount, note: '', date: '今日结案' },
+            }
+          : c
+      )
+    );
+    if (outcome === 'saved') {
+      setUser((u) => ({
+        ...u,
+        clarityPoints: u.clarityPoints + 30,
+        helpedSavedAmount: u.helpedSavedAmount + amount,
+      }));
+      showToast(`已结案省下 ¥${amount.toLocaleString()} · 计入省钱账本`);
+    } else {
+      setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 20 }));
+      showToast('已提交买后结案回执 · +20 清醒值');
+    }
+  };
+
+  const handleLikeComment = (cardId: string, commentId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id !== cardId
+          ? c
+          : {
+              ...c,
+              comments: c.comments.map((cm) =>
+                cm.id === commentId
+                  ? { ...cm, liked: !cm.liked, likes: cm.likes + (cm.liked ? -1 : 1) }
+                  : cm
+              ),
+            }
+      )
+    );
+  };
+
+  const handleAwardGodAdvice = (cardId: string, commentId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id !== cardId
+          ? c
+          : {
+              ...c,
+              comments: c.comments.map((cm) => ({
+                ...cm,
+                isGodAdvice: cm.id === commentId,
+              })),
+            }
+      )
+    );
+    showToast('已授予「千里挑一神建议」· 可点右侧找 TA 聊聊');
+  };
+
+  const handleMarkCliche = (cardId: string, commentId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id !== cardId
+          ? c
+          : {
+              ...c,
+              comments: c.comments.map((cm) =>
+                cm.id === commentId
+                  ? {
+                      ...cm,
+                      markedCliche: !cm.markedCliche,
+                      clicheCount: cm.clicheCount + (cm.markedCliche ? -1 : 1),
+                    }
+                  : cm
+              ),
+            }
+      )
+    );
+  };
+
+  const handlePublishCard = (newCard: FeedCard) => {
+    setCards((prev) => [prev[0], newCard, ...prev.slice(1)]);
+    setShowPublish(false);
+    setFeedFilter('all');
+    setMainTab('explore');
+    setActiveCardIdx(1);
+    showToast('已发布并插入探索流首位心愿位');
+  };
+
+  const handleAbortWithClarity = (savedAmount: number) => {
+    setShowPublish(false);
+    setUser((u) => ({
+      ...u,
+      clarityPoints: u.clarityPoints + 30,
+      helpedSavedAmount: u.helpedSavedAmount + savedAmount,
+    }));
+    showToast(`成功拔草省下 ¥${savedAmount.toLocaleString()} · +30 清醒值`);
+  };
+
+  const handleSendMessage = (threadId: string, text: string) => {
+    const target = threads.find((t) => t.id === threadId);
+    if (!target) return;
+    const msgId = `m-${Date.now()}`;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              subtitle: text,
+              lastTime: '刚刚',
+              unrepliedCount: t.kind === 'dm' && !t.isBuddy && !t.partnerReplied ? t.unrepliedCount + 1 : t.unrepliedCount,
+              messages: [
+                ...t.messages,
+                {
+                  id: msgId,
+                  sender: 'me',
+                  senderName: user.name,
+                  senderChar: user.avatarChar,
+                  senderBg: '#111318',
+                  text,
+                  time: '刚刚',
+                },
+              ],
+            }
+          : t
+      )
+    );
+
+    // Simulated natural reply after 800ms (except on 周屿 first 2 msgs so user can test 3-msg guard if desired; replies on 1st for buddies/groups)
+    const shouldReplyImmediately = target.isBuddy || target.kind !== 'dm' || target.title !== '周屿';
+    if (shouldReplyImmediately) {
+      window.setTimeout(() => {
+        const reply = generateSimulatedReply(target.title, text);
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id === threadId
+              ? {
+                  ...t,
+                  subtitle: reply,
+                  partnerReplied: true,
+                  unrepliedCount: 0,
+                  messages: [
+                    ...t.messages,
+                    {
+                      id: `r-${Date.now()}`,
+                      sender: 'other',
+                      senderName: t.kind === 'group' ? '林溪' : t.title,
+                      senderChar: t.kind === 'group' ? '溪' : t.avatarChar,
+                      senderBg: t.kind === 'group' ? '#F59E3F' : t.avatarBg,
+                      text: reply,
+                      time: '刚刚',
+                    },
+                  ],
+                }
+              : t
+          )
+        );
+      }, 750);
+    }
+  };
+
+  const handleSendProductCard = (threadId: string, title: string, price: number) => {
+    const msgId = `pc-${Date.now()}`;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              messages: [
+                ...t.messages,
+                {
+                  id: msgId,
+                  sender: 'me',
+                  senderName: user.name,
+                  senderChar: user.avatarChar,
+                  senderBg: '#111318',
+                  richCard: { kind: 'product_vote', title, price },
+                  time: '刚刚',
+                },
+              ],
+            }
+          : t
+      )
+    );
+    window.setTimeout(() => {
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === threadId
+            ? {
+                ...t,
+                partnerReplied: true,
+                unrepliedCount: 0,
+                messages: t.messages.map((m) =>
+                  m.id === msgId && m.richCard
+                    ? {
+                        ...m,
+                        richCard: {
+                          ...m.richCard,
+                          partnerVote: 'skip',
+                          partnerReason: `这款实测吃灰率超高！建议先用 ¥89 平替试水，立省 ¥${Math.max(100, price - 89)}。`,
+                        },
+                      }
+                    : m
+                ),
+              }
+            : t
+        )
+      );
+    }, 800);
+  };
+
+  const handleSendQuizCard = (threadId: string) => {
+    const msgId = `qz-${Date.now()}`;
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              messages: [
+                ...t.messages,
+                {
+                  id: msgId,
+                  sender: 'me',
+                  senderName: user.name,
+                  senderChar: user.avatarChar,
+                  senderBg: '#111318',
+                  richCard: {
+                    kind: 'mini_quiz',
+                    title: '周末突然多出 ¥500 闲钱，你会？',
+                    options: ['存起来等大促再花', '只花 ¥100 吃顿好的，剩下存着', '立刻清掉购物车里的心愿单'],
+                  },
+                  time: '刚刚',
+                },
+              ],
+            }
+          : t
+      )
+    );
+  };
+
+  const handleAnswerQuizCard = (threadId: string, msgId: string, choice: string) => {
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              messages: t.messages.map((m) =>
+                m.id === msgId && m.richCard
+                  ? {
+                      ...m,
+                      richCard: {
+                        ...m.richCard,
+                        userChoice: choice,
+                        partnerChoice: '只花 ¥100 吃顿好的，剩下存着',
+                        matchPct: choice.includes('100') ? 98 : 92,
+                      },
+                    }
+                  : m
+              ),
+            }
+          : t
+      )
+    );
+  };
+
+  const handleSendBuddyInvite = (threadId: string) => {
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId && !t.isBuddy
+          ? {
+              ...t,
+              isBuddy: true,
+              sharedSaved: (t.sharedSaved || 0) + 500,
+              partnerReplied: true,
+              unrepliedCount: 0,
+              messages: [
+                ...t.messages,
+                {
+                  id: `bd-${Date.now()}`,
+                  sender: 'me',
+                  senderName: user.name,
+                  senderChar: user.avatarChar,
+                  senderBg: '#111318',
+                  richCard: {
+                    kind: 'buddy_invite',
+                    title: `邀请 ${t.title} 结为长期消费守门搭子`,
+                    accepted: true,
+                    savedBonus: 500,
+                  },
+                  time: '刚刚',
+                },
+              ],
+            }
+          : t
+      )
+    );
+    showToast('已互认长期消费守门搭子！');
+  };
+
+  const handleRedeem = (item: 'boost' | 'emergency' | 'pk', cost: number) => {
+    if (user.clarityPoints < cost) return;
+    setUser((u) => ({
+      ...u,
+      clarityPoints: u.clarityPoints - cost,
+      boostCards: u.boostCards + (item === 'boost' ? 1 : 0),
+      emergencyTickets: u.emergencyTickets + (item === 'emergency' ? 1 : 0),
+      pkCards: u.pkCards + (item === 'pk' ? 1 : 0),
+    }));
+    showToast(`兑换成功 · 消耗 ${cost} 清醒值`);
+  };
+
+  const hideBottomNav = Boolean(activeThreadId || detailCard || showPublish || showBombParty);
+
+  return (
+    <div className="h-screen w-screen overflow-hidden flex flex-col">
+      {/* Desktop Top Control Bar (hidden on narrow mobile) */}
+      <header className="hidden sm:flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur-md border-b border-black/6 shrink-0 z-30">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-[#111318] text-white flex items-center justify-center text-[13px] font-bold">
+            潜
+          </div>
+          <span className="text-[15px] font-semibold text-[#111318]">潜流 DeepChoice</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#EBF0FC] text-[#111318] text-[11px] font-medium">
+            v4.0 贴纸美学 · 购物纠结与 1v1 社交
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center bg-[#F2F4F8] p-1 rounded-full">
+            <button
+              onClick={() => setViewMode('single')}
+              className={`px-3.5 py-1 rounded-full text-[12px] font-medium transition-colors ${
+                viewMode === 'single' ? 'bg-[#111318] text-white' : 'text-[#646A78]'
+              }`}
+            >
+              单机交互模式
+            </button>
+            <button
+              onClick={() => setViewMode('panorama')}
+              className={`px-3.5 py-1 rounded-full text-[12px] font-medium transition-colors ${
+                viewMode === 'panorama' ? 'bg-[#111318] text-white' : 'text-[#646A78]'
+              }`}
+            >
+              全景视觉稿 (4屏并排)
+            </button>
+          </div>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 rounded-full bg-white border border-black/10 text-[#111318] text-[12px] font-medium inline-flex items-center gap-1 hover:bg-[#F4F5F8]"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>重置演示</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      {viewMode === 'panorama' ? (
+        <PanoramaView
+          cards={cards}
+          threads={threads}
+          historyDives={historyDives}
+          user={user}
+          onJumpToScreen={(target) => {
+            setViewMode('single');
+            if (target === 'explore') {
+              setMainTab('explore');
+              setActiveThreadId(null);
+            } else if (target === 'scorecard') {
+              setMainTab('explore');
+              setActiveCardIdx(0);
+              if (diveResult) setShowScorecard(true);
+              else setShowDiveDrawer(true);
+            } else if (target === 'dm') {
+              setMainTab('messages');
+              setActiveThreadId('dm-xiaoman');
+            } else if (target === 'profile') {
+              setMainTab('profile');
+              setActiveThreadId(null);
+            }
+          }}
+        />
+      ) : (
+        <main className="flex-1 flex items-center justify-center sm:p-4 overflow-hidden">
+          {/* Mobile Phone Frame — Strictly fits within viewport height! */}
+          <div className="w-full h-full sm:w-[390px] sm:h-[min(812px,calc(100vh-88px))] bg-white sm:rounded-[44px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.14)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden">
+            {/* iOS Status Bar */}
+            <div className="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold text-[#111318] shrink-0 select-none">
+              <span className="tabular-nums">17:28</span>
+              <div className="w-24 h-5 rounded-full bg-[#111318]" />
+              <span className="tabular-nums">5G</span>
+            </div>
+
+            {/* Active Page */}
+            {mainTab === 'explore' && (
+              <FeedView
+                cards={filteredCards}
+                filter={feedFilter}
+                onFilterChange={setFeedFilter}
+                activeIndex={activeCardIdx}
+                onIndexChange={setActiveCardIdx}
+                diveResult={diveResult}
+                onOpenDiveDrawer={() => setShowDiveDrawer(true)}
+                onOpenScorecard={() => setShowScorecard(true)}
+                onOpenDiveMatches={() => setShowScorecard(true)}
+                onOpenDetail={(c) => setDetailCardId(c.id)}
+                onVote={handleVote}
+                onResonateReceipt={handleResonateReceipt}
+                onOpenGroup={handleOpenGroup}
+                onOpenParty={() => setShowBombParty(true)}
+              />
+            )}
+
+            {mainTab === 'messages' && (
+              <MessagesView
+                threads={threads}
+                radar={radar}
+                cards={cards}
+                activeThreadId={activeThreadId}
+                onSelectThread={(id) => {
+                  if (id) {
+                    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: 0 } : t)));
+                  }
+                  setActiveThreadId(id);
+                }}
+                onGreetRadar={(cand) =>
+                  openOrCreateDm({
+                    name: cand.name,
+                    char: cand.char,
+                    bg: cand.bg,
+                    relationTag: cand.matchLabel,
+                    aiContext: cand.aiContext,
+                    icebreakers: cand.icebreakers,
+                  })
+                }
+                onRotateRadar={() => setRadar((prev) => [...prev.slice(1), prev[0]])}
+                onSendMessage={handleSendMessage}
+                onSendProductCard={handleSendProductCard}
+                onSendQuizCard={handleSendQuizCard}
+                onAnswerQuizCard={handleAnswerQuizCard}
+                onSendBuddyInvite={handleSendBuddyInvite}
+                onToggleGroupStance={handleToggleGroupStance}
+                onJumpMemberToDm={(name, char, bg, ctx) =>
+                  openOrCreateDm({
+                    name,
+                    char,
+                    bg,
+                    relationTag: '同群审批结缘',
+                    aiContext: `你们在「${ctx}」中一起参与了消费决策`,
+                    icebreakers: ['刚才看你在群里说的太有道理了！', '平时也经常看二手数码吗？'],
+                  })
+                }
+              />
+            )}
+
+            {mainTab === 'profile' && (
+              <ProfileView
+                user={user}
+                historyDives={historyDives}
+                myCards={cards.filter((c) => c.type === 'wish' || c.type === 'pk')}
+                buddies={threads.filter((t) => t.isBuddy)}
+                onRedeem={handleRedeem}
+                onCompleteCategoryQuiz={(cat) => {
+                  setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 25 }));
+                  showToast(`通过「${cat}」认证题包 · +25 清醒值`);
+                }}
+                onOpenCardDetail={(c) => setDetailCardId(c.id)}
+                onOpenBuddyChat={(tid) => {
+                  setMainTab('messages');
+                  setActiveThreadId(tid);
+                }}
+                onOpenBombParty={() => setShowBombParty(true)}
+              />
+            )}
+
+            {/* Light Liquid-Glass Bottom Navigation + Independent Warm Tangerine '+' FAB */}
+            {!hideBottomNav && (
+              <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-3 pointer-events-none">
+                <nav className="flex-1 h-[56px] rounded-full bg-white/85 backdrop-blur-xl border border-black/6 shadow-[0_10px_30px_rgba(17,19,24,0.08)] px-1.5 flex items-center justify-between pointer-events-auto">
+                  {(
+                    [
+                      ['explore', '探索', Compass],
+                      ['messages', '消息', MessageCircle],
+                      ['profile', '我的', User],
+                    ] as const
+                  ).map(([tabKey, label, Icon]) => {
+                    const active = mainTab === tabKey;
+                    return (
+                      <button
+                        key={tabKey}
+                        onClick={() => {
+                          setMainTab(tabKey);
+                          if (tabKey === 'messages') setActiveThreadId(null);
+                        }}
+                        className={`flex-1 h-11 rounded-full flex items-center justify-center gap-1.5 text-[13px] font-medium transition-all relative ${
+                          active ? 'bg-[#111318] text-white' : 'text-[#646A78] hover:text-[#111318]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" strokeWidth={2} />
+                        <span>{label}</span>
+                        {tabKey === 'messages' && totalUnread > 0 && (
+                          <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#F59E3F] text-[#111318] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                            {totalUnread}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <button
+                  onClick={() => setShowPublish(true)}
+                  aria-label="发起消费纠结"
+                  className="w-[56px] h-[56px] rounded-full bg-[#F59E3F] text-[#111318] shadow-[0_10px_24px_rgba(245,158,63,0.36)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
+                >
+                  <Plus className="w-6 h-6" strokeWidth={2.4} />
+                </button>
+              </div>
+            )}
+
+            {/* Modals & Drawers (Strictly clipped inside the phone frame!) */}
+            {showDiveDrawer && (
+              <DailyDiveDrawer onClose={() => setShowDiveDrawer(false)} onSubmitResult={handleDiveSubmit} />
+            )}
+
+            {showScorecard && diveResult && (
+              <ScorecardModal
+                result={diveResult}
+                onClose={() => setShowScorecard(false)}
+                onCopyEmoji={handleCopyEmojiCard}
+                onNominate={handleNominateAnswer}
+                onOpenMatchChat={(name) => {
+                  const cand = radar.find((r) => r.name === name) || radar[0];
+                  openOrCreateDm({
+                    name: cand.name,
+                    char: cand.char,
+                    bg: cand.bg,
+                    relationTag: cand.matchLabel,
+                    aiContext: cand.aiContext,
+                    icebreakers: cand.icebreakers,
+                  });
+                }}
+              />
+            )}
+
+            {detailCard && (
+              <DetailModal
+                card={detailCard}
+                onClose={() => setDetailCardId(null)}
+                onOpenGroup={handleOpenGroup}
+                onCallEmergency={handleCallEmergency}
+                onAddComment={handleAddComment}
+                onAddAuthorUpdate={handleAddAuthorUpdate}
+                onSettleCard={handleSettleCard}
+                onLikeComment={handleLikeComment}
+                onAwardGodAdvice={handleAwardGodAdvice}
+                onMarkCliche={handleMarkCliche}
+                onChatWithAuthor={(cm, cardTitle) =>
+                  openOrCreateDm({
+                    name: cm.author,
+                    char: cm.avatarChar,
+                    bg: cm.avatarBg,
+                    relationTag: cm.isGodAdvice ? '神建议结缘' : '同帖审批结缘',
+                    aiContext: `你们在「${cardTitle}」中因一条高共鸣理由结缘：「${cm.content.slice(0, 26)}…」`,
+                    icebreakers: ['刚才你的建议太戳心了！', '方便帮我看下我购物车另一件吗？'],
+                  })
+                }
+              />
+            )}
+
+            {showPublish && (
+              <PublishModal
+                onClose={() => setShowPublish(false)}
+                onPublish={handlePublishCard}
+                onAbortedWithClarity={handleAbortWithClarity}
+              />
+            )}
+
+            {showBombParty && (
+              <BombPartyModal onClose={() => setShowBombParty(false)} onToast={showToast} />
+            )}
+
+            {/* Receipt Same-Victim 1v1 Resonance Sheet */}
+            {showReceiptVictims && (
+              <div className="absolute inset-0 z-50 bg-[#111318]/40 backdrop-blur-xs flex flex-col justify-end">
+                <div className="bg-white rounded-t-[28px] p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[15px] font-semibold text-[#111318]">同款踩坑冤种 (412人)</div>
+                      <div className="text-[12px] text-[#646A78]">选一位同款受害者聊聊平替或闲置妙用</div>
+                    </div>
+                    <button
+                      onClick={() => setShowReceiptVictims(false)}
+                      aria-label="关闭同款列表"
+                      className="w-8 h-8 rounded-full bg-[#F4F5F8] flex items-center justify-center"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {[
+                    { name: '鹿屿', char: '鹿', bg: '#98B5FF', note: '同样拿 1200 洗脸仪刷小白鞋' },
+                    { name: '阿野', char: '野', bg: '#F59E3F', note: '账单发起人 · 闲置复盘达人' },
+                  ].map((v) => (
+                    <div key={v.name} className="p-3 rounded-[18px] bg-[#F6F7FB] flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          style={{ backgroundColor: v.bg }}
+                          className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold text-[#111318]"
+                        >
+                          {v.char}
+                        </div>
+                        <div>
+                          <div className="text-[13px] font-semibold text-[#111318]">{v.name}</div>
+                          <div className="text-[11px] text-[#646A78]">{v.note}</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() =>
+                          openOrCreateDm({
+                            name: v.name,
+                            char: v.char,
+                            bg: v.bg,
+                            relationTag: '同款踩坑破冰',
+                            aiContext: '你们在离谱旧账单「花1200买了个刷鞋神器」中产生了同款共鸣',
+                            icebreakers: ['哈哈同款冤种报到！你的还在吃灰吗', '你还有什么更离谱的 618 闲置吗'],
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-medium"
+                      >
+                        破冰聊聊
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Non-overlapping Top Center Toast */}
+            {toast && (
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#111318] text-white text-[12px] font-medium shadow-lg whitespace-nowrap pointer-events-none">
+                {toast}
+              </div>
+            )}
+          </div>
+        </main>
+      )}
+    </div>
+  );
+};
+
+export default App;
