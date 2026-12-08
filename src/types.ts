@@ -70,6 +70,12 @@ export interface FeedCard {
   price?: number;
   statusLabel: string;
   surfaceColor: string; // soft muted pastel surface hex
+  watermark?: string;
+  skyFrom?: string;
+  skyTo?: string;
+  waveBack?: string;
+  waveMid?: string;
+  waveFront?: string;
   stickerType: 'appliances' | 'headphones' | 'camera' | 'brush' | 'party' | 'custom';
   customImageUrl?: string;
   customStickerized?: boolean;

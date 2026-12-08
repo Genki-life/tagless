@@ -12,7 +12,7 @@
     margin: 0;
     padding: 0;
     color: #111318;
-    background: linear-gradient(135deg, #E8ECF6 0%, #F4F5FA 52%, #EAEFF9 100%);
+    background: linear-gradient(135deg, #F3F4F8 0%, #FAFAFC 52%, #F1F2F7 100%);
   }
 }
 
@@ -174,4 +174,79 @@
 }
 .animate-shard-right {
   animation: tearShardRight 0.65s ease-out forwards;
+}
+
+/* Lumo botanical ocean waves & effervescent float */
+@keyframes waveDriftSlow {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-14px) translateY(3px); }
+}
+@keyframes waveDriftMid {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(12px) translateY(-2px); }
+}
+@keyframes stickerFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes bubbleRise {
+  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.55; }
+  50% { transform: translateY(-7px) scale(1.12); opacity: 0.92; }
+}
+.animate-wave-slow {
+  animation: waveDriftSlow 7.5s ease-in-out infinite;
+}
+.animate-wave-mid {
+  animation: waveDriftMid 5.8s ease-in-out infinite;
+}
+.animate-sticker-float {
+  animation: stickerFloat 4.6s ease-in-out infinite;
+}
+.animate-bubble-rise {
+  animation: bubbleRise 3.8s ease-in-out infinite;
+}
+
+/* Lumo Level-1 -> Level-2 choreographed transition */
+@keyframes lumoBackdropIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes lumoHeroDrop {
+  0% { opacity: 0; transform: translateY(-48px) scale(0.82) rotate(-4deg); }
+  65% { opacity: 1; transform: translateY(5px) scale(1.03) rotate(1deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes lumoWatermarkIn {
+  0% { opacity: 0; transform: scale(1.12); }
+  100% { opacity: 0.14; transform: scale(1); }
+}
+@keyframes lumoSideLeft {
+  0% { opacity: 0; transform: translateX(-20px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes lumoSideRight {
+  0% { opacity: 0; transform: translateX(20px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes lumoWaveRise {
+  0% { opacity: 0.2; transform: translateY(96px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-lumo-backdrop {
+  animation: lumoBackdropIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-lumo-hero-drop {
+  animation: lumoHeroDrop 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+.animate-lumo-watermark {
+  animation: lumoWatermarkIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+.animate-lumo-side-left {
+  animation: lumoSideLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.animate-lumo-side-right {
+  animation: lumoSideRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.animate-lumo-wave-rise {
+  animation: lumoWaveRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }

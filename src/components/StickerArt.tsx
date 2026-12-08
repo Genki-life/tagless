@@ -32,11 +32,15 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
 
   if (card.stickerType === 'appliances') {
     return (
-      <div className="relative flex items-center justify-center">
+      <div className="relative flex items-center justify-center animate-sticker-float">
         <img
           src="./stickers/appliances.jpg"
           alt="吃灰小家电贴纸"
-          className={`${compact ? 'w-36 h-36' : 'w-56 h-56'} object-contain rounded-[24px] transition-transform duration-300 hover:-translate-y-1`}
+          style={{
+            WebkitMaskImage: 'radial-gradient(ellipse 76% 76% at 50% 50%, #000 68%, transparent 100%)',
+            maskImage: 'radial-gradient(ellipse 76% 76% at 50% 50%, #000 68%, transparent 100%)',
+          }}
+          className={`${compact ? 'w-36 h-36' : 'w-56 h-56'} object-contain mix-blend-multiply drop-shadow-[0_16px_24px_rgba(48,54,140,0.18)] transition-transform duration-300 hover:-translate-y-1`}
         />
       </div>
     );
@@ -44,11 +48,15 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
 
   if (card.stickerType === 'camera') {
     return (
-      <div className="relative flex items-center justify-center">
+      <div className="relative flex items-center justify-center animate-sticker-float">
         <img
           src="./stickers/camera.jpg"
           alt="复古微单贴纸"
-          className={`${compact ? 'w-36 h-36' : 'w-52 h-52'} object-contain rounded-[24px] transition-transform duration-300 hover:-translate-y-1`}
+          style={{
+            WebkitMaskImage: 'radial-gradient(ellipse 78% 78% at 50% 50%, #000 70%, transparent 100%)',
+            maskImage: 'radial-gradient(ellipse 78% 78% at 50% 50%, #000 70%, transparent 100%)',
+          }}
+          className={`${compact ? 'w-36 h-36' : 'w-52 h-52'} object-contain mix-blend-multiply drop-shadow-[0_16px_24px_rgba(40,108,78,0.18)] transition-transform duration-300 hover:-translate-y-1`}
         />
       </div>
     );
@@ -56,7 +64,7 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
 
   if (card.stickerType === 'headphones') {
     return (
-      <div className={`relative flex items-center justify-center ${sizeClass}`}>
+      <div className={`relative flex items-center justify-center ${sizeClass} animate-sticker-float`}>
         <svg
           viewBox="0 0 220 220"
           className="w-full h-full sticker-cutout -rotate-3 transition-transform duration-300 hover:rotate-0 hover:-translate-y-1"

@@ -18,10 +18,10 @@ interface ArcOption {
 }
 
 const OPTIONS: ArcOption[] = [
-  { id: 'wish', title: '求拆 / 准', sub: '单品贴纸决策', accentBg: '#98B5FF', accentText: '#111318', Icon: Scissors },
-  { id: 'pk', title: '选哪个 PK', sub: 'A/B 双品对比', accentBg: '#E79EFF', accentText: '#111318', Icon: Scale },
-  { id: 'receipt', title: '离谱旧账单', sub: '小票晒踩坑', accentBg: '#F59E3F', accentText: '#111318', Icon: Receipt },
-  { id: 'party', title: '拔草炸弹房', sub: '群聊接龙局', accentBg: '#FFD21E', accentText: '#111318', Icon: Flame },
+  { id: 'wish', title: '求拆 / 准', sub: '单品贴纸决策', accentBg: '#FBE2EB', accentText: '#E75C86', Icon: Scissors },
+  { id: 'pk', title: '选哪个 PK', sub: 'A/B 双品对比', accentBg: '#DCF3E6', accentText: '#3A8B65', Icon: Scale },
+  { id: 'receipt', title: '离谱旧账单', sub: '小票晒踩坑', accentBg: '#FCEEC8', accentText: '#C48414', Icon: Receipt },
+  { id: 'party', title: '拔草炸弹房', sub: '群聊接龙局', accentBg: '#E3E6FC', accentText: '#5459D6', Icon: Flame },
 ];
 
 function clamp(v: number, min: number, max: number) {
@@ -177,14 +177,14 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
       onWheel={handleWheel}
       className="absolute inset-0 z-50 overflow-hidden select-none"
     >
-      {/* Subtle low-opacity radial mist blooming from bottom-right '+' (blends naturally into home screen, zero boxy modal!) */}
+      {/* Subtle low-opacity frosted mist blooming from bottom-right '+' (harmonized with bright Lumo home) */}
       <div
         style={{
           background:
-            'radial-gradient(circle 340px at calc(100% - 43px) calc(100% - 43px), rgba(14, 11, 30, 0.72) 0%, rgba(14, 11, 30, 0.42) 55%, rgba(14, 11, 30, 0.08) 100%)',
+            'radial-gradient(circle 340px at calc(100% - 43px) calc(100% - 43px), rgba(17, 19, 24, 0.56) 0%, rgba(17, 19, 24, 0.28) 55%, rgba(246, 246, 249, 0.06) 100%)',
           opacity: entered ? 1 : 0,
         }}
-        className="absolute inset-0 backdrop-blur-[5px] transition-opacity duration-300"
+        className="absolute inset-0 backdrop-blur-[4px] transition-opacity duration-300"
       />
 
       {/* Interactive 1/4 Fan Drag Zone anchored to bottom-right quadrant — clicks inside gaps never close! */}
@@ -339,7 +339,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
             onClose();
           }}
           aria-label="关闭扇形选择器"
-          className="absolute right-4 bottom-4 w-[54px] h-[54px] rounded-full bg-[#F59E3F] text-[#111318] shadow-[0_10px_28px_rgba(245,158,63,0.48)] flex items-center justify-center z-40 active:scale-95 transition-transform"
+          className="absolute right-4 bottom-4 w-[54px] h-[54px] rounded-full bg-[#EAAB35] text-[#111318] shadow-[0_10px_28px_rgba(234,171,53,0.48)] flex items-center justify-center z-40 active:scale-95 transition-transform"
         >
           <Plus
             className={`w-6 h-6 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}
