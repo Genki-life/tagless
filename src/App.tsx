@@ -25,6 +25,7 @@ import { DailyDiveDrawer } from './components/DailyDiveDrawer';
 import { ScorecardModal } from './components/ScorecardModal';
 import { DetailModal } from './components/DetailModal';
 import { PublishModal } from './components/PublishModal';
+import { PublishArcPicker } from './components/PublishArcPicker';
 import { MessagesView } from './components/MessagesView';
 import { BombPartyModal } from './components/BombPartyModal';
 import { ProfileView } from './components/ProfileView';
@@ -78,7 +79,8 @@ export const App: React.FC = () => {
   const [showDiveDrawer, setShowDiveDrawer] = useState(false);
   const [showScorecard, setShowScorecard] = useState(false);
   const [detailCardId, setDetailCardId] = useState<string | null>(null);
-  const [showPublish, setShowPublish] = useState(false);
+  const [showPublishPicker, setShowPublishPicker] = useState(false);
+  const [publishShell, setPublishShell] = useState<'wish' | 'pk' | 'receipt' | null>(null);
   const [showBombParty, setShowBombParty] = useState(false);
   const [showReceiptVictims, setShowReceiptVictims] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
@@ -131,7 +133,8 @@ export const App: React.FC = () => {
     setActiveThreadId(null);
     setShowDiveDrawer(false);
     setShowScorecard(false);
-    setShowPublish(false);
+    setShowPublishPicker(false);
+    setPublishShell(null);
     setShowBombParty(false);
     setMainTab('explore');
     showToast('已重置为初始演示状态');
@@ -438,15 +441,17 @@ export const App: React.FC = () => {
 
   const handlePublishCard = (newCard: FeedCard) => {
     setCards((prev) => [prev[0], newCard, ...prev.slice(1)]);
-    setShowPublish(false);
+    setPublishShell(null);
+    setShowPublishPicker(false);
     setFeedFilter('all');
     setMainTab('explore');
     setActiveCardIdx(1);
-    showToast('已发布并插入探索流首位心愿位');
+    showToast('已发布至推荐流首位');
   };
 
   const handleAbortWithClarity = (savedAmount: number) => {
-    setShowPublish(false);
+    setPublishShell(null);
+    setShowPublishPicker(false);
     setUser((u) => ({
       ...u,
       clarityPoints: u.clarityPoints + 30,
@@ -667,7 +672,7 @@ export const App: React.FC = () => {
     showToast(`兑换成功 · 消耗 ${cost} 清醒值`);
   };
 
-  const hideBottomNav = Boolean(activeThreadId || detailCard || showPublish || showBombParty);
+  const hideBottomNav = Boolean(activeThreadId || detailCard || showPublishPicker || publishShell || showBombParty);
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col">
@@ -901,7 +906,7 @@ export const App: React.FC = () => {
                 </nav>
 
                 <button
-                  onClick={() => setShowPublish(true)}
+                  onClick={() => setShowPublishPicker(true)}
                   aria-label="发起消费纠结"
                   className="w-[54px] h-[54px] rounded-full bg-[#F59E3F] text-[#111318] shadow-[0_10px_24px_rgba(245,158,63,0.40)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
                 >
@@ -960,9 +965,28 @@ export const App: React.FC = () => {
               />
             )}
 
-            {showPublish && (
+            {showPublishPicker && (
+              <PublishArcPicker
+                onClose={() => setShowPublishPicker(false)}
+                onSelect={(choice) => {
+                  setShowPublishPicker(false);
+                  if (choice === 'party') {
+                    setShowBombParty(true);
+                  } else {
+                    setPublishShell(choice);
+                  }
+                }}
+              />
+            )}
+
+            {publishShell && (
               <PublishModal
-                onClose={() => setShowPublish(false)}
+                initialShell={publishShell}
+                onBackToPicker={() => {
+                  setPublishShell(null);
+                  setShowPublishPicker(true);
+                }}
+                onClose={() => setPublishShell(null)}
                 onPublish={handlePublishCard}
                 onAbortedWithClarity={handleAbortWithClarity}
               />
