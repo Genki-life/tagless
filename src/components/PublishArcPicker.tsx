@@ -11,16 +11,17 @@ interface PublishArcPickerProps {
 interface ArcOption {
   id: PublishChoice;
   title: string;
+  sub: string;
   accentBg: string;
   accentText: string;
   Icon: LucideIcon;
 }
 
 const OPTIONS: ArcOption[] = [
-  { id: 'wish', title: '求拆 / 准', accentBg: '#98B5FF', accentText: '#111318', Icon: Scissors },
-  { id: 'pk', title: '选哪个 PK', accentBg: '#E79EFF', accentText: '#111318', Icon: Scale },
-  { id: 'receipt', title: '离谱旧账单', accentBg: '#F59E3F', accentText: '#111318', Icon: Receipt },
-  { id: 'party', title: '拔草炸弹房', accentBg: '#FFD21E', accentText: '#111318', Icon: Flame },
+  { id: 'wish', title: '求拆 / 准', sub: '单品贴纸决策', accentBg: '#98B5FF', accentText: '#111318', Icon: Scissors },
+  { id: 'pk', title: '选哪个 PK', sub: 'A/B 双品对比', accentBg: '#E79EFF', accentText: '#111318', Icon: Scale },
+  { id: 'receipt', title: '离谱旧账单', sub: '小票晒踩坑', accentBg: '#F59E3F', accentText: '#111318', Icon: Receipt },
+  { id: 'party', title: '拔草炸弹房', sub: '群聊接龙局', accentBg: '#FFD21E', accentText: '#111318', Icon: Flame },
 ];
 
 function clamp(v: number, min: number, max: number) {
@@ -73,8 +74,8 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
   // Quarter-fan geometry anchored strictly to the bottom-right '+' button center
   // '+' button is at right: 16px, bottom: 16px, size: 54x54 => center is (right: 43px, bottom: 43px)
-  const fanRadius = 92; // inner track arc radius around '+' center
-  const angleStepDeg = 27; // 4 items span 0° -> 81° cleanly inside the 1/4 quadrant!
+  const fanRadius = 82; // inner track arc radius around '+' center
+  const angleStepDeg = 29; // generous spacing for larger icon + subtitle pills inside 1/4 quadrant
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -239,26 +240,36 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 style={{
                   backgroundColor: focus > 0.5 ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.12)',
                   borderColor: focus > 0.5 ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0.18)',
-                  transform: `scale(${lerp(0.88, 1, focus).toFixed(3)})`,
+                  transform: `scale(${lerp(0.86, 1, focus).toFixed(3)})`,
                   transformOrigin: 'right center',
                 }}
-                className="mr-3.5 h-[48px] pl-2 pr-3.5 rounded-full border backdrop-blur-xl flex items-center gap-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.22)] whitespace-nowrap"
+                className="mr-3 h-[58px] pl-2 pr-3.5 rounded-full border backdrop-blur-xl flex items-center gap-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.24)] whitespace-nowrap"
               >
                 <div
                   style={{ backgroundColor: opt.accentBg, color: opt.accentText }}
-                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-xs"
+                  className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 shadow-xs"
                 >
-                  <Icon className="w-4 h-4" strokeWidth={2.2} />
+                  <Icon className="w-5 h-5" strokeWidth={2.2} />
                 </div>
 
-                <span
-                  style={{
-                    color: focus > 0.5 ? '#111318' : 'rgba(255,255,255,0.92)',
-                  }}
-                  className="text-[14px] font-semibold tracking-[-0.01em]"
-                >
-                  {opt.title}
-                </span>
+                <div className="flex flex-col text-left leading-tight">
+                  <span
+                    style={{
+                      color: focus > 0.5 ? '#111318' : 'rgba(255,255,255,0.94)',
+                    }}
+                    className="text-[14px] font-semibold tracking-[-0.01em]"
+                  >
+                    {opt.title}
+                  </span>
+                  <span
+                    style={{
+                      color: focus > 0.5 ? '#F59E3F' : 'rgba(255,255,255,0.6)',
+                    }}
+                    className="text-[11px] font-medium mt-0.5"
+                  >
+                    {opt.sub}
+                  </span>
+                </div>
 
                 {focus > 0.65 && (
                   <span className="w-6 h-6 rounded-full bg-[#111318] text-white flex items-center justify-center ml-0.5">
