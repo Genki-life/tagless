@@ -43,6 +43,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const velRef = useRef(0);
   const draggingRef = useRef(false);
   const movedRef = useRef(false);
+  const startYRef = useRef(0);
   const lastYRef = useRef(0);
   const lastTimeRef = useRef(0);
   const snapTimerRef = useRef<number | null>(null);
@@ -81,19 +82,27 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     e.stopPropagation();
     draggingRef.current = true;
     movedRef.current = false;
+    startYRef.current = e.clientY;
     lastYRef.current = e.clientY;
     lastTimeRef.current = performance.now();
     velRef.current = 0;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
     if (!draggingRef.current) return;
+    const totalDy = Math.abs(e.clientY - startYRef.current);
+    if (totalDy > 6 && !movedRef.current) {
+      movedRef.current = true;
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
+    if (!movedRef.current) return;
     const dy = e.clientY - lastYRef.current;
-    if (Math.abs(dy) > 3) movedRef.current = true;
     const now = performance.now();
     const dt = Math.max(8, now - lastTimeRef.current);
-    // Dragging down brings upper items down into the 0° horizontal slot
     const deltaItems = dy / 68;
     posRef.current = clamp(posRef.current + deltaItems, -0.35, OPTIONS.length - 0.65);
     targetRef.current = posRef.current;
@@ -106,8 +115,10 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const handlePointerUp = () => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
-    const projected = posRef.current + velRef.current * 4;
-    targetRef.current = clamp(Math.round(projected), 0, OPTIONS.length - 1);
+    if (movedRef.current) {
+      const projected = posRef.current + velRef.current * 4;
+      targetRef.current = clamp(Math.round(projected), 0, OPTIONS.length - 1);
+    }
   };
 
   const handleWheel = (e: React.WheelEvent) => {
@@ -122,16 +133,10 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     }, 110);
   };
 
-  const handleItemClick = (e: React.MouseEvent, index: number, id: PublishChoice) => {
+  const handleItemClick = (e: React.MouseEvent, _index: number, id: PublishChoice) => {
     e.stopPropagation();
     if (movedRef.current) return;
-    const nearest = Math.round(posRef.current);
-    if (index !== nearest) {
-      velRef.current = 0;
-      targetRef.current = index;
-    } else {
-      onSelect(id);
-    }
+    onSelect(id);
   };
 
   return (
