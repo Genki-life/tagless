@@ -83,6 +83,23 @@ export const App: React.FC = () => {
   const [showReceiptVictims, setShowReceiptVictims] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [phoneScale, setPhoneScale] = useState(1);
+
+  useEffect(() => {
+    const updateScale = () => {
+      if (window.innerWidth < 640) {
+        setPhoneScale(1);
+        return;
+      }
+      const availH = window.innerHeight - 84;
+      const availW = window.innerWidth - 32;
+      const s = Math.min(1, availH / 844, availW / 390);
+      setPhoneScale(Math.max(0.55, Number(s.toFixed(3))));
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
 
   useEffect(() => {
     try {
@@ -722,9 +739,16 @@ export const App: React.FC = () => {
           }}
         />
       ) : (
-        <main className="flex-1 flex items-center justify-center sm:p-4 overflow-hidden">
-          {/* Mobile Phone Frame — Strictly fits within viewport height! */}
-          <div className="w-full h-full sm:w-[390px] sm:h-[min(812px,calc(100vh-88px))] bg-white sm:rounded-[44px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.14)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden">
+        <main className="flex-1 flex items-center justify-center sm:p-3 overflow-hidden">
+          {/* Mobile Phone Frame — Strictly locked 390x844 (iPhone 15 Pro) aspect ratio with proportional desktop scaling */}
+          <div
+            style={
+              phoneScale < 1
+                ? { transform: `scale(${phoneScale})`, transformOrigin: 'center center' }
+                : undefined
+            }
+            className="w-full h-full sm:w-[390px] sm:h-[844px] sm:shrink-0 bg-white sm:rounded-[46px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.14)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-transform duration-150"
+          >
             {/* iOS Status Bar */}
             <div className="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold text-[#111318] shrink-0 select-none">
               <span className="tabular-nums">17:28</span>
