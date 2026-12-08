@@ -165,13 +165,31 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   animatingAction?.cardId === card.id && animatingAction.kind === 'tear' ? 'animate-tear-rip' : ''
                 }`}
               >
-                {/* Giant Edge-to-Edge Same-Hue Watermark Display Typography */}
+                {/* Giant Edge-to-Edge Same-Hue Watermark Display Typography (Behind Product!) */}
                 <div
                   aria-hidden="true"
                   style={{ color: theme.watermarkColor }}
-                  className="pointer-events-none absolute inset-x-0 top-[15%] text-center text-[84px] font-black tracking-[-0.04em] leading-none opacity-[0.13] select-none overflow-hidden whitespace-nowrap"
+                  className="pointer-events-none absolute inset-x-0 top-[11%] z-[5] text-center text-[96px] font-black tracking-[-0.04em] leading-none opacity-[0.16] select-none overflow-hidden whitespace-nowrap"
                 >
                   {theme.watermark}
+                </div>
+
+                {/* Back Wave Layer BEHIND the Lower Body of the Product (True Depth Sandwich!) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[-10%] w-[120%] bottom-[132px] h-[140px] z-[8] overflow-hidden"
+                >
+                  <svg
+                    viewBox="0 0 460 140"
+                    preserveAspectRatio="none"
+                    className="w-full h-full animate-wave-slow"
+                  >
+                    <path
+                      d="M0 46 C 95 4, 185 88, 285 38 C 365 2, 415 58, 460 28 L 460 140 L 0 140 Z"
+                      fill={theme.waveBack}
+                      fillOpacity="0.72"
+                    />
+                  </svg>
                 </div>
 
                 {/* Top Meta Row inside Card (Crisp White Pill + Circular Action Chips) */}
@@ -281,13 +299,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </>
                 )}
 
-                {/* Center Cutout Subject Stage (Tapping launches Lumo Level-1 -> Level-2 Transition!) */}
+                {/* Center Enlarged Cutout Subject Stage (Embedded BETWEEN Back Wave & Front Wave!) */}
                 <div
                   onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
-                  className="relative z-20 flex-1 flex flex-col items-center justify-center px-4 cursor-pointer -mb-5"
+                  className="relative z-[12] flex-1 flex flex-col items-center justify-center px-2 cursor-pointer -mt-2 -mb-14"
                 >
                   {card.type === 'dive' && diveResult ? (
-                    <div className="text-center space-y-2 bg-white/75 backdrop-blur-md rounded-[24px] px-6 py-4 shadow-[0_12px_28px_rgba(84,89,214,0.14)]">
+                    <div className="text-center space-y-2 bg-white/80 backdrop-blur-md rounded-[24px] px-6 py-4 shadow-[0_12px_28px_rgba(84,89,214,0.14)] -translate-y-4">
                       <span
                         style={{ backgroundColor: theme.waveFront }}
                         className="inline-block px-3 py-1 rounded-full text-white text-[11px] font-bold tabular-nums"
@@ -302,53 +320,43 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       </p>
                     </div>
                   ) : (
-                    <StickerArt card={card} compact={card.type === 'pk'} />
+                    <div className="translate-y-3">
+                      <StickerArt card={card} compact={false} />
+                    </div>
                   )}
                 </div>
 
-                {/* Multi-Layered Same-Hue Ocean Waves + Editorial White Caption */}
-                <div className="relative z-20 pt-10">
-                  {/* 3-Layer Overlapping Same-Hue SVG Ocean Waves */}
-                  <div className="pointer-events-none absolute -top-9 left-[-10%] w-[120%] h-[96px] overflow-hidden" aria-hidden="true">
-                    {/* Back lighter wave */}
-                    <svg
-                      viewBox="0 0 460 100"
-                      preserveAspectRatio="none"
-                      className="absolute inset-0 w-full h-full animate-wave-slow"
-                    >
-                      <path
-                        d="M0 44 C 85 8, 175 74, 265 36 C 345 4, 405 56, 460 32 L 460 100 L 0 100 Z"
-                        fill={theme.waveBack}
-                        fillOpacity="0.72"
-                      />
-                    </svg>
+                {/* Front & Mid Same-Hue Ocean Waves Sweeping OVER Lower Edge of Product + White Caption */}
+                <div className="relative z-[18] pt-8">
+                  {/* Overlapping Mid + Front SVG Ocean Waves */}
+                  <div className="pointer-events-none absolute -top-9 left-[-10%] w-[120%] h-[88px] overflow-hidden" aria-hidden="true">
                     {/* Middle mid-tone wave + crisp foam highlight */}
                     <svg
-                      viewBox="0 0 460 100"
+                      viewBox="0 0 460 96"
                       preserveAspectRatio="none"
                       className="absolute inset-0 w-full h-full animate-wave-mid"
                     >
                       <path
-                        d="M0 54 C 95 22, 185 82, 290 44 C 365 18, 418 64, 460 44 L 460 100 L 0 100 Z"
+                        d="M0 44 C 95 14, 190 74, 295 36 C 370 10, 420 56, 460 36 L 460 96 L 0 96 Z"
                         fill={theme.waveMid}
-                        fillOpacity="0.86"
+                        fillOpacity="0.82"
                       />
                       <path
-                        d="M0 54 C 95 22, 185 82, 290 44 C 365 18, 418 64, 460 44"
+                        d="M0 44 C 95 14, 190 74, 295 36 C 370 10, 420 56, 460 36"
                         fill="none"
                         stroke="#FFFFFF"
-                        strokeOpacity="0.38"
-                        strokeWidth="2"
+                        strokeOpacity="0.45"
+                        strokeWidth="2.2"
                       />
                     </svg>
                     {/* Front rich saturated wave */}
                     <svg
-                      viewBox="0 0 460 100"
+                      viewBox="0 0 460 96"
                       preserveAspectRatio="none"
                       className="absolute inset-0 w-full h-full"
                     >
                       <path
-                        d="M0 64 C 110 34, 210 90, 325 54 C 390 34, 430 62, 460 52 L 460 100 L 0 100 Z"
+                        d="M0 58 C 115 28, 215 84, 330 48 C 395 28, 432 58, 460 46 L 460 96 L 0 96 Z"
                         fill={theme.waveFront}
                       />
                     </svg>

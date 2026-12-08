@@ -134,19 +134,19 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </button>
       </div>
 
-      {/* Lumo Hero Stage: Giant Watermark + Left Specs + Dropping Center Cutout + Right Consensus Gauge */}
-      <div className="relative shrink-0 h-[210px] px-4 flex items-center justify-between overflow-hidden">
+      {/* Lumo Hero Stage: Giant Watermark + Left Specs + Enlarged Dropping Center Cutout + Right Consensus Gauge */}
+      <div className="relative shrink-0 h-[228px] px-4 flex items-center justify-between overflow-visible -mb-7">
         {/* Giant Watermark Typography behind Cutout */}
         <div
           aria-hidden="true"
           style={{ color: theme.watermarkColor }}
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[86px] font-black tracking-[-0.04em] leading-none select-none whitespace-nowrap animate-lumo-watermark"
+          className="pointer-events-none absolute inset-x-0 top-[42%] -translate-y-1/2 text-center text-[92px] font-black tracking-[-0.04em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
         >
           {theme.watermark}
         </div>
 
         {/* Left Column: Crisp Spec Metrics */}
-        <div className="relative z-20 w-[86px] space-y-3 animate-lumo-side-left">
+        <div className="relative z-20 w-[76px] space-y-2.5 animate-lumo-side-left -mt-5">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#646A78]">预算</div>
             <div className="text-[16px] font-extrabold text-[#111318] tabular-nums leading-tight mt-0.5">
@@ -167,13 +167,13 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           </div>
         </div>
 
-        {/* Center Hero Cutout Dropping In */}
-        <div className="relative z-20 flex-1 flex items-center justify-center animate-lumo-hero-drop">
+        {/* Center Hero Cutout Dropping In & Dipping into the Rising Waves */}
+        <div className="relative z-[12] flex-1 flex items-center justify-center translate-y-2 animate-lumo-hero-drop">
           <StickerArt card={card} compact />
         </div>
 
         {/* Right Column: Lumo Semi-Circle Consensus Gauge Dial */}
-        <div className="relative z-20 w-[86px] flex flex-col items-center animate-lumo-side-right">
+        <div className="relative z-20 w-[76px] flex flex-col items-center animate-lumo-side-right -mt-5">
           <div className="w-[78px] h-[52px] relative flex items-end justify-center">
             <svg viewBox="0 0 100 60" className="w-full h-full overflow-visible">
               {/* Background Semi-Circle Track */}
@@ -218,8 +218,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </div>
       </div>
 
-      {/* Rising Same-Hue Layered Wave Detail Sheet */}
-      <div className="relative flex-1 flex flex-col min-h-0 animate-lumo-wave-rise">
+      {/* Rising Same-Hue Layered Wave Detail Sheet (Sweeps Over Lower Edge of Cutout!) */}
+      <div className="relative z-[18] flex-1 flex flex-col min-h-0 animate-lumo-wave-rise">
         {/* 3-Layer SVG Ocean Wave Crest */}
         <div className="pointer-events-none relative h-[48px] w-[116%] -ml-[8%] shrink-0 -mb-1" aria-hidden="true">
           <svg viewBox="0 0 440 60" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-slow">
