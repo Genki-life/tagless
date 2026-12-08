@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   RefreshCw,
-  ArrowLeft,
-  Send,
+  ChevronLeft,
+  ArrowUp,
   Plus,
   ShoppingBag,
   HelpCircle,
@@ -55,7 +55,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
   const activeThread = threads.find((t) => t.id === activeThreadId) || null;
 
-  // Inside a chat room (Approval Group or 1v1 DM / Emergency) — Full height, bottom nav hidden
+  // Inside Chat Room — Airbnb-inspired centered dual-avatar header + crisp white bordered embedded cards + bottom status strip
   if (activeThread) {
     const linkedCard = activeThread.linkedCardId
       ? cards.find((c) => c.id === activeThread.linkedCardId)
@@ -80,59 +80,60 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
     return (
       <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
-        {/* Top Header */}
-        <div className="px-4 py-3 border-b border-black/6 flex items-center justify-between gap-2 shrink-0 bg-white">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              onClick={() => onSelectThread(null)}
-              aria-label="返回消息列表"
-              className="w-9 h-9 rounded-full bg-[#F4F5F8] flex items-center justify-center text-[#111318] shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2} />
-            </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-[15px] font-semibold text-[#111318] truncate">{activeThread.title}</h2>
-                {activeThread.isBuddy && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#EBF0FC] text-[#111318] text-[10px] font-semibold shrink-0">
-                    消费搭子
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] text-[#646A78] truncate tabular-nums">
-                {activeThread.kind === 'group' && linkedCard
-                  ? `实时审批 · ${buyPct}% 支持买 / ${skipPct}% 劝退`
-                  : activeThread.kind === 'emergency'
-                  ? `15分钟买手急诊中 · 剩 ${activeThread.emergencyMinutesLeft || 14} 分钟`
-                  : activeThread.isBuddy && activeThread.sharedSaved
-                  ? `共同省下 ¥${activeThread.sharedSaved.toLocaleString()}`
-                  : activeThread.relationTag}
-              </div>
-            </div>
-          </div>
-          <div
-            style={{ backgroundColor: activeThread.avatarBg }}
-            className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold shrink-0 ${
-              activeThread.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'
-            }`}
+        {/* Airbnb-style Centered Header */}
+        <div className="px-4 pt-2.5 pb-3 border-b border-[#EAECEF] shrink-0 bg-white relative">
+          <button
+            onClick={() => onSelectThread(null)}
+            aria-label="返回消息列表"
+            className="absolute left-4 top-3 w-9 h-9 rounded-full bg-[#F4F5F8] flex items-center justify-center text-[#111318] active:scale-95"
           >
-            {activeThread.avatarChar}
+            <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
+          </button>
+
+          <div className="flex flex-col items-center text-center px-12">
+            <div className="flex items-center -space-x-2 mb-1">
+              <div
+                style={{ backgroundColor: activeThread.avatarBg }}
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold ring-2 ring-white ${
+                  activeThread.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'
+                }`}
+              >
+                {activeThread.avatarChar}
+              </div>
+              {activeThread.kind !== 'group' && (
+                <div className="w-6 h-6 rounded-full bg-[#111318] text-white flex items-center justify-center text-[10px] font-semibold ring-2 ring-white self-end">
+                  晚
+                </div>
+              )}
+            </div>
+            <div className="text-[14px] font-semibold text-[#111318] truncate max-w-full">
+              {activeThread.title}
+            </div>
+            <div className="text-[11px] text-[#646A78] truncate max-w-full tabular-nums mt-0.5">
+              {activeThread.kind === 'group' && linkedCard
+                ? `实时审批 · ${buyPct}% 支持买 / ${skipPct}% 劝退`
+                : activeThread.kind === 'emergency'
+                ? `15分钟急诊中 · 剩 ${activeThread.emergencyMinutesLeft || 14} 分钟`
+                : activeThread.isBuddy && activeThread.sharedSaved
+                ? `长期消费搭子 · 共同省下 ¥${activeThread.sharedSaved.toLocaleString()}`
+                : activeThread.relationTag}
+            </div>
           </div>
         </div>
 
-        {/* Sticky Context Banner */}
-        <div className="px-4 pt-3 pb-1 shrink-0">
+        {/* Sticky Group Stance Bar or Compact AI Context Strip */}
+        <div className="px-4 pt-2.5 pb-1 shrink-0">
           {activeThread.kind === 'group' && linkedCard ? (
-            <div className="rounded-[18px] bg-[#F6F7FB] p-3 space-y-2">
+            <div className="rounded-[16px] bg-[#F7F8FA] border border-[#EAECEF] p-3 space-y-2">
               <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-[#111318] tabular-nums">
+                <span className="font-semibold text-[#111318] tabular-nums truncate pr-2">
                   {linkedCard.title} · ¥{linkedCard.price?.toLocaleString()}
                 </span>
                 <button
                   onClick={() => onToggleGroupStance(linkedCard.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium active:scale-95"
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium active:scale-95"
                 >
-                  <span>我的立场：{linkedCard.userVote === 'buy' ? '支持买' : '劝退'}</span>
+                  <span>{linkedCard.userVote === 'buy' ? '支持买' : '劝退'}</span>
                   <ArrowLeftRight className="w-3 h-3" />
                 </button>
               </div>
@@ -141,37 +142,22 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="rounded-[18px] bg-[#EBF0FC] px-3.5 py-2.5 flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#111318]" strokeWidth={2} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-semibold text-[#111318]">AI 同频上下文</div>
-                <p className="text-[12px] text-[#111318]/75 leading-[1.35] line-clamp-2">{activeThread.aiContext}</p>
-              </div>
-            </div>
-          )}
-
-          {/* 3-Message Anti-Spam Guard Notice */}
-          {activeThread.kind === 'dm' && !activeThread.isBuddy && !activeThread.partnerReplied && (
-            <div className="mt-2 px-3 py-1.5 rounded-full bg-[#F4F5F8] flex items-center justify-center gap-1.5 text-[11px] text-[#646A78]">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="tabular-nums">
-                {isGuardLocked
-                  ? '已达 3 条破冰上限，等待对方回复后解锁继续发送'
-                  : `轻匿名防骚扰：对方回复前可发 3 条破冰消息（已用 ${activeThread.unrepliedCount}/3）`}
-              </span>
+            <div className="rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] px-3 py-2 flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#111318] shrink-0" strokeWidth={2} />
+              <p className="text-[11px] text-[#646A78] leading-[1.4] line-clamp-1">{activeThread.aiContext}</p>
             </div>
           )}
         </div>
 
-        {/* Message List */}
-        <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3">
+        {/* Message Feed */}
+        <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3.5">
+          <div className="text-center text-[11px] font-medium text-[#9AA0AE]">今天</div>
+
           {activeThread.messages.map((msg) => {
             const isMe = msg.sender === 'me';
             return (
               <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                <div className={`flex items-end gap-2 max-w-[82%] ${isMe ? 'flex-row-reverse' : ''}`}>
+                <div className={`flex items-end gap-2 max-w-[84%] ${isMe ? 'flex-row-reverse' : ''}`}>
                   {!isMe && (
                     <button
                       onClick={() =>
@@ -189,10 +175,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                   {msg.text && (
                     <div
-                      className={`px-3.5 py-2.5 rounded-[20px] text-[14px] leading-[1.55] ${
+                      className={`px-3.5 py-2.5 rounded-[18px] text-[14px] leading-[1.55] ${
                         isMe
-                          ? 'bg-[#111318] text-white rounded-br-[6px]'
-                          : 'bg-[#F4F5F8] text-[#111318] rounded-bl-[6px]'
+                          ? 'bg-[#22252E] text-white rounded-br-[4px]'
+                          : 'bg-[#F4F5F8] text-[#111318] rounded-bl-[4px]'
                       }`}
                     >
                       {!isMe && activeThread.kind === 'group' && (
@@ -202,25 +188,26 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     </div>
                   )}
 
+                  {/* Airbnb-style Crisp White Bordered Embedded Interactive Card */}
                   {msg.richCard && (
-                    <div className="w-[248px] rounded-[20px] p-3.5 bg-[#F2EEFA] border border-black/5 space-y-2 text-left">
+                    <div className="w-[264px] rounded-[20px] p-4 bg-white border border-[#E5E7EE] shadow-[0_6px_20px_rgba(17,19,24,0.05)] space-y-2.5 text-left">
                       {msg.richCard.kind === 'product_vote' && (
                         <>
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-[#111318]/65">求拔草商品卡</span>
+                            <span className="text-[11px] font-semibold text-[#646A78]">求拔草商品卡</span>
                             {msg.richCard.price && (
-                              <span className="text-[12px] font-semibold text-[#111318] tabular-nums">
+                              <span className="text-[13px] font-semibold text-[#111318] tabular-nums">
                                 ¥{msg.richCard.price}
                               </span>
                             )}
                           </div>
-                          <div className="text-[14px] font-semibold text-[#111318]">{msg.richCard.title}</div>
+                          <div className="text-[15px] font-semibold text-[#111318]">{msg.richCard.title}</div>
                           {msg.richCard.partnerVote ? (
-                            <div className="rounded-[14px] bg-white p-2.5 space-y-1">
+                            <div className="rounded-[14px] bg-[#F7F8FA] p-3 space-y-1.5 border border-[#EAECEF]">
                               <span className="inline-block px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
                                 {activeThread.title} 投出：{msg.richCard.partnerVote === 'buy' ? '支持买' : '劝退'}
                               </span>
-                              <p className="text-[12px] leading-[1.45] text-[#111318]/80">{msg.richCard.partnerReason}</p>
+                              <p className="text-[12px] leading-[1.5] text-[#111318]/80">{msg.richCard.partnerReason}</p>
                             </div>
                           ) : (
                             <div className="text-[12px] text-[#646A78]">等待对方表态…</div>
@@ -230,10 +217,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                       {msg.richCard.kind === 'mini_quiz' && (
                         <>
-                          <div className="text-[11px] font-semibold text-[#111318]/65">1v1 消费默契快测</div>
-                          <div className="text-[13px] font-semibold text-[#111318] leading-snug">{msg.richCard.title}</div>
+                          <div className="text-[11px] font-semibold text-[#646A78]">1v1 消费默契快测</div>
+                          <div className="text-[14px] font-semibold text-[#111318] leading-snug">{msg.richCard.title}</div>
                           {msg.richCard.userChoice ? (
-                            <div className="rounded-[14px] bg-white p-2.5 space-y-1.5">
+                            <div className="rounded-[14px] bg-[#F7F8FA] p-3 space-y-1.5 border border-[#EAECEF]">
                               <div className="text-[12px] text-[#111318]">你选：{msg.richCard.userChoice}</div>
                               <div className="text-[12px] text-[#646A78]">
                                 {activeThread.title} 选：{msg.richCard.partnerChoice}
@@ -248,7 +235,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                                 <button
                                   key={opt}
                                   onClick={() => onAnswerQuizCard(activeThread.id, msg.id, opt)}
-                                  className="w-full text-left px-3 py-2 rounded-[12px] bg-white hover:bg-[#111318] hover:text-white text-[12px] font-medium text-[#111318] transition-colors"
+                                  className="w-full text-left px-3 py-2 rounded-[12px] bg-[#F7F8FA] hover:bg-[#111318] hover:text-white text-[12px] font-medium text-[#111318] transition-colors border border-[#EAECEF]"
                                 >
                                   {opt}
                                 </button>
@@ -260,11 +247,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                       {msg.richCard.kind === 'buddy_invite' && (
                         <>
-                          <div className="text-[11px] font-semibold text-[#111318]/65">消费守门搭子邀请</div>
-                          <div className="text-[13px] font-semibold text-[#111318]">{msg.richCard.title}</div>
-                          <div className="rounded-[14px] bg-white px-3 py-2 text-[12px] font-medium text-[#111318] flex items-center gap-1.5">
+                          <div className="text-[11px] font-semibold text-[#646A78]">消费守门搭子</div>
+                          <div className="text-[14px] font-semibold text-[#111318]">{msg.richCard.title}</div>
+                          <div className="w-full py-2 px-3 rounded-[12px] bg-[#111318] text-white text-[12px] font-medium flex items-center justify-center gap-1.5">
                             <Check className="w-3.5 h-3.5 text-[#F59E3F]" strokeWidth={2.5} />
-                            <span>已互认长期搭子 · 共同省钱账本已开启</span>
+                            <span>已互认长期搭子</span>
                           </div>
                         </>
                       )}
@@ -277,17 +264,30 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           })}
         </div>
 
+        {/* Airbnb-style Bottom Status Strip (3-message guard) */}
+        {activeThread.kind === 'dm' && !activeThread.isBuddy && !activeThread.partnerReplied && (
+          <div className="px-4 py-1.5 bg-[#F7F8FA] border-t border-[#EAECEF] flex items-center justify-center gap-1.5 text-[11px] text-[#646A78] shrink-0">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span className="tabular-nums">
+              {isGuardLocked
+                ? '已达 3 条破冰上限，等待对方回复后解锁'
+                : `轻匿名防骚扰：对方回复前可发 3 条破冰（已用 ${activeThread.unrepliedCount}/3）`}
+            </span>
+          </div>
+        )}
+
         {/* Bottom Composer */}
-        <div className="px-4 pt-2 pb-4 border-t border-black/6 bg-white shrink-0 space-y-2.5">
-          {/* Icebreaker Chips */}
+        <div className="px-4 pt-2.5 pb-4 border-t border-[#EAECEF] bg-white shrink-0 space-y-2.5">
           {!isGuardLocked && activeThread.icebreakers.length > 0 && (
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pr-2">
               {activeThread.icebreakers.map((chip, idx) => (
                 <button
                   key={chip}
                   onClick={() => onSendMessage(activeThread.id, chip)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium active:scale-95 transition-transform ${
-                    idx === 0 ? 'bg-[#111318] text-white' : 'bg-[#F4F5F8] text-[#111318]'
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium active:scale-95 transition-transform border ${
+                    idx === 0
+                      ? 'bg-[#111318] text-white border-[#111318]'
+                      : 'bg-white text-[#111318] border-[#DCDFE6]'
                   }`}
                 >
                   {chip}
@@ -296,7 +296,6 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
           )}
 
-          {/* Product Quick Picker */}
           {showProductPicker && !isGuardLocked && (
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {[
@@ -311,7 +310,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setShowProductPicker(false);
                     setShowTools(false);
                   }}
-                  className="shrink-0 px-3 py-1.5 rounded-[14px] bg-[#F2EEFA] text-[#111318] text-[12px] font-medium tabular-nums"
+                  className="shrink-0 px-3 py-1.5 rounded-[12px] bg-[#F7F8FA] border border-[#EAECEF] text-[#111318] text-[12px] font-medium tabular-nums"
                 >
                   {item.title} ¥{item.price}
                 </button>
@@ -319,12 +318,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
           )}
 
-          {/* + Rich Card Toolbar */}
           {showTools && !isGuardLocked && activeThread.kind !== 'group' && (
             <div className="grid grid-cols-3 gap-2 pb-1">
               <button
                 onClick={() => setShowProductPicker((v) => !v)}
-                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[16px] bg-[#F6F7FB] text-[#111318] text-[11px] font-medium active:scale-95"
+                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <ShoppingBag className="w-4 h-4" strokeWidth={2} />
                 <span>甩商品求拔草</span>
@@ -334,7 +332,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   onSendQuizCard(activeThread.id);
                   setShowTools(false);
                 }}
-                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[16px] bg-[#F6F7FB] text-[#111318] text-[11px] font-medium active:scale-95"
+                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <HelpCircle className="w-4 h-4" strokeWidth={2} />
                 <span>甩深潜题考 TA</span>
@@ -347,7 +345,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   }
                 }}
                 disabled={activeThread.isBuddy}
-                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[16px] bg-[#F6F7FB] disabled:opacity-45 text-[#111318] text-[11px] font-medium active:scale-95"
+                className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] disabled:opacity-45 text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <Handshake className="w-4 h-4" strokeWidth={2} />
                 <span>{activeThread.isBuddy ? '已结伴' : '结为守门搭子'}</span>
@@ -355,34 +353,35 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
           )}
 
-          {/* Input Row */}
           <div className="flex items-center gap-2">
             {activeThread.kind !== 'group' && (
               <button
                 onClick={() => setShowTools((v) => !v)}
                 disabled={isGuardLocked}
                 aria-label="展开消费互动卡"
-                className="w-10 h-10 rounded-full bg-[#111318] disabled:bg-[#111318]/25 text-white flex items-center justify-center shrink-0 active:scale-95"
+                className="w-10 h-10 rounded-full border border-[#DCDFE6] bg-white disabled:opacity-40 text-[#111318] flex items-center justify-center shrink-0 active:scale-95"
               >
                 <Plus className={`w-4 h-4 transition-transform ${showTools ? 'rotate-45' : ''}`} strokeWidth={2.2} />
               </button>
             )}
-            <input
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              disabled={isGuardLocked}
-              placeholder={isGuardLocked ? '等待对方回复后解锁…' : '聊两句…'}
-              className="flex-1 h-10 px-4 rounded-full bg-[#F4F5F8] text-[13px] text-[#111318] placeholder:text-[#8E94A4] focus:outline-none disabled:opacity-60"
-            />
-            <button
-              onClick={handleSend}
-              disabled={isGuardLocked || !inputText.trim()}
-              aria-label="发送消息"
-              className="w-10 h-10 rounded-full bg-[#111318] disabled:bg-[#111318]/25 text-white flex items-center justify-center shrink-0 active:scale-95"
-            >
-              <Send className="w-4 h-4" strokeWidth={2} />
-            </button>
+            <div className="flex-1 flex items-center h-10 pl-4 pr-1.5 rounded-full border border-[#DCDFE6] bg-white">
+              <input
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                disabled={isGuardLocked}
+                placeholder={isGuardLocked ? '等待对方回复后解锁…' : '说点什么…'}
+                className="flex-1 bg-transparent text-[13px] text-[#111318] placeholder:text-[#8E94A4] focus:outline-none disabled:opacity-60"
+              />
+              <button
+                onClick={handleSend}
+                disabled={isGuardLocked || !inputText.trim()}
+                aria-label="发送消息"
+                className="w-7 h-7 rounded-full bg-[#111318] disabled:bg-[#E5E7EE] text-white flex items-center justify-center shrink-0 active:scale-95"
+              >
+                <ArrowUp className="w-4 h-4" strokeWidth={2.4} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -430,11 +429,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-white overflow-y-auto no-scrollbar pb-[96px]">
       <div className="px-5 pt-3 pb-2">
-        <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[#111318]">消息</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[#111318]">消息</h1>
         <p className="text-[12px] text-[#646A78] mt-0.5">实时消费审批群 · 同频 1v1 消费搭子</p>
       </div>
 
-      {/* Top Sticky Buddy Radar */}
+      {/* Top Buddy Radar — Crisp bordered white cards with subtle tinted avatar header */}
       <div className="px-5 pt-2 pb-3">
         <div className="flex items-center justify-between mb-2.5">
           <span className="text-[13px] font-semibold text-[#111318]">今日同频搭子雷达</span>
@@ -451,8 +450,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           {radar.slice(0, 3).map((cand) => (
             <div
               key={cand.id}
-              style={{ backgroundColor: cand.surfaceColor }}
-              className="w-[200px] shrink-0 rounded-[22px] p-3.5 flex flex-col justify-between gap-2.5"
+              className="w-[196px] shrink-0 rounded-[20px] p-3.5 bg-white border border-[#EAECEF] shadow-[0_4px_14px_rgba(17,19,24,0.04)] flex flex-col justify-between gap-2.5"
             >
               <div className="flex items-center justify-between">
                 <div
@@ -463,13 +461,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 >
                   {cand.char}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-white text-[#111318] text-[10px] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[#111318] text-[10px] font-semibold">
                   {cand.matchLabel}
                 </span>
               </div>
               <div>
                 <div className="text-[14px] font-semibold text-[#111318]">{cand.name}</div>
-                <div className="text-[11px] text-[#111318]/70 mt-0.5 line-clamp-2 leading-[1.4]">{cand.reason}</div>
+                <div className="text-[11px] text-[#646A78] mt-0.5 line-clamp-2 leading-[1.4]">{cand.reason}</div>
               </div>
               <button
                 onClick={() => onGreetRadar(cand)}
@@ -483,7 +481,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="px-5 pb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="px-5 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {(
           [
             ['all', `全部 (${threads.length})`],
@@ -495,8 +493,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
-              tab === k ? 'bg-[#111318] text-white' : 'bg-[#F4F5F8] text-[#646A78]'
+            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
+              tab === k
+                ? 'bg-[#111318] text-white border-[#111318]'
+                : 'bg-white text-[#646A78] border-[#EAECEF]'
             }`}
           >
             {label}
@@ -505,7 +505,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
       </div>
 
       {/* Thread List */}
-      <div className="px-5 space-y-2">
+      <div className="px-5 divide-y divide-[#F2F3F7]">
         {filteredThreads.length === 0 ? (
           <div className="py-10 text-center text-[13px] text-[#646A78]">暂无该分类会话</div>
         ) : (
@@ -513,15 +513,14 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             <button
               key={t.id}
               onClick={() => onSelectThread(t.id)}
-              className="w-full p-3 rounded-[20px] hover:bg-[#F6F7FB] transition-colors flex items-center gap-3 text-left"
+              className="w-full py-3.5 flex items-center gap-3 text-left active:opacity-75"
             >
-              {/* Group mini-poster vs DM resonance ring avatar */}
               <div className="relative shrink-0">
                 <div
                   style={{ backgroundColor: t.avatarBg }}
                   className={`w-12 h-12 flex items-center justify-center text-[15px] font-semibold ${
                     t.kind === 'group'
-                      ? 'rounded-[16px] border border-black/6'
+                      ? 'rounded-[14px] border border-black/6'
                       : 'rounded-full ring-2 ring-[#98B5FF] ring-offset-2'
                   } ${t.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'}`}
                 >

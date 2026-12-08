@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, ShoppingBag, MessageCircle, X, GraduationCap, Check, Sparkles } from 'lucide-react';
+import { Award, ShoppingBag, MessageCircle, X, GraduationCap, Check, Flame } from 'lucide-react';
 import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
 import { BellCurveSvg } from './BellCurveSvg';
 
@@ -14,6 +14,16 @@ interface ProfileViewProps {
   onOpenBuddyChat: (threadId: string) => void;
   onOpenBombParty: () => void;
 }
+
+const WEEK_TREND = [
+  { day: '三', depth: 1820, done: true },
+  { day: '四', depth: 2460, done: true },
+  { day: '五', depth: 3890, done: true },
+  { day: '六', depth: 1950, done: true },
+  { day: '日', depth: 3180, done: true },
+  { day: '一', depth: 3420, done: true },
+  { day: '今', depth: 3600, done: false },
+];
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   user,
@@ -33,104 +43,146 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   return (
     <div className="flex-1 flex flex-col bg-white overflow-y-auto no-scrollbar pb-[96px] relative">
-      {/* Top Hero Card (Left-aligned editorial style) */}
-      <div className="px-5 pt-3 space-y-3">
-        <div className="rounded-[26px] bg-[#EBF0FC] p-4 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#111318] text-white flex items-center justify-center text-[17px] font-semibold shrink-0">
-                {user.avatarChar}
+      <div className="px-5 pt-3 space-y-4">
+        {/* Phantom-inspired Compact Header: Avatar + Inline 3 Metrics + Dual Pill CTAs */}
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#111318]">{user.name}</h1>
+                <span className="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
+                  {user.rankTitle}
+                </span>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-[17px] font-semibold text-[#111318]">{user.name}</h1>
-                  <span className="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
-                    {user.rankTitle}
-                  </span>
+              <div className="text-[12px] text-[#646A78] mt-0.5">
+                {user.handle} · {user.city}
+              </div>
+            </div>
+            <button
+              onClick={onOpenBombParty}
+              className="px-3 py-1.5 rounded-full bg-[#FCEFE4] text-[#111318] text-[12px] font-semibold inline-flex items-center gap-1 active:scale-95"
+            >
+              <Flame className="w-3.5 h-3.5 text-[#F59E3F]" />
+              <span>炸弹房</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-full bg-[#111318] text-white flex items-center justify-center text-[20px] font-semibold shrink-0">
+              {user.avatarChar}
+            </div>
+            <div className="flex-1 grid grid-cols-3 gap-2">
+              <button onClick={() => setShowStore(true)} className="text-left">
+                <div className="text-[11px] text-[#646A78]">清醒值</div>
+                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
+                  {user.clarityPoints}
                 </div>
-                <div className="text-[12px] text-[#111318]/65 tabular-nums mt-0.5">
-                  {user.handle} · {user.city} · 最深 {user.maxDepth.toLocaleString()}m
+              </button>
+              <div className="text-left">
+                <div className="text-[11px] text-[#646A78]">帮人省钱</div>
+                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
+                  ¥{user.helpedSavedAmount.toLocaleString()}
+                </div>
+              </div>
+              <div className="text-left">
+                <div className="text-[11px] text-[#646A78]">消费搭子</div>
+                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
+                  {buddies.length} 位
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Persona Tags */}
-          <div className="flex flex-wrap gap-1.5">
-            {user.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-1 rounded-full bg-white text-[#111318] text-[11px] font-medium"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {/* Dual-Track Composite Weight Bar */}
-          <div className="pt-2 border-t border-black/6 flex items-center justify-between text-[11px] text-[#111318]/75">
-            <span>段位权重：40% 答题眼光 + 60% 真实社区采纳</span>
+          {/* Phantom-style Dual Action Pills */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => setShowStore(true)}
+              className="h-10 rounded-full bg-[#111318] text-white text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98]"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>清醒值商店</span>
+            </button>
             <button
               onClick={() => setShowCertModal(true)}
-              className="inline-flex items-center gap-1 font-semibold text-[#111318] underline underline-offset-2"
+              className="h-10 rounded-full bg-[#F4F5F8] text-[#111318] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] border border-[#EAECEF]"
             >
-              <GraduationCap className="w-3.5 h-3.5" />
+              <GraduationCap className="w-4 h-4" />
               <span>垂类认证包</span>
             </button>
           </div>
         </div>
 
-        {/* 4 Core Metric Cards — Strict Jet Black tabular-nums (ZERO random green!) */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={() => setShowStore(true)}
-            className="rounded-[20px] bg-[#F6F7FB] p-3.5 text-left active:scale-[0.98] transition-transform"
-          >
-            <div className="flex items-center justify-between text-[11px] text-[#646A78]">
-              <span>清醒值（点此兑换）</span>
-              <ShoppingBag className="w-3.5 h-3.5 text-[#111318]" />
-            </div>
-            <div className="text-[22px] font-semibold text-[#111318] tabular-nums mt-1">
-              {user.clarityPoints}
-            </div>
-          </button>
-
-          <div className="rounded-[20px] bg-[#F6F7FB] p-3.5 text-left">
-            <div className="text-[11px] text-[#646A78]">帮人省钱账本</div>
-            <div className="text-[22px] font-semibold text-[#111318] tabular-nums mt-1">
-              <span className="text-[14px] mr-0.5">¥</span>
-              {user.helpedSavedAmount.toLocaleString()}
-            </div>
+        {/* Sweatcoin-inspired 7-Day Dive Streak & Depth Trend Card */}
+        <div className="rounded-[22px] bg-[#F7F8FA] border border-[#EAECEF] p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-semibold text-[#111318]">7 日深潜曲线</span>
+            <span className="text-[11px] font-medium text-[#646A78] tabular-nums">
+              累计 {user.totalDiveKm}km · 40%答题 + 60%采纳
+            </span>
           </div>
 
-          <div className="rounded-[20px] bg-[#F6F7FB] px-3.5 py-2.5 flex items-center justify-between">
-            <span className="text-[12px] text-[#646A78]">累计下潜</span>
-            <span className="text-[15px] font-semibold text-[#111318] tabular-nums">{user.totalDiveKm}km</span>
+          <div className="grid grid-cols-7 gap-1 text-center">
+            {WEEK_TREND.map((item) => (
+              <div key={item.day} className="flex flex-col items-center gap-1.5">
+                <span className="text-[10px] text-[#646A78]">{item.day}</span>
+                <div
+                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                    item.done ? 'border-[#111318] bg-white' : 'border-dashed border-[#C7CCD6]'
+                  }`}
+                >
+                  {item.done && <span className="w-2 h-2 rounded-full bg-[#111318]" />}
+                </div>
+              </div>
+            ))}
           </div>
 
-          <button
-            onClick={onOpenBombParty}
-            className="rounded-[20px] bg-[#111318] text-white px-3.5 py-2.5 flex items-center justify-between active:scale-[0.98]"
-          >
-            <span className="text-[12px] font-medium">拔草炸弹房</span>
-            <Sparkles className="w-3.5 h-3.5 text-[#F59E3F]" />
-          </button>
+          {/* Smooth Trend Sparkline SVG */}
+          <svg viewBox="0 0 280 46" className="w-full h-11 overflow-visible">
+            <path
+              d="M 10 34 C 35 28, 55 24, 90 10 C 120 32, 155 18, 190 14 C 225 12, 245 14, 270 11"
+              fill="none"
+              stroke="#111318"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            {[
+              [10, 34],
+              [55, 24],
+              [90, 10],
+              [135, 28],
+              [180, 16],
+              [225, 13],
+              [270, 11],
+            ].map(([x, y], i) => (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={i === 6 ? 4 : 3}
+                fill={i === 6 ? '#F59E3F' : '#111318'}
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+              />
+            ))}
+          </svg>
         </div>
 
         {/* Sub-Tabs */}
-        <div className="flex items-center gap-1.5 pt-1">
+        <div className="flex items-center gap-1.5">
           {(
             [
-              ['dives', `深海战绩卡 (${historyDives.length})`],
-              ['wishes', `心愿与结案 (${myCards.length})`],
+              ['dives', `深海战绩 (${historyDives.length})`],
+              ['wishes', `心愿结案 (${myCards.length})`],
               ['buddies', `消费搭子 (${buddies.length})`],
             ] as const
           ).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setSubTab(k)}
-              className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
-                subTab === k ? 'bg-[#111318] text-white' : 'bg-[#F4F5F8] text-[#646A78]'
+              className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
+                subTab === k
+                  ? 'bg-[#111318] text-white border-[#111318]'
+                  : 'bg-white text-[#646A78] border-[#EAECEF]'
               }`}
             >
               {label}
@@ -138,7 +190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           ))}
         </div>
 
-        {/* Sub-Tab 1: Fixed-Height 2-Column Gallery (No vertical stretching!) */}
+        {/* Sub-Tab 1: Fixed-Height 2-Column Gallery */}
         {subTab === 'dives' && (
           <div className="grid grid-cols-2 gap-2.5 pb-2">
             {historyDives.map((item) => (
@@ -146,21 +198,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 key={item.id}
                 onClick={() => setPreviewDive(item)}
                 style={{ backgroundColor: item.surfaceColor }}
-                className="h-[144px] rounded-[22px] p-4 flex flex-col justify-between text-left active:scale-[0.98] transition-transform"
+                className="h-[138px] rounded-[20px] p-3.5 flex flex-col justify-between text-left border border-black/4 active:scale-[0.98] transition-transform"
               >
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded-full bg-white text-[#111318] text-[11px] font-medium">
+                  <span className="px-2 py-0.5 rounded-full bg-white text-[#111318] text-[10px] font-semibold">
                     {item.dateLabel}
                   </span>
-                  <span className="w-9 h-9 rounded-full border-[1.5px] border-[#111318] flex items-center justify-center text-[10px] font-semibold text-[#111318] tabular-nums">
+                  <span className="w-8 h-8 rounded-full border-[1.5px] border-[#111318] flex items-center justify-center text-[10px] font-semibold text-[#111318] tabular-nums">
                     {Math.round(item.percentileNum)}%
                   </span>
                 </div>
                 <div>
-                  <div className="text-[20px] font-semibold text-[#111318] tabular-nums leading-tight">
+                  <div className="text-[19px] font-semibold text-[#111318] tabular-nums leading-tight">
                     {item.depthMeters.toLocaleString()}m
                   </div>
-                  <div className="text-[12px] text-[#111318]/65 mt-0.5">
+                  <div className="text-[11px] text-[#111318]/65 mt-0.5">
                     {item.category} · {item.rankTitle}
                   </div>
                 </div>
@@ -176,12 +228,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 key={c.id}
                 onClick={() => onOpenCardDetail(c)}
-                style={{ backgroundColor: c.surfaceColor }}
-                className="w-full rounded-[20px] p-4 flex items-center justify-between text-left active:scale-[0.99]"
+                className="w-full rounded-[18px] p-3.5 bg-white border border-[#EAECEF] flex items-center justify-between text-left active:scale-[0.99]"
               >
                 <div className="min-w-0 pr-3">
                   <div className="text-[14px] font-semibold text-[#111318] truncate">{c.title}</div>
-                  <div className="text-[12px] text-[#111318]/65 mt-0.5 tabular-nums">
+                  <div className="text-[12px] text-[#646A78] mt-0.5 tabular-nums">
                     {c.price ? `¥${c.price.toLocaleString()} · ` : ''}
                     {c.category}
                   </div>
@@ -200,7 +251,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {buddies.map((b) => (
               <div
                 key={b.id}
-                className="rounded-[20px] bg-[#F6F7FB] p-3.5 flex items-center justify-between"
+                className="rounded-[18px] bg-white border border-[#EAECEF] p-3.5 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
@@ -254,7 +305,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               { id: 'emergency' as const, title: '垂类买手 1v1 急诊券', desc: '免消耗发起 15 分钟限时大额急诊', cost: 20, owned: user.emergencyTickets },
               { id: 'pk' as const, title: 'A/B 高级对比特权卡', desc: '解锁多维度参数 PK 对比视图', cost: 15, owned: user.pkCards },
             ].map((item) => (
-              <div key={item.id} className="rounded-[18px] bg-[#F6F7FB] p-3.5 flex items-center justify-between gap-2">
+              <div key={item.id} className="rounded-[18px] bg-[#F7F8FA] border border-[#EAECEF] p-3.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[14px] font-semibold text-[#111318]">
                     {item.title} <span className="text-[11px] font-normal text-[#646A78]">(已有 {item.owned})</span>
@@ -298,7 +349,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   onCompleteCategoryQuiz(cat);
                   setShowCertModal(false);
                 }}
-                className="w-full p-3.5 rounded-[16px] bg-[#F6F7FB] hover:bg-[#EBF0FC] flex items-center justify-between text-left"
+                className="w-full p-3.5 rounded-[16px] bg-[#F7F8FA] border border-[#EAECEF] hover:bg-[#EBF0FC] flex items-center justify-between text-left"
               >
                 <div className="flex items-center gap-2">
                   <Award className="w-4 h-4 text-[#111318]" />
