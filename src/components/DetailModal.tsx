@@ -148,8 +148,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 />
               </div>
               <div className="flex justify-between text-[11px] font-semibold text-[#646A78] tabular-nums">
-                <span>劝退 {skipPct}%</span>
-                <span>支持 {buyPct}%</span>
+                <span>拆 {skipPct}%</span>
+                <span>准 {buyPct}%</span>
               </div>
             </div>
           )}
@@ -260,7 +260,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                       stance === s ? 'bg-[#111318] text-white' : 'bg-white text-[#646A78] border border-[#EAECEF]'
                     }`}
                   >
-                    {s === 'buy' ? '支持' : s === 'skip' ? '劝退' : '平替'}
+                    {s === 'buy' ? '准' : s === 'skip' ? '拆' : '平替'}
                   </button>
                 ))}
               </div>
@@ -308,8 +308,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               {(
                 [
                   ['all', `全部 ${card.comments.length}`],
-                  ['skip', `劝退 ${card.comments.filter((c) => c.stance === 'skip').length}`],
-                  ['buy', `支持 ${card.comments.filter((c) => c.stance === 'buy').length}`],
+                  ['skip', `拆 ${card.comments.filter((c) => c.stance === 'skip').length}`],
+                  ['buy', `准 ${card.comments.filter((c) => c.stance === 'buy').length}`],
                   ['dupe', `平替 ${card.comments.filter((c) => c.stance === 'dupe').length}`],
                 ] as const
               ).map(([k, label]) => (
@@ -348,7 +348,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                       <span className="text-[13px] font-semibold text-[#111318]">{cm.author}</span>
                       <BadgeCheck className="w-3.5 h-3.5 text-[#111318] shrink-0" />
                       <span className="px-1.5 py-0.5 rounded-full bg-[#F4F5F8] text-[10px] font-semibold text-[#111318]">
-                        {cm.stance === 'buy' ? '支持' : cm.stance === 'skip' ? '劝退' : '平替'}
+                        {cm.stance === 'buy' ? '准' : cm.stance === 'skip' ? '拆' : '平替'}
                       </span>
                     </div>
                     <button

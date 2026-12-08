@@ -143,7 +143,7 @@ export const DailyDiveDrawer: React.FC<DailyDiveDrawerProps> = ({ onClose, onSub
                       : 'bg-white text-[#111318] border-black/10'
                   }`}
                 >
-                  支持买
+                  准
                 </button>
                 <button
                   onClick={() => setStance('skip')}
@@ -153,7 +153,7 @@ export const DailyDiveDrawer: React.FC<DailyDiveDrawerProps> = ({ onClose, onSub
                       : 'bg-white text-[#111318] border-black/10'
                   }`}
                 >
-                  劝退
+                  拆
                 </button>
               </div>
             )}

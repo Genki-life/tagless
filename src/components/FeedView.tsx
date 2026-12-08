@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { ChevronsUp, Compass, Users, MessageCircle, Stethoscope, Share2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronsUp, Compass, Users, MessageCircle, Stethoscope, Share2, Scissors } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { StickerArt } from './StickerArt';
 
@@ -64,6 +64,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onQuickChatAuthor,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [animatingAction, setAnimatingAction] = useState<{ cardId: string; kind: 'tear' | 'stamp'; key: number } | null>(
+    null
+  );
+
+  const triggerVote = (cardId: string, vote: 'buy' | 'skip') => {
+    setAnimatingAction({ cardId, kind: vote === 'buy' ? 'stamp' : 'tear', key: Date.now() });
+    onVote(cardId, vote);
+  };
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -196,8 +204,74 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 </button>
               </div>
 
-              {/* Row 2: Translucent Frosted Patch Card (贴片式大卡片) */}
-              <div className="relative z-10 flex-1 rounded-[22px] bg-white/[0.08] backdrop-blur-md border border-white/[0.12] px-5 py-5 flex flex-col items-center justify-between overflow-hidden">
+              {/* Row 2: Translucent Frosted Patch Card (贴片式大卡片) with Tear & Stamp FX */}
+              <div
+                className={`relative z-10 flex-1 rounded-[22px] bg-white/[0.08] backdrop-blur-md border border-white/[0.12] px-5 py-5 flex flex-col items-center justify-between overflow-hidden transition-transform ${
+                  animatingAction?.cardId === card.id && animatingAction.kind === 'tear' ? 'animate-tear-rip' : ''
+                }`}
+              >
+                {/* 「准」字朱砂印章覆盖层（点击“准”时重磅盖下并保留） */}
+                {card.type === 'wish' && card.userVote === 'buy' && (
+                  <div
+                    key={`stamp-${animatingAction?.cardId === card.id ? animatingAction.key : 'static'}`}
+                    className="pointer-events-none absolute top-11 right-5 z-30 animate-stamp-slam"
+                  >
+                    <div className="w-[84px] h-[84px] rounded-full border-[3.5px] border-[#FF4D4F] bg-[#FF4D4F]/12 backdrop-blur-[1px] flex items-center justify-center shadow-[0_6px_18px_rgba(255,77,79,0.28)]">
+                      <div className="w-[70px] h-[70px] rounded-full border-[1.2px] border-dashed border-[#FF4D4F]/90 flex flex-col items-center justify-center">
+                        <span className="text-[32px] font-bold leading-none text-[#FF4D4F] tracking-tighter">准</span>
+                        <span className="text-[8px] font-bold tracking-[0.18em] text-[#FF4D4F]/90 mt-0.5">APPROVED</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 「拆」撕签裂痕与飞散纸片动效（点击“拆”时触发并保留撕口痕迹） */}
+                {card.type === 'wish' && card.userVote === 'skip' && (
+                  <>
+                    {/* Diagonal jagged rip seam across card */}
+                    <svg
+                      key={`tear-${animatingAction?.cardId === card.id ? animatingAction.key : 'static'}`}
+                      viewBox="0 0 320 360"
+                      className="pointer-events-none absolute inset-0 w-full h-full z-20"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        d="M -10 120 L 38 136 L 68 118 L 108 148 L 146 126 L 184 162 L 222 142 L 266 174 L 330 156"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeOpacity="0.88"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="animate-tear-slash"
+                      />
+                      <path
+                        d="M -10 124 L 38 140 L 68 122 L 108 152 L 146 130 L 184 166 L 222 146 L 266 178 L 330 160"
+                        fill="none"
+                        stroke="#0B0C10"
+                        strokeOpacity="0.35"
+                        strokeWidth="2.5"
+                        className="animate-tear-slash"
+                      />
+                    </svg>
+
+                    {/* Flying paper tear shards during active tear */}
+                    {animatingAction?.cardId === card.id && animatingAction.kind === 'tear' && (
+                      <div key={`shards-${animatingAction.key}`} className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+                        <div className="absolute top-[36%] left-[28%] w-10 h-6 bg-white/85 rounded-xs animate-shard-left" />
+                        <div className="absolute top-[42%] right-[26%] w-9 h-5 bg-[#FFD21E]/90 rounded-xs animate-shard-right" />
+                      </div>
+                    )}
+
+                    {/* Persistent Torn Tag Stamp */}
+                    <div className="pointer-events-none absolute top-11 right-5 z-30 rotate-[10deg]">
+                      <div className="px-3 py-1.5 rounded-[8px] border-[2px] border-dashed border-white/85 bg-[#111318]/75 backdrop-blur-xs text-white flex items-center gap-1 shadow-md">
+                        <Scissors className="w-3.5 h-3.5 text-[#FFD21E]" strokeWidth={2.2} />
+                        <span className="text-[13px] font-bold tracking-wider">已拆签</span>
+                      </div>
+                    </div>
+                  </>
+                )}
                 {/* Top compact meta row inside patch */}
                 <div className="w-full flex items-center justify-between text-[11px] text-white/65">
                   <span>{card.category}</span>
@@ -281,10 +355,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     <div className="w-full space-y-1.5 pb-1">
                       <div className="flex justify-between text-[12px] font-semibold tabular-nums">
                         <span className="text-[#FFD21E]">
-                          {card.type === 'pk' ? '选 A' : '支持'} {buyPct}%
+                          {card.type === 'pk' ? '选 A' : '准'} {buyPct}%
                         </span>
                         <span className="text-white/75">
-                          {card.type === 'pk' ? '选 B' : '劝退'} {skipPct}%
+                          {card.type === 'pk' ? '选 B' : '拆'} {skipPct}%
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
@@ -366,24 +440,24 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 {(card.type === 'wish' || card.type === 'pk') && (
                   <>
                     <button
-                      onClick={() => onVote(card.id, 'skip')}
-                      className={`h-12 rounded-[14px] text-[14px] font-semibold active:scale-[0.98] transition-all border ${
+                      onClick={() => triggerVote(card.id, 'skip')}
+                      className={`h-12 rounded-[14px] text-[15px] font-semibold active:scale-[0.96] transition-all border ${
                         card.userVote === 'skip'
                           ? 'bg-white/25 border-white text-white'
-                          : 'bg-white/[0.12] border-white/10 text-white/90'
+                          : 'bg-white/[0.12] border-white/10 text-white/95'
                       }`}
                     >
-                      {card.type === 'pk' ? '选 B' : '劝退'}
+                      {card.type === 'pk' ? '选 B' : '拆'}
                     </button>
                     <button
-                      onClick={() => onVote(card.id, 'buy')}
-                      className={`h-12 rounded-[14px] text-[14px] font-semibold active:scale-[0.98] transition-all ${
+                      onClick={() => triggerVote(card.id, 'buy')}
+                      className={`h-12 rounded-[14px] text-[15px] font-semibold active:scale-[0.96] transition-all ${
                         card.userVote === 'buy'
                           ? 'bg-[#FFD21E] text-[#111318]'
                           : 'bg-white text-[#111318]'
                       }`}
                     >
-                      {card.type === 'pk' ? '选 A' : '支持买'}
+                      {card.type === 'pk' ? '选 A' : '准'}
                     </button>
                   </>
                 )}

@@ -94,3 +94,84 @@
 .animate-scan {
   animation: scanLine 0.7s ease-in-out infinite;
 }
+
+/* 「准」字印章重磅盖下动效 */
+@keyframes stampSlam {
+  0% {
+    transform: scale(2.6) rotate(-26deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.9) rotate(-11deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.06) rotate(-15deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-14deg);
+    opacity: 1;
+  }
+}
+.animate-stamp-slam {
+  animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 「拆」撕签撕裂卡片动效 */
+@keyframes tearCardRip {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-1.6deg) scale(1.01);
+  }
+  45% {
+    transform: translateX(7px) rotate(1.8deg) scale(0.985);
+  }
+  70% {
+    transform: translateX(-4px) rotate(-0.8deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+}
+.animate-tear-rip {
+  animation: tearCardRip 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes tearSlash {
+  0% {
+    stroke-dashoffset: 600;
+    opacity: 0.9;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+.animate-tear-slash {
+  stroke-dasharray: 600;
+  animation: tearSlash 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tearShardLeft {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  50% { transform: translate(-18px, -10px) rotate(-6deg); opacity: 0.95; }
+  100% { transform: translate(-28px, 14px) rotate(-14deg); opacity: 0; }
+}
+@keyframes tearShardRight {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  50% { transform: translate(18px, -8px) rotate(6deg); opacity: 0.95; }
+  100% { transform: translate(28px, 16px) rotate(14deg); opacity: 0; }
+}
+.animate-shard-left {
+  animation: tearShardLeft 0.65s ease-out forwards;
+}
+.animate-shard-right {
+  animation: tearShardRight 0.65s ease-out forwards;
+}

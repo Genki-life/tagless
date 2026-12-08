@@ -162,7 +162,7 @@ export const App: React.FC = () => {
       })
     );
     setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 10 }));
-    showToast('已表态 · +10 清醒值');
+    showToast(vote === 'buy' ? '已盖「准」章 · +10 清醒值' : '已拆签 · +10 清醒值');
   };
 
   const handleToggleGroupStance = (cardId: string) => {

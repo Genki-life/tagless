@@ -111,7 +111,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
             <div className="text-[11px] text-[#646A78] truncate max-w-full tabular-nums mt-0.5">
               {activeThread.kind === 'group' && linkedCard
-                ? `实时审批 · ${buyPct}% 支持买 / ${skipPct}% 劝退`
+                ? `实时审批 · 准 ${buyPct}% / 拆 ${skipPct}%`
                 : activeThread.kind === 'emergency'
                 ? `15分钟急诊中 · 剩 ${activeThread.emergencyMinutesLeft || 14} 分钟`
                 : activeThread.isBuddy && activeThread.sharedSaved
@@ -133,7 +133,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   onClick={() => onToggleGroupStance(linkedCard.id)}
                   className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium active:scale-95"
                 >
-                  <span>{linkedCard.userVote === 'buy' ? '支持买' : '劝退'}</span>
+                  <span>{linkedCard.userVote === 'buy' ? '准' : '拆'}</span>
                   <ArrowLeftRight className="w-3 h-3" />
                 </button>
               </div>
@@ -205,7 +205,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           {msg.richCard.partnerVote ? (
                             <div className="rounded-[14px] bg-[#F7F8FA] p-3 space-y-1.5 border border-[#EAECEF]">
                               <span className="inline-block px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
-                                {activeThread.title} 投出：{msg.richCard.partnerVote === 'buy' ? '支持买' : '劝退'}
+                                {activeThread.title} 投出：{msg.richCard.partnerVote === 'buy' ? '准' : '拆'}
                               </span>
                               <p className="text-[12px] leading-[1.5] text-[#111318]/80">{msg.richCard.partnerReason}</p>
                             </div>
