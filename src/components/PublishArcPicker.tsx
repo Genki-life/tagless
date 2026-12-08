@@ -163,10 +163,17 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const visibleSlots = [baseSlot - 1, baseSlot, baseSlot + 1, baseSlot + 2, baseSlot + 3, baseSlot + 4];
   const N = OPTIONS.length;
 
+  const handleBackdropClick = () => {
+    if (movedRef.current || performance.now() - lastDragEndRef.current < 320) {
+      return;
+    }
+    onClose();
+  };
+
   return (
     <div
       ref={containerRef}
-      onClick={onClose}
+      onClick={handleBackdropClick}
       onWheel={handleWheel}
       className="absolute inset-0 z-50 overflow-hidden select-none"
     >
@@ -180,8 +187,9 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
         className="absolute inset-0 backdrop-blur-[5px] transition-opacity duration-300"
       />
 
-      {/* Interactive 1/4 Fan Drag Zone anchored to bottom-right quadrant */}
+      {/* Interactive 1/4 Fan Drag Zone anchored to bottom-right quadrant — clicks inside gaps never close! */}
       <div
+        onClick={(e) => e.stopPropagation()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
