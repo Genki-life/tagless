@@ -36,6 +36,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollPos, setScrollPos] = useState(0);
   const [entered, setEntered] = useState(false);
+  const [pressedId, setPressedId] = useState<PublishChoice | null>(null);
 
   // 60fps spring physics refs
   const posRef = useRef(0);
@@ -43,6 +44,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const velRef = useRef(0);
   const draggingRef = useRef(false);
   const movedRef = useRef(false);
+  const lastDragEndRef = useRef(0);
   const startYRef = useRef(0);
   const lastYRef = useRef(0);
   const lastTimeRef = useRef(0);
@@ -116,6 +118,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     if (!draggingRef.current) return;
     draggingRef.current = false;
     if (movedRef.current) {
+      lastDragEndRef.current = performance.now();
       const projected = posRef.current + velRef.current * 4;
       targetRef.current = clamp(Math.round(projected), 0, OPTIONS.length - 1);
     }
@@ -123,6 +126,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
   const handleWheel = (e: React.WheelEvent) => {
     e.stopPropagation();
+    lastDragEndRef.current = performance.now();
     const deltaItems = e.deltaY / 140;
     posRef.current = clamp(posRef.current + deltaItems, -0.25, OPTIONS.length - 0.75);
     targetRef.current = posRef.current;
@@ -133,10 +137,28 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     }, 110);
   };
 
-  const handleItemClick = (e: React.MouseEvent, _index: number, id: PublishChoice) => {
+  const handleItemClick = (e: React.MouseEvent, index: number, id: PublishChoice) => {
     e.stopPropagation();
-    if (movedRef.current) return;
-    onSelect(id);
+    // Strictly block synthetic click right after dragging or wheel scrolling
+    if (movedRef.current || performance.now() - lastDragEndRef.current < 320) {
+      return;
+    }
+
+    // Only allow entering when this option is settled at the 0° horizontal slot
+    const isHorizontalFocused = Math.abs(index - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
+    if (!isHorizontalFocused) {
+      // Off-center items only rotate into horizontal focus; never jump directly
+      velRef.current = 0;
+      targetRef.current = index;
+      return;
+    }
+
+    // Tactile click feedback before entering publisher
+    if (pressedId) return;
+    setPressedId(id);
+    window.setTimeout(() => {
+      onSelect(id);
+    }, 170);
   };
 
   return (
@@ -243,12 +265,26 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
               {/* Horizontal-at-0deg Option Pill extending outward to the left of the arc */}
               <div
                 style={{
-                  backgroundColor: focus > 0.5 ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.12)',
-                  borderColor: focus > 0.5 ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0.18)',
-                  transform: `scale(${lerp(0.86, 1, focus).toFixed(3)})`,
+                  backgroundColor:
+                    pressedId === opt.id
+                      ? '#FFD21E'
+                      : focus > 0.5
+                      ? 'rgba(255, 255, 255, 0.96)'
+                      : 'rgba(255, 255, 255, 0.12)',
+                  borderColor:
+                    pressedId === opt.id
+                      ? '#FFD21E'
+                      : focus > 0.5
+                      ? 'rgba(255,255,255,1)'
+                      : 'rgba(255,255,255,0.18)',
+                  transform: `scale(${(pressedId === opt.id ? 0.93 : lerp(0.86, 1, focus)).toFixed(3)})`,
                   transformOrigin: 'right center',
+                  boxShadow:
+                    pressedId === opt.id
+                      ? '0 0 0 6px rgba(255, 210, 30, 0.35), 0 12px 28px rgba(0,0,0,0.28)'
+                      : '0 12px 30px rgba(0,0,0,0.24)',
                 }}
-                className="mr-3 h-[58px] pl-2 pr-3.5 rounded-full border backdrop-blur-xl flex items-center gap-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.24)] whitespace-nowrap"
+                className="mr-3 h-[58px] pl-2 pr-3.5 rounded-full border backdrop-blur-xl flex items-center gap-2.5 whitespace-nowrap transition-[transform,background-color,box-shadow] duration-150"
               >
                 <div
                   style={{ backgroundColor: opt.accentBg, color: opt.accentText }}
