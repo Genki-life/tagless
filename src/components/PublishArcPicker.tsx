@@ -106,7 +106,8 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     const now = performance.now();
     const dt = Math.max(8, now - lastTimeRef.current);
     const deltaItems = dy / 68;
-    posRef.current = clamp(posRef.current + deltaItems, -0.35, OPTIONS.length - 0.65);
+    // Unbounded continuous scroll for infinite circular looping
+    posRef.current = posRef.current + deltaItems;
     targetRef.current = posRef.current;
     velRef.current = (deltaItems / dt) * 16;
     lastYRef.current = e.clientY;
@@ -120,7 +121,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     if (movedRef.current) {
       lastDragEndRef.current = performance.now();
       const projected = posRef.current + velRef.current * 4;
-      targetRef.current = clamp(Math.round(projected), 0, OPTIONS.length - 1);
+      targetRef.current = Math.round(projected);
     }
   };
 
@@ -128,38 +129,39 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     e.stopPropagation();
     lastDragEndRef.current = performance.now();
     const deltaItems = e.deltaY / 140;
-    posRef.current = clamp(posRef.current + deltaItems, -0.25, OPTIONS.length - 0.75);
+    posRef.current = posRef.current + deltaItems;
     targetRef.current = posRef.current;
     setScrollPos(posRef.current);
     if (snapTimerRef.current) window.clearTimeout(snapTimerRef.current);
     snapTimerRef.current = window.setTimeout(() => {
-      targetRef.current = clamp(Math.round(posRef.current), 0, OPTIONS.length - 1);
+      targetRef.current = Math.round(posRef.current);
     }, 110);
   };
 
-  const handleItemClick = (e: React.MouseEvent, index: number, id: PublishChoice) => {
+  const handleItemClick = (e: React.MouseEvent, slotIdx: number, id: PublishChoice) => {
     e.stopPropagation();
-    // Strictly block synthetic click right after dragging or wheel scrolling
     if (movedRef.current || performance.now() - lastDragEndRef.current < 320) {
       return;
     }
 
-    // Only allow entering when this option is settled at the 0° horizontal slot
-    const isHorizontalFocused = Math.abs(index - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
+    const isHorizontalFocused = Math.abs(slotIdx - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
     if (!isHorizontalFocused) {
-      // Off-center items only rotate into horizontal focus; never jump directly
       velRef.current = 0;
-      targetRef.current = index;
+      targetRef.current = slotIdx;
       return;
     }
 
-    // Tactile click feedback before entering publisher
     if (pressedId) return;
     setPressedId(id);
     window.setTimeout(() => {
       onSelect(id);
     }, 170);
   };
+
+  // Virtual infinite window around current scrollPos so options loop seamlessly without ever hitting a wall
+  const baseSlot = Math.floor(scrollPos);
+  const visibleSlots = [baseSlot - 1, baseSlot, baseSlot + 1, baseSlot + 2, baseSlot + 3, baseSlot + 4];
+  const N = OPTIONS.length;
 
   return (
     <div
@@ -211,13 +213,13 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
           />
         </svg>
 
-        {/* Radial 1/4 Fan Options rotating around '+' center (330-43, 340-43) */}
-        {OPTIONS.map((opt, i) => {
-          const delta = i - scrollPos; // 0 = horizontal (level with page!), >0 fans upward into 1/4 quadrant
+        {/* Infinite Circular 1/4 Fan Options rotating around '+' center */}
+        {visibleSlots.map((slotIdx) => {
+          const opt = OPTIONS[((slotIdx % N) + N) % N];
+          const delta = slotIdx - scrollPos; // 0 = horizontal (level with page!), >0 fans upward into 1/4 quadrant
           const absDelta = Math.abs(delta);
           const angleDeg = delta * angleStepDeg;
 
-          // Hide items that rotate far outside the 1/4 fan
           const visible = angleDeg >= -24 && angleDeg <= 102;
           if (!visible) return null;
 
@@ -232,16 +234,16 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
           const Icon = opt.Icon;
           const dotScale = lerp(0.55, 1.15, focus);
+          const isThisPressed = pressedId === opt.id && focus > 0.7;
 
           return (
             <div
-              key={opt.id}
-              onClick={(e) => handleItemClick(e, i, opt.id)}
+              key={slotIdx}
+              onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
               style={{
                 right: '43px',
                 bottom: '43px',
                 transformOrigin: 'right center',
-                // Rotate clockwise upward from due-left (0deg = perfectly horizontal!)
                 transform: `translateY(50%) rotate(${(entered ? angleDeg : 0).toFixed(2)}deg)`,
                 opacity: entered ? edgeOpacity : 0,
                 zIndex: 10 + Math.round(focus * 20),
@@ -266,21 +268,21 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
               <div
                 style={{
                   backgroundColor:
-                    pressedId === opt.id
+                    isThisPressed
                       ? '#FFD21E'
                       : focus > 0.5
                       ? 'rgba(255, 255, 255, 0.96)'
                       : 'rgba(255, 255, 255, 0.12)',
                   borderColor:
-                    pressedId === opt.id
+                    isThisPressed
                       ? '#FFD21E'
                       : focus > 0.5
                       ? 'rgba(255,255,255,1)'
                       : 'rgba(255,255,255,0.18)',
-                  transform: `scale(${(pressedId === opt.id ? 0.93 : lerp(0.86, 1, focus)).toFixed(3)})`,
+                  transform: `scale(${(isThisPressed ? 0.93 : lerp(0.86, 1, focus)).toFixed(3)})`,
                   transformOrigin: 'right center',
                   boxShadow:
-                    pressedId === opt.id
+                    isThisPressed
                       ? '0 0 0 6px rgba(255, 210, 30, 0.35), 0 12px 28px rgba(0,0,0,0.28)'
                       : '0 12px 30px rgba(0,0,0,0.24)',
                 }}
