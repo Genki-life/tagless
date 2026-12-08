@@ -26,10 +26,10 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
   return (
     <div className="flex-1 overflow-auto px-6 py-4 flex items-center justify-center">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 max-w-[1380px] w-full">
-        {/* Screen 01: Explore Sticker Feed */}
+        {/* Screen 01: Full-Bleed TikTok × Alta Immersive Swipe Feed */}
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[12px] font-semibold text-[#111318]">01 · 探索贴纸划卡流</span>
+            <span className="text-[12px] font-semibold text-[#111318]">01 · 满屏沉浸划卡流</span>
             <button
               onClick={() => onJumpToScreen('explore')}
               className="px-3 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium inline-flex items-center gap-1"
@@ -38,33 +38,47 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
-          <div className="bg-white rounded-[34px] p-4 shadow-[0_14px_36px_rgba(17,19,24,0.08)] border border-black/5 h-[560px] flex flex-col justify-between overflow-hidden">
-            <div className="text-[16px] font-semibold text-[#111318] px-1">今日选择 ⌄</div>
-            <div
-              style={{ backgroundColor: diveCard.surfaceColor }}
-              className="flex-1 my-2.5 rounded-[26px] p-4 flex flex-col justify-between"
-            >
-              <span className="self-start px-2.5 py-1 rounded-full bg-white text-[10px] font-semibold text-[#111318]">
-                {diveCard.statusLabel}
+          <div
+            style={{ background: `radial-gradient(circle at 50% 34%, #FFFFFF 0%, ${diveCard.surfaceColor} 70%)` }}
+            className="rounded-[34px] p-4 shadow-[0_14px_36px_rgba(17,19,24,0.08)] border border-black/5 h-[560px] flex flex-col justify-between overflow-hidden relative"
+          >
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 rounded-full bg-white/85 text-[12px] font-semibold text-[#111318]">
+                今日选择 ⌄
               </span>
-              <div className="flex justify-center">
-                <StickerArt card={diveCard} compact />
+            </div>
+            {/* Left spec chip + Center Sticker + Right rail */}
+            <div className="flex-1 flex items-center justify-center relative">
+              <div className="absolute left-0 top-4 bg-white/85 rounded-[12px] px-2 py-1 text-[10px] font-semibold text-[#111318] shadow-xs">
+                {diveCard.category}
               </div>
-              <div className="space-y-2 text-left">
-                <div className="text-[17px] font-semibold text-[#111318] leading-snug">{diveCard.title}</div>
-                <div className="h-9 rounded-full bg-[#111318] text-white text-[12px] font-medium flex items-center justify-center">
-                  交出我的解法（今日仅 1 次）
+              <StickerArt card={diveCard} compact />
+              <div className="absolute right-0 bottom-6 flex flex-col items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#111318] text-white text-[11px] font-semibold flex items-center justify-center ring-2 ring-white">
+                  {diveCard.authorChar}
+                </div>
+                <div className="w-8 h-8 rounded-full bg-white/85 text-[#111318] text-[10px] font-semibold flex items-center justify-center">
+                  {diveCard.comments.length}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 h-10 rounded-full bg-[#F4F5F8] flex items-center justify-around text-[11px] font-medium">
-                <span className="px-3 py-1 rounded-full bg-[#111318] text-white">探索</span>
-                <span className="text-[#646A78]">消息</span>
-                <span className="text-[#646A78]">我的</span>
+            <div className="space-y-2.5">
+              <div className="text-left">
+                <div className="text-[10px] font-semibold text-[#111318]/65">@{diveCard.author}</div>
+                <div className="text-[17px] font-semibold text-[#111318] leading-snug">{diveCard.title}</div>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#F59E3F] text-[#111318] font-bold flex items-center justify-center">
-                +
+              <div className="h-9 rounded-full bg-[#111318] text-white text-[12px] font-medium flex items-center justify-center">
+                交出我的解法（今日仅 1 次）
+              </div>
+              <div className="flex items-center gap-2 pt-0.5">
+                <div className="flex-1 h-9 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-around text-[11px] font-medium">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white">探索</span>
+                  <span className="text-[#646A78]">消息</span>
+                  <span className="text-[#646A78]">我的</span>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F59E3F] text-[#111318] font-bold flex items-center justify-center">
+                  +
+                </div>
               </div>
             </div>
           </div>

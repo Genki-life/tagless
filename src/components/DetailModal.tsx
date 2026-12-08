@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ChevronLeft,
+  X,
   MessageSquarePlus,
   Users,
   Stethoscope,
@@ -86,67 +86,44 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-40 bg-white flex flex-col overflow-hidden">
-      {/* Scrollable Body (with bottom padding for Etsy-style sticky CTA footer) */}
-      <div className="flex-1 overflow-y-auto no-scrollbar pb-24">
-        {/* Top Hero Surface with Etsy-inspired floating glass controls */}
-        <div
-          style={{ backgroundColor: card.surfaceColor }}
-          className="relative pt-3 pb-5 px-5"
-        >
-          <div className="flex items-center justify-between">
+    /* TikTok-style Bottom Sheet over dimmed top 22% live product preview */
+    <div className="absolute inset-0 z-40 bg-[#111318]/65 backdrop-blur-xs flex flex-col justify-end overflow-hidden">
+      {/* Top clickable dimmed preview area showing compact product sticker */}
+      <div
+        onClick={onClose}
+        className="h-[22%] w-full flex flex-col items-center justify-center relative cursor-pointer pt-6"
+      >
+        <div className="scale-[0.72] opacity-95 pointer-events-none">
+          <StickerArt card={card} compact />
+        </div>
+        <span className="text-[11px] font-medium text-white/75 -mt-2">轻点上方返回满屏划卡</span>
+      </div>
+
+      {/* Bottom 78% White Decision & Comments Sheet */}
+      <div className="h-[78%] w-full bg-white rounded-t-[28px] flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(0,0,0,0.28)] relative">
+        {/* Sheet Drag Handle + Header */}
+        <div className="px-5 pt-2.5 pb-3 border-b border-[#F0F1F5] shrink-0">
+          <div className="w-9 h-1 rounded-full bg-[#DCDFE6] mx-auto mb-2.5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[16px] font-semibold text-[#111318] truncate">{card.title}</div>
+              <div className="text-[11px] text-[#646A78] tabular-nums mt-0.5">
+                {card.price ? `¥${card.price.toLocaleString()} · ` : ''}
+                {card.comments.length} 条判官理由 {card.timeLeft ? `· ${card.timeLeft}` : ''}
+              </div>
+            </div>
             <button
               onClick={onClose}
-              aria-label="返回探索流"
-              className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-md border border-black/5 flex items-center justify-center text-[#111318] shadow-xs active:scale-95"
+              aria-label="关闭抽屉"
+              className="w-8 h-8 rounded-full bg-[#F4F5F8] flex items-center justify-center text-[#111318] shrink-0 active:scale-95"
             >
-              <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
+              <X className="w-4 h-4" strokeWidth={2.2} />
             </button>
-            <button
-              onClick={() => onOpenGroup(card.groupId)}
-              className="h-10 px-3.5 rounded-full bg-white/90 backdrop-blur-md border border-black/5 flex items-center gap-1.5 text-[12px] font-semibold text-[#111318] shadow-xs active:scale-95"
-            >
-              <Users className="w-4 h-4" strokeWidth={2} />
-              <span className="tabular-nums">审批群 {Math.max(12, totalVotes)}</span>
-            </button>
-          </div>
-
-          <div className="flex flex-col items-center my-2">
-            <StickerArt card={card} compact />
           </div>
         </div>
 
-        {/* Crisp White Content Sheet */}
-        <div className="px-5 pt-4 space-y-5">
-          {/* Title & Etsy-style 2-column Key Fact Tiles */}
-          <div className="space-y-3">
-            <div>
-              <div className="text-[12px] font-medium text-[#646A78]">
-                {card.category} {card.timeLeft ? `· ${card.timeLeft}` : ''}
-              </div>
-              <h1 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#111318] mt-1">
-                {card.title}
-              </h1>
-            </div>
-
-            {card.price && (
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-[16px] border border-[#EAECEF] p-3 bg-white">
-                  <div className="text-[11px] text-[#646A78]">涉及预算</div>
-                  <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
-                    ¥{card.price.toLocaleString()}
-                  </div>
-                </div>
-                <div className="rounded-[16px] border border-[#EAECEF] p-3 bg-white">
-                  <div className="text-[11px] text-[#646A78]">二手参考回血</div>
-                  <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
-                    ~¥{Math.round(card.price * 0.72).toLocaleString()}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
+        {/* Scrollable Sheet Content */}
+        <div className="flex-1 overflow-y-auto no-scrollbar px-5 pt-4 pb-24 space-y-4">
           {/* >= ¥500 1v1 Buyer Emergency Strip */}
           {card.price && card.price >= 500 && (
             <div className="rounded-[18px] bg-[#FCEFE4] border border-[#F59E3F]/25 p-3.5 flex items-center justify-between gap-3">
@@ -172,12 +149,11 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
           {/* SKIMS-style Visual Consensus Spectrum */}
           {totalVotes > 0 && (
-            <div className="rounded-[20px] border border-[#EAECEF] p-4 space-y-3 bg-white">
+            <div className="rounded-[18px] border border-[#EAECEF] p-3.5 space-y-2.5 bg-white">
               <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold text-[#111318]">判官共识刻度</span>
-                <span className="text-[12px] text-[#646A78] tabular-nums">{totalVotes} 位已拍板</span>
+                <span className="text-[13px] font-semibold text-[#111318]">判官共识刻度</span>
+                <span className="text-[11px] text-[#646A78] tabular-nums">{totalVotes} 位已拍板</span>
               </div>
-              {/* Spectrum Scale */}
               <div className="space-y-1.5">
                 <div className="relative h-1.5 w-full rounded-full bg-[#EAECEF]">
                   <div
@@ -187,11 +163,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 </div>
                 <div className="flex justify-between text-[11px] font-medium text-[#646A78] tabular-nums">
                   <span>强烈劝退 {skipPct}%</span>
-                  <span>势均力敌</span>
                   <span>支持入手 {buyPct}%</span>
                 </div>
               </div>
-              <div className="pt-2 border-t border-[#F0F1F5] text-[13px] leading-[1.55] text-[#111318]/80 space-y-1">
+              <div className="pt-2 border-t border-[#F0F1F5] text-[12px] leading-[1.55] text-[#111318]/80 space-y-1">
                 <p>
                   <strong className="font-semibold text-[#111318]">支持派：</strong>
                   {card.aiSummaryBuy}
@@ -205,18 +180,18 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           )}
 
           {/* Initiator Story + Author Updates + Settlement */}
-          <div className="rounded-[20px] bg-[#F7F8FA] p-4 space-y-3">
+          <div className="rounded-[18px] bg-[#F7F8FA] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div
                   style={{ backgroundColor: card.authorBg }}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold ${
                     card.authorBg === '#111318' ? 'text-white' : 'text-[#111318]'
                   }`}
                 >
                   {card.authorChar}
                 </div>
-                <span className="text-[13px] font-semibold text-[#111318]">@{card.author}</span>
+                <span className="text-[12px] font-semibold text-[#111318]">@{card.author}</span>
               </div>
               <button
                 onClick={() => setShowUpdateInput((v) => !v)}
@@ -227,13 +202,13 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               </button>
             </div>
 
-            <p className="text-[14px] leading-[1.6] text-[#111318]/85">{card.story}</p>
+            <p className="text-[13px] leading-[1.6] text-[#111318]/85">{card.story}</p>
 
             {card.authorUpdates.length > 0 && (
-              <div className="pt-2 border-t border-black/6 space-y-2">
+              <div className="pt-2 border-t border-black/6 space-y-1.5">
                 {card.authorUpdates.map((u) => (
-                  <div key={u.id} className="bg-white rounded-[14px] p-3 text-[13px] leading-[1.5] border border-[#EAECEF]">
-                    <div className="text-[11px] font-medium text-[#646A78] mb-0.5">作者补充 · {u.time}</div>
+                  <div key={u.id} className="bg-white rounded-[12px] p-2.5 text-[12px] leading-[1.5] border border-[#EAECEF]">
+                    <div className="text-[10px] font-medium text-[#646A78] mb-0.5">作者补充 · {u.time}</div>
                     <div className="text-[#111318]">{u.text}</div>
                   </div>
                 ))}
@@ -268,10 +243,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 </div>
               ) : (
                 <>
-                  <span className="text-[12px] text-[#646A78]">买没买？给判官一个结案回执</span>
+                  <span className="text-[11px] text-[#646A78]">买没买？给判官一个结案回执</span>
                   <button
                     onClick={() => setShowSettleSheet((v) => !v)}
-                    className="px-3 py-1 rounded-full bg-white border border-[#DCDFE6] text-[12px] font-medium text-[#111318]"
+                    className="px-2.5 py-1 rounded-full bg-white border border-[#DCDFE6] text-[11px] font-medium text-[#111318]"
                   >
                     填写结案回执
                   </button>
@@ -286,7 +261,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onSettleCard(card.id, 'saved');
                     setShowSettleSheet(false);
                   }}
-                  className="py-2 px-2 rounded-[14px] bg-[#111318] text-white text-[11px] font-medium"
+                  className="py-2 px-2 rounded-[12px] bg-[#111318] text-white text-[11px] font-medium"
                 >
                   已听劝省下
                 </button>
@@ -295,7 +270,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onSettleCard(card.id, 'bought_happy');
                     setShowSettleSheet(false);
                   }}
-                  className="py-2 px-2 rounded-[14px] bg-white text-[#111318] text-[11px] font-medium border border-[#DCDFE6]"
+                  className="py-2 px-2 rounded-[12px] bg-white text-[#111318] text-[11px] font-medium border border-[#DCDFE6]"
                 >
                   已拔草真香
                 </button>
@@ -304,7 +279,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onSettleCard(card.id, 'regret');
                     setShowSettleSheet(false);
                   }}
-                  className="py-2 px-2 rounded-[14px] bg-white text-[#111318] text-[11px] font-medium border border-[#DCDFE6]"
+                  className="py-2 px-2 rounded-[12px] bg-white text-[#111318] text-[11px] font-medium border border-[#DCDFE6]"
                 >
                   踩坑预警
                 </button>
@@ -314,7 +289,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
           {/* Inline Comment Composer */}
           {showCommentForm && (
-            <div className="rounded-[20px] bg-[#F7F8FA] p-4 space-y-3 border border-[#EAECEF]">
+            <div className="rounded-[18px] bg-[#F7F8FA] p-3.5 space-y-2.5 border border-[#EAECEF]">
               <div className="flex items-center gap-2">
                 {(['skip', 'buy', 'dupe'] as const).map((s) => (
                   <button
@@ -350,12 +325,12 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="写下你的真实体验或防踩坑理由（+15 清醒值）..."
-                className="w-full p-3 rounded-[14px] bg-white border border-[#EAECEF] text-[13px] leading-[1.5] focus:outline-none resize-none"
+                className="w-full p-3 rounded-[12px] bg-white border border-[#EAECEF] text-[13px] leading-[1.5] focus:outline-none resize-none"
               />
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setShowCommentForm(false)}
-                  className="px-3.5 py-1.5 rounded-full text-[12px] text-[#646A78]"
+                  className="px-3 py-1.5 rounded-full text-[12px] text-[#646A78]"
                 >
                   取消
                 </button>
@@ -369,12 +344,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
           )}
 
-          {/* Etsy-style Review Filter Pills + SKIMS-style Verified Buyer Reviews */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold text-[#111318]">判官理由 ({card.comments.length})</span>
-            </div>
-
+          {/* Review Filter Pills + Comments */}
+          <div className="space-y-2.5">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {(
                 [
@@ -387,7 +358,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 <button
                   key={k}
                   onClick={() => setCommentFilter(k)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
+                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-medium border transition-colors ${
                     commentFilter === k
                       ? 'bg-[#111318] text-white border-[#111318]'
                       : 'bg-white text-[#646A78] border-[#EAECEF]'
@@ -402,34 +373,34 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               {filteredComments.map((cm) => (
                 <div
                   key={cm.id}
-                  className={`py-4 space-y-2.5 ${
-                    cm.isGodAdvice ? 'bg-[#FCEFE4]/60 -mx-5 px-5 rounded-[16px]' : ''
+                  className={`py-3.5 space-y-2 ${
+                    cm.isGodAdvice ? 'bg-[#FCEFE4]/60 -mx-5 px-5 rounded-[14px]' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
                         style={{ backgroundColor: cm.avatarBg }}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-semibold shrink-0 ${
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 ${
                           cm.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'
                         }`}
                       >
                         {cm.avatarChar}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           <span className="text-[13px] font-semibold text-[#111318]">{cm.author}</span>
                           <BadgeCheck className="w-3.5 h-3.5 text-[#111318] shrink-0" />
-                          <span className="px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[10px] font-semibold text-[#111318]">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#F4F5F8] text-[10px] font-semibold text-[#111318]">
                             {cm.stance === 'buy' ? '支持买' : cm.stance === 'skip' ? '劝退' : '推平替'}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#646A78] truncate mt-0.5">{cm.badge}</div>
+                        <div className="text-[10px] text-[#646A78] truncate">{cm.badge}</div>
                       </div>
                     </div>
                     <button
                       onClick={() => onChatWithAuthor(cm, card.title)}
-                      className="shrink-0 px-2.5 py-1.5 rounded-full border border-[#DCDFE6] bg-white text-[#111318] text-[11px] font-medium inline-flex items-center gap-1 active:scale-95"
+                      className="shrink-0 px-2.5 py-1 rounded-full border border-[#DCDFE6] bg-white text-[#111318] text-[11px] font-medium inline-flex items-center gap-1 active:scale-95"
                     >
                       <MessageCircle className="w-3 h-3" strokeWidth={2} />
                       <span>聊聊</span>
@@ -437,17 +408,17 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   </div>
 
                   {cm.isGodAdvice && (
-                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#111318] text-white text-[11px] font-semibold">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
                       <Award className="w-3 h-3 text-[#F59E3F]" />
                       <span>千里挑一神建议</span>
                     </div>
                   )}
 
-                  <p className="text-[14px] leading-[1.6] text-[#111318]">{cm.content}</p>
+                  <p className="text-[13px] leading-[1.6] text-[#111318]">{cm.content}</p>
 
                   {cm.dupeName && (
-                    <div className="rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] px-3 py-2 flex items-center justify-between text-[12px]">
-                      <span className="font-medium text-[#111318]">平替推荐：{cm.dupeName}</span>
+                    <div className="rounded-[12px] bg-[#F7F8FA] border border-[#EAECEF] px-3 py-1.5 flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-[#111318]">平替：{cm.dupeName}</span>
                       {cm.dupePrice && (
                         <span className="font-semibold text-[#111318] tabular-nums">¥{cm.dupePrice}</span>
                       )}
@@ -491,24 +462,24 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Etsy-style Sticky Bottom CTA Footer */}
-      <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#EAECEF] px-5 py-3 flex items-center gap-2.5 z-20">
-        <button
-          onClick={() => setShowCommentForm((v) => !v)}
-          className="flex-1 h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
-        >
-          <MessageSquarePlus className="w-4 h-4" strokeWidth={2} />
-          <span>留句审判理由</span>
-        </button>
-        <button
-          onClick={() => onOpenGroup(card.groupId)}
-          className="h-12 px-5 rounded-full bg-[#F4F5F8] text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
-        >
-          <Users className="w-4 h-4" strokeWidth={2} />
-          <span>进群</span>
-        </button>
+        {/* Sticky Bottom CTA Footer */}
+        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#EAECEF] px-5 py-3 flex items-center gap-2.5 z-20">
+          <button
+            onClick={() => setShowCommentForm((v) => !v)}
+            className="flex-1 h-11 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
+          >
+            <MessageSquarePlus className="w-4 h-4" strokeWidth={2} />
+            <span>留句审判理由</span>
+          </button>
+          <button
+            onClick={() => onOpenGroup(card.groupId)}
+            className="h-11 px-4 rounded-full bg-[#F4F5F8] text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
+          >
+            <Users className="w-4 h-4" strokeWidth={2} />
+            <span>进群</span>
+          </button>
+        </div>
       </div>
     </div>
   );

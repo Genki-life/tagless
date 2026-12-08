@@ -747,10 +747,18 @@ export const App: React.FC = () => {
                 ? { transform: `scale(${phoneScale})`, transformOrigin: 'center center' }
                 : undefined
             }
-            className="w-full h-full sm:w-[390px] sm:h-[844px] sm:shrink-0 bg-white sm:rounded-[46px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.14)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-transform duration-150"
+            className="w-full h-full sm:w-[390px] sm:h-[844px] sm:shrink-0 bg-white sm:rounded-[46px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.16)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-transform duration-150"
           >
-            {/* iOS Status Bar */}
-            <div className="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold text-[#111318] shrink-0 select-none">
+            {/* iOS Status Bar — Transparent overlay on Explore full-bleed canvas! */}
+            <div
+              className={`hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold shrink-0 select-none z-30 ${
+                mainTab === 'explore'
+                  ? `absolute top-0 left-0 right-0 ${
+                      filteredCards[activeCardIdx]?.type === 'party' ? 'text-white' : 'text-[#111318]'
+                    }`
+                  : 'text-[#111318] bg-white'
+              }`}
+            >
               <span className="tabular-nums">17:28</span>
               <div className="w-24 h-5 rounded-full bg-[#111318]" />
               <span className="tabular-nums">5G</span>
@@ -773,6 +781,17 @@ export const App: React.FC = () => {
                 onResonateReceipt={handleResonateReceipt}
                 onOpenGroup={handleOpenGroup}
                 onOpenParty={() => setShowBombParty(true)}
+                onCallEmergency={handleCallEmergency}
+                onQuickChatAuthor={(c) =>
+                  openOrCreateDm({
+                    name: c.author,
+                    char: c.authorChar,
+                    bg: c.authorBg,
+                    relationTag: '满屏划卡结缘',
+                    aiContext: `你在探索流中对 @${c.author} 发起的「${c.title}」产生了兴趣`,
+                    icebreakers: [`你好！你那条「${c.title}」最后怎么决定的？`, '我也有同款纠结，聊聊避坑经验！'],
+                  })
+                }
               />
             )}
 
