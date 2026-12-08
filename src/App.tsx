@@ -678,9 +678,6 @@ export const App: React.FC = () => {
             潜
           </div>
           <span className="text-[15px] font-semibold text-[#111318]">潜流 DeepChoice</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#EBF0FC] text-[#111318] text-[11px] font-medium">
-            v4.0 贴纸美学 · 购物纠结与 1v1 社交
-          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -691,7 +688,7 @@ export const App: React.FC = () => {
                 viewMode === 'single' ? 'bg-[#111318] text-white' : 'text-[#646A78]'
               }`}
             >
-              单机交互模式
+              单机
             </button>
             <button
               onClick={() => setViewMode('panorama')}
@@ -699,7 +696,7 @@ export const App: React.FC = () => {
                 viewMode === 'panorama' ? 'bg-[#111318] text-white' : 'text-[#646A78]'
               }`}
             >
-              全景视觉稿 (4屏并排)
+              全景
             </button>
           </div>
           <button
@@ -707,7 +704,7 @@ export const App: React.FC = () => {
             className="px-3 py-1.5 rounded-full bg-white border border-black/10 text-[#111318] text-[12px] font-medium inline-flex items-center gap-1 hover:bg-[#F4F5F8]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>重置演示</span>
+            <span>重置</span>
           </button>
         </div>
       </header>

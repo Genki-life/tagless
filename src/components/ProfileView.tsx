@@ -47,16 +47,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Phantom-inspired Compact Header: Avatar + Inline 3 Metrics + Dual Pill CTAs */}
         <div className="space-y-3.5">
           <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#111318]">{user.name}</h1>
-                <span className="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
-                  {user.rankTitle}
-                </span>
-              </div>
-              <div className="text-[12px] text-[#646A78] mt-0.5">
-                {user.handle} · {user.city}
-              </div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#111318]">{user.name}</h1>
+              <span className="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
+                {user.rankTitle}
+              </span>
             </div>
             <button
               onClick={onOpenBombParty}
@@ -100,14 +95,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               className="h-10 rounded-full bg-[#111318] text-white text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98]"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>清醒值商店</span>
+              <span>兑换商店</span>
             </button>
             <button
               onClick={() => setShowCertModal(true)}
               className="h-10 rounded-full bg-[#F4F5F8] text-[#111318] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] border border-[#EAECEF]"
             >
               <GraduationCap className="w-4 h-4" />
-              <span>垂类认证包</span>
+              <span>买手认证</span>
             </button>
           </div>
         </div>
@@ -115,10 +110,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Sweatcoin-inspired 7-Day Dive Streak & Depth Trend Card */}
         <div className="rounded-[22px] bg-[#F7F8FA] border border-[#EAECEF] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[13px] font-semibold text-[#111318]">7 日深潜曲线</span>
-            <span className="text-[11px] font-medium text-[#646A78] tabular-nums">
-              累计 {user.totalDiveKm}km · 40%答题 + 60%采纳
-            </span>
+            <span className="text-[13px] font-semibold text-[#111318]">7 日深潜</span>
+            <span className="text-[11px] font-medium text-[#646A78] tabular-nums">{user.totalDiveKm}km</span>
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center">
@@ -171,9 +164,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="flex items-center gap-1.5">
           {(
             [
-              ['dives', `深海战绩 (${historyDives.length})`],
-              ['wishes', `心愿结案 (${myCards.length})`],
-              ['buddies', `消费搭子 (${buddies.length})`],
+              ['dives', `战绩 ${historyDives.length}`],
+              ['wishes', `心愿 ${myCards.length}`],
+              ['buddies', `搭子 ${buddies.length}`],
             ] as const
           ).map(([k, label]) => (
             <button

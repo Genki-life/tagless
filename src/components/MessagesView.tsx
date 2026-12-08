@@ -269,9 +269,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           <div className="px-4 py-1.5 bg-[#F7F8FA] border-t border-[#EAECEF] flex items-center justify-center gap-1.5 text-[11px] text-[#646A78] shrink-0">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span className="tabular-nums">
-              {isGuardLocked
-                ? '已达 3 条破冰上限，等待对方回复后解锁'
-                : `轻匿名防骚扰：对方回复前可发 3 条破冰（已用 ${activeThread.unrepliedCount}/3）`}
+              {isGuardLocked ? '等待对方回复后解锁' : `对方回复前限发 3 条 (${activeThread.unrepliedCount}/3)`}
             </span>
           </div>
         )}
@@ -325,7 +323,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <ShoppingBag className="w-4 h-4" strokeWidth={2} />
-                <span>甩商品求拔草</span>
+                <span>甩商品</span>
               </button>
               <button
                 onClick={() => {
@@ -335,7 +333,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <HelpCircle className="w-4 h-4" strokeWidth={2} />
-                <span>甩深潜题考 TA</span>
+                <span>考一题</span>
               </button>
               <button
                 onClick={() => {
@@ -348,7 +346,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 className="flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] bg-[#F7F8FA] border border-[#EAECEF] disabled:opacity-45 text-[#111318] text-[11px] font-medium active:scale-95"
               >
                 <Handshake className="w-4 h-4" strokeWidth={2} />
-                <span>{activeThread.isBuddy ? '已结伴' : '结为守门搭子'}</span>
+                <span>{activeThread.isBuddy ? '已结伴' : '结搭子'}</span>
               </button>
             </div>
           )}
@@ -428,15 +426,14 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
   return (
     <div className="flex-1 flex flex-col bg-white overflow-y-auto no-scrollbar pb-[96px]">
-      <div className="px-5 pt-3 pb-2">
+      <div className="px-5 pt-3 pb-1">
         <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[#111318]">消息</h1>
-        <p className="text-[12px] text-[#646A78] mt-0.5">实时消费审批群 · 同频 1v1 消费搭子</p>
       </div>
 
-      {/* Top Buddy Radar — Crisp bordered white cards with subtle tinted avatar header */}
+      {/* Top Buddy Radar */}
       <div className="px-5 pt-2 pb-3">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[13px] font-semibold text-[#111318]">今日同频搭子雷达</span>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[13px] font-semibold text-[#111318]">搭子雷达</span>
           <button
             onClick={onRotateRadar}
             className="inline-flex items-center gap-1 text-[12px] font-medium text-[#646A78] hover:text-[#111318]"
@@ -450,7 +447,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           {radar.slice(0, 3).map((cand) => (
             <div
               key={cand.id}
-              className="w-[196px] shrink-0 rounded-[20px] p-3.5 bg-white border border-[#EAECEF] shadow-[0_4px_14px_rgba(17,19,24,0.04)] flex flex-col justify-between gap-2.5"
+              className="w-[168px] shrink-0 rounded-[20px] p-3 bg-white border border-[#EAECEF] shadow-[0_4px_14px_rgba(17,19,24,0.04)] flex flex-col justify-between gap-2.5"
             >
               <div className="flex items-center justify-between">
                 <div
@@ -461,19 +458,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 >
                   {cand.char}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[#111318] text-[10px] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[#111318] text-[10px] font-semibold truncate max-w-[92px]">
                   {cand.matchLabel}
                 </span>
               </div>
-              <div>
-                <div className="text-[14px] font-semibold text-[#111318]">{cand.name}</div>
-                <div className="text-[11px] text-[#646A78] mt-0.5 line-clamp-2 leading-[1.4]">{cand.reason}</div>
-              </div>
+              <div className="text-[14px] font-semibold text-[#111318]">{cand.name}</div>
               <button
                 onClick={() => onGreetRadar(cand)}
                 className="w-full py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-medium active:scale-95 transition-transform"
               >
-                打个招呼
+                打招呼
               </button>
             </div>
           ))}

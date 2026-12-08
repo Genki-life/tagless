@@ -13,7 +13,6 @@ import {
   Check,
   Stethoscope,
   Plus,
-  ChevronRight,
 } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { StickerArt } from './StickerArt';
@@ -40,7 +39,7 @@ interface FeedViewProps {
 const FILTER_LABELS: Record<FeedFilter, string> = {
   all: '今日选择',
   wish: '心愿单',
-  pk: '选哪个PK',
+  pk: '选哪个',
   receipt: '旧账单',
 };
 
@@ -65,7 +64,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  // Sync programmatic activeIndex changes (e.g. recall pill or new publish)
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -91,12 +89,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
   if (cards.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#F7F8FA]">
-        <p className="text-[14px] text-[#646A78]">该筛选下暂无卡片</p>
+        <p className="text-[14px] text-[#646A78]">暂无内容</p>
         <button
           onClick={() => onFilterChange('all')}
           className="mt-3 px-4 py-2 rounded-full bg-[#111318] text-white text-[13px] font-medium"
         >
-          查看全部推荐
+          查看全部
         </button>
       </div>
     );
@@ -104,7 +102,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
   return (
     <div className="flex-1 relative overflow-hidden select-none">
-      {/* Floating Transparent Top Overlay (TikTok style, sits directly over full-bleed canvas) */}
+      {/* Ultra-minimal Floating Top Header */}
       <div className="absolute top-[42px] sm:top-[44px] left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto relative">
           <button
@@ -112,7 +110,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             className={`flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-md text-[15px] font-semibold tracking-[-0.02em] transition-colors ${
               isDarkActive
                 ? 'bg-white/15 text-white border border-white/15'
-                : 'bg-white/75 text-[#111318] border border-black/5 shadow-xs'
+                : 'bg-white/80 text-[#111318] border border-black/5 shadow-xs'
             }`}
           >
             <span>{FILTER_LABELS[filter]}</span>
@@ -125,12 +123,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
               className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-medium shadow-md active:scale-95 transition-transform"
             >
               <Compass className="w-3.5 h-3.5 text-[#F59E3F]" strokeWidth={2} />
-              <span>今日一题待下潜</span>
+              <span>待下潜</span>
             </button>
           )}
 
           {dropdownOpen && (
-            <div className="absolute left-0 top-11 w-44 bg-white/95 backdrop-blur-xl rounded-[20px] shadow-[0_18px_42px_rgba(17,19,24,0.16)] border border-black/6 p-1.5 z-50">
+            <div className="absolute left-0 top-11 w-36 bg-white/95 backdrop-blur-xl rounded-[18px] shadow-[0_18px_42px_rgba(17,19,24,0.16)] border border-black/6 p-1.5 z-50">
               {(Object.keys(FILTER_LABELS) as FeedFilter[]).map((key) => (
                 <button
                   key={key}
@@ -139,11 +137,11 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     onIndexChange(0);
                     setDropdownOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-[13px] text-[13px] font-medium text-left transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-[12px] text-[13px] font-medium text-left transition-colors ${
                     filter === key ? 'bg-[#111318] text-white' : 'text-[#111318] hover:bg-[#F4F5F8]'
                   }`}
                 >
-                  <span>{key === 'all' ? '全部推荐' : FILTER_LABELS[key]}</span>
+                  <span>{key === 'all' ? '全部' : FILTER_LABELS[key]}</span>
                   {filter === key && <Check className="w-3.5 h-3.5" strokeWidth={2.2} />}
                 </button>
               ))}
@@ -152,7 +150,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       </div>
 
-      {/* Native Full-Screen Vertical Snap Scroller (TikTok-style 100% edge-to-edge) */}
+      {/* Full-Screen Vertical Snap Feed */}
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
@@ -172,48 +170,35 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   ? 'radial-gradient(circle at 50% 35%, #232838 0%, #0E1016 78%)'
                   : `radial-gradient(circle at 50% 34%, #FFFFFF 0%, ${card.surfaceColor} 68%)`,
               }}
-              className={`h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[92px] overflow-hidden ${
+              className={`h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[94px] overflow-hidden ${
                 isDark ? 'text-white' : 'text-[#111318]'
               }`}
             >
-              {/* Alta-inspired Floating Left Spec/Price Rail (Compact glass chips on left edge) */}
-              <div className="absolute left-3.5 top-[116px] z-20 flex flex-col gap-2">
+              {/* Minimal Left Spec Chips (Max 2 chips, zero verbose labels) */}
+              <div className="absolute left-4 top-[106px] z-20 flex flex-col items-start gap-1.5">
                 {card.price && (
-                  <div className="bg-white/90 backdrop-blur-md border border-black/6 rounded-[14px] px-2.5 py-1.5 shadow-xs text-left">
-                    <div className="text-[9px] font-medium text-[#646A78]">预算</div>
-                    <div className="text-[12px] font-bold text-[#111318] tabular-nums leading-tight">
-                      ¥{card.price.toLocaleString()}
-                    </div>
-                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-black/6 text-[13px] font-bold text-[#111318] tabular-nums shadow-xs">
+                    ¥{card.price.toLocaleString()}
+                  </span>
                 )}
-                {card.price && card.type !== 'receipt' && (
-                  <div className="bg-white/85 backdrop-blur-md border border-black/6 rounded-[14px] px-2.5 py-1.5 shadow-xs text-left">
-                    <div className="text-[9px] font-medium text-[#646A78]">二手回血</div>
-                    <div className="text-[11px] font-semibold text-[#111318] tabular-nums leading-tight">
-                      ~¥{Math.round(card.price * 0.72).toLocaleString()}
-                    </div>
-                  </div>
-                )}
-                <div
-                  className={`backdrop-blur-md rounded-[14px] px-2.5 py-1.5 text-left border ${
+                <span
+                  className={`px-2.5 py-1 rounded-full backdrop-blur-md text-[11px] font-medium border ${
                     isDark
-                      ? 'bg-white/10 border-white/15 text-white'
-                      : 'bg-white/85 border-black/6 text-[#111318] shadow-xs'
+                      ? 'bg-white/10 border-white/15 text-white/85'
+                      : 'bg-white/75 border-black/6 text-[#111318]/75'
                   }`}
                 >
-                  <div className={`text-[9px] font-medium ${isDark ? 'text-white/60' : 'text-[#646A78]'}`}>品类</div>
-                  <div className="text-[11px] font-semibold leading-tight">{card.category}</div>
-                </div>
+                  {card.category}
+                </span>
                 {card.settlement && (
-                  <div className="bg-[#111318] text-white rounded-[14px] px-2.5 py-1.5 text-[10px] font-semibold shadow-xs">
+                  <span className="px-2.5 py-1 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
                     已结案
-                  </div>
+                  </span>
                 )}
               </div>
 
-              {/* TikTok-inspired Right Floating Action Rail */}
-              <div className="absolute right-3 bottom-[206px] z-20 flex flex-col items-center gap-4">
-                {/* 1. Initiator Avatar + 1v1 Quick Chat Badge */}
+              {/* Right TikTok Action Rail */}
+              <div className="absolute right-3.5 bottom-[194px] z-20 flex flex-col items-center gap-4">
                 <button
                   onClick={() => onQuickChatAuthor(card)}
                   className="relative flex flex-col items-center active:scale-90 transition-transform"
@@ -232,7 +217,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </span>
                 </button>
 
-                {/* 2. Comments / Reasons Bottom Sheet */}
                 {card.type !== 'party' && (
                   <button
                     onClick={() => onOpenDetail(card)}
@@ -253,7 +237,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </button>
                 )}
 
-                {/* 3. Approval Group */}
                 {(card.type === 'wish' || card.type === 'pk') && (
                   <button
                     onClick={() => onOpenGroup(card.groupId)}
@@ -268,7 +251,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </button>
                 )}
 
-                {/* 4. >= ¥500 1v1 Emergency OR Dive Scorecard */}
                 {card.price && card.price >= 500 && card.type !== 'receipt' && (
                   <button
                     onClick={() => onCallEmergency(card)}
@@ -289,112 +271,84 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     <div className="w-11 h-11 rounded-full bg-[#111318] text-white flex items-center justify-center shadow-md">
                       <Share2 className="w-5 h-5" strokeWidth={2} />
                     </div>
-                    <span className="text-[10px] font-semibold text-[#111318]">战绩卡</span>
+                    <span className="text-[10px] font-semibold text-[#111318]">战绩</span>
                   </button>
                 )}
               </div>
 
-              {/* Center Hero Stage (Full-bleed breathing room for oversized Die-Cut Sticker) */}
+              {/* Center Oversized Sticker Stage */}
               <div
                 onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
                 className="flex-1 flex flex-col items-center justify-center px-14 cursor-pointer"
               >
                 {card.type === 'dive' && diveResult ? (
-                  <div className="w-full max-w-[270px] bg-white/92 backdrop-blur-xl rounded-[26px] p-5 text-left shadow-[0_18px_42px_rgba(17,19,24,0.10)] border border-white">
+                  <div className="w-full max-w-[252px] bg-white/92 backdrop-blur-xl rounded-[26px] p-5 text-left shadow-[0_18px_42px_rgba(17,19,24,0.10)] border border-white">
                     <div className="flex items-center justify-between">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white text-[11px] font-semibold tabular-nums">
                         {diveResult.percentileText}
                       </span>
-                      <span className="text-[11px] font-medium text-[#646A78]">{diveResult.label}</span>
+                      <span className="text-[11px] font-semibold text-[#111318] tabular-nums">+{diveResult.points}</span>
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
                       <span className="text-[32px] font-semibold tracking-[-0.03em] text-[#111318] tabular-nums leading-none">
                         {diveResult.depthMeters.toLocaleString()}m
                       </span>
-                      <span className="text-[14px] font-semibold text-[#111318]/75">{diveResult.rankTitle}</span>
+                      <span className="text-[13px] font-semibold text-[#646A78]">{diveResult.rankTitle}</span>
                     </div>
-                    <p className="mt-2.5 text-[12px] leading-[1.55] text-[#646A78]">{diveResult.quip}</p>
-                    <div className="mt-3 pt-2.5 border-t border-[#F0F1F5] flex items-center justify-between text-[11px]">
-                      <span className="text-[#646A78] truncate pr-2">解法：{diveResult.answerText}</span>
-                      <span className="font-semibold text-[#111318] tabular-nums shrink-0">+{diveResult.points}</span>
-                    </div>
+                    <p className="mt-2 text-[12px] leading-[1.5] text-[#646A78] line-clamp-2">{diveResult.quip}</p>
                   </div>
                 ) : (
-                  <div className="scale-[1.12] transition-transform duration-300">
+                  <div className="scale-[1.14] transition-transform duration-300">
                     <StickerArt card={card} />
                   </div>
                 )}
 
-                {/* Compact PK Comparison Chips below Sticker */}
+                {/* Minimal PK Price Pills */}
                 {card.type === 'pk' && card.optionA && card.optionB && (
                   <div className="w-full grid grid-cols-2 gap-2 mt-4">
-                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] p-2.5 text-left border border-black/6 shadow-xs">
+                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] px-3 py-2 text-left border border-black/6">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#111318] text-white">A</span>
+                        <span className="text-[10px] font-bold text-[#111318]">A</span>
                         <span className="text-[12px] font-semibold tabular-nums">¥{card.optionA.price.toLocaleString()}</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-[#111318] mt-1 line-clamp-1">{card.optionA.name}</div>
+                      <div className="text-[11px] text-[#646A78] mt-0.5 truncate">{card.optionA.name}</div>
                     </div>
-                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] p-2.5 text-left border border-black/6 shadow-xs">
+                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] px-3 py-2 text-left border border-black/6">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#F59E3F] text-[#111318]">B</span>
+                        <span className="text-[10px] font-bold text-[#F59E3F]">B</span>
                         <span className="text-[12px] font-semibold tabular-nums">¥{card.optionB.price.toLocaleString()}</span>
                       </div>
-                      <div className="text-[11px] font-semibold text-[#111318] mt-1 line-clamp-1">{card.optionB.name}</div>
+                      <div className="text-[11px] text-[#646A78] mt-0.5 truncate">{card.optionB.name}</div>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Bottom Immersive Overlay (Shopee-style anchor pill + Caption + Thumb-zone CTAs) */}
+              {/* Minimal Bottom Title + Action Bar (Zero subtitle clutter!) */}
               <div className="px-4 space-y-3 z-20">
-                {/* Shopee-inspired Anchor Pill */}
-                <div className="pr-14 space-y-1.5 text-left">
-                  <button
-                    onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md ${
-                      isDark
-                        ? 'bg-white/14 text-white border border-white/15'
-                        : 'bg-white/85 text-[#111318] border border-black/6 shadow-xs'
+                <div
+                  onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
+                  className="pr-14 text-left cursor-pointer"
+                >
+                  <div className={`text-[12px] font-medium ${isDark ? 'text-white/65' : 'text-[#111318]/60'}`}>
+                    @{card.author}
+                  </div>
+                  <h2
+                    className={`text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] mt-0.5 ${
+                      isDark ? 'text-white' : 'text-[#111318]'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#F59E3F]" />
-                    <span className="tabular-nums">{card.statusLabel}</span>
-                    <ChevronRight className="w-3 h-3 opacity-60" />
-                  </button>
-
-                  <div
-                    onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
-                    className="cursor-pointer"
-                  >
-                    <div className={`text-[12px] font-semibold ${isDark ? 'text-white/75' : 'text-[#111318]/70'}`}>
-                      @{card.author}
-                    </div>
-                    <h2
-                      className={`text-[21px] font-semibold leading-[1.22] tracking-[-0.02em] mt-0.5 ${
-                        isDark ? 'text-white' : 'text-[#111318]'
-                      }`}
-                    >
-                      {card.title}
-                    </h2>
-                    <p
-                      className={`text-[13px] leading-[1.45] mt-1 line-clamp-1 ${
-                        isDark ? 'text-white/70' : 'text-[#111318]/65'
-                      }`}
-                    >
-                      {card.subtitle}
-                    </p>
-                  </div>
+                    {card.title}
+                  </h2>
                 </div>
 
-                {/* Primary Thumb-Zone Decision Bar */}
                 {card.type === 'dive' && !diveResult && (
                   <button
                     onClick={onOpenDiveDrawer}
-                    className="w-full h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-2 shadow-[0_10px_26px_rgba(17,19,24,0.22)] active:scale-[0.98] transition-transform"
+                    className="w-full h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-2 shadow-[0_10px_26px_rgba(17,19,24,0.22)] active:scale-[0.98]"
                   >
                     <Sparkles className="w-4 h-4 text-[#F59E3F]" strokeWidth={2} />
-                    <span>交出我的解法（今日仅 1 次）</span>
+                    <span>交出解法</span>
                   </button>
                 )}
 
@@ -405,14 +359,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       className="h-12 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98]"
                     >
                       <Share2 className="w-4 h-4" strokeWidth={2} />
-                      <span>晒零剧透战绩卡</span>
+                      <span>晒战绩</span>
                     </button>
                     <button
                       onClick={onOpenDiveMatches}
                       className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
                     >
                       <MessageCircle className="w-4 h-4" strokeWidth={2} />
-                      <span>看撞脑洞的人</span>
+                      <span>撞脑洞</span>
                     </button>
                   </div>
                 )}
@@ -424,40 +378,38 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       className="h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(17,19,24,0.18)] active:scale-[0.98]"
                     >
                       <ThumbsUp className="w-4 h-4" strokeWidth={2} />
-                      <span>{card.type === 'pk' ? '选 A 一步到位' : '支持买'}</span>
+                      <span>{card.type === 'pk' ? '选 A' : '支持买'}</span>
                     </button>
                     <button
                       onClick={() => onVote(card.id, 'skip')}
                       className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
                     >
                       <Ban className="w-4 h-4" strokeWidth={2} />
-                      <span>{card.type === 'pk' ? '选 B 先租防灰' : '劝退'}</span>
+                      <span>{card.type === 'pk' ? '选 B' : '劝退'}</span>
                     </button>
                   </div>
                 )}
 
-                {/* Vote-in-place dynamic glass bar */}
                 {(card.type === 'wish' || card.type === 'pk') && card.userVote && (
-                  <div className="bg-white/92 backdrop-blur-xl rounded-[20px] p-3.5 space-y-2 shadow-[0_8px_24px_rgba(17,19,24,0.08)] border border-white">
+                  <div className="bg-white/92 backdrop-blur-xl rounded-[20px] px-4 py-3 space-y-2 shadow-sm border border-white">
                     <div className="flex items-center justify-between text-[12px] font-semibold tabular-nums">
                       <span>
-                        {card.type === 'pk' ? '选 A' : '支持买'} {buyPct}%
+                        {card.type === 'pk' ? '选 A' : '支持'} {buyPct}%
                       </span>
                       <span className="text-[#646A78]">
                         {card.type === 'pk' ? '选 B' : '劝退'} {skipPct}%
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-[#E5E7EE] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#E5E7EE] overflow-hidden">
                       <div className="h-full bg-[#111318] transition-all duration-500" style={{ width: `${buyPct}%` }} />
                     </div>
-                    <div className="flex items-center justify-between pt-0.5">
-                      <span className="text-[11px] text-[#646A78]">已表态 · 上滑切下一条</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#646A78]">上滑下一条</span>
                       <button
                         onClick={() => onOpenGroup(card.groupId)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium"
                       >
-                        <Users className="w-3 h-3" />
-                        <span>进审批群</span>
+                        <span>进群</span>
                       </button>
                     </div>
                   </div>
@@ -470,14 +422,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       className="h-12 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] tabular-nums"
                     >
                       <Flame className="w-4 h-4 text-[#F59E3F]" strokeWidth={2} />
-                      <span>我也买过 ({card.resonateCount || 412})</span>
+                      <span>我也买过 {card.resonateCount || 412}</span>
                     </button>
                     <button
                       onClick={() => onOpenDetail(card)}
                       className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
                     >
                       <MessageCircle className="w-4 h-4" strokeWidth={2} />
-                      <span>找平替 / 看神评</span>
+                      <span>看神评</span>
                     </button>
                   </div>
                 )}
@@ -485,9 +437,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 {card.type === 'party' && (
                   <button
                     onClick={onOpenParty}
-                    className="w-full h-12 rounded-full bg-[#F59E3F] text-[#111318] text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_10px_24px_rgba(245,158,63,0.35)] active:scale-[0.98]"
+                    className="w-full h-12 rounded-full bg-[#F59E3F] text-[#111318] text-[14px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
                   >
-                    <span>建房开一局</span>
+                    <span>开一局</span>
                     <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
                   </button>
                 )}
