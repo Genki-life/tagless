@@ -1,19 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  Compass,
-  Users,
-  ThumbsUp,
-  Ban,
-  Sparkles,
-  Share2,
-  MessageCircle,
-  Flame,
-  ArrowRight,
-  Check,
-  Stethoscope,
-  Plus,
-} from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ChevronsUp, Compass, Users, MessageCircle, Stethoscope, Share2 } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { StickerArt } from './StickerArt';
 
@@ -36,12 +22,28 @@ interface FeedViewProps {
   onQuickChatAuthor: (card: FeedCard) => void;
 }
 
-const FILTER_LABELS: Record<FeedFilter, string> = {
-  all: '今日选择',
-  wish: '心愿单',
-  pk: '选哪个',
-  receipt: '旧账单',
-};
+const TABS: { key: FeedFilter; label: string }[] = [
+  { key: 'all', label: '推荐' },
+  { key: 'wish', label: '心愿单' },
+  { key: 'pk', label: '选哪个' },
+  { key: 'receipt', label: '旧账单' },
+];
+
+function getCardBackdrop(card: FeedCard): { base: string; glow1: string; glow2: string } {
+  switch (card.type) {
+    case 'dive':
+      return { base: '#2D1674', glow1: '#6C3CE9', glow2: '#3B82F6' };
+    case 'wish':
+      return { base: '#34165E', glow1: '#9333EA', glow2: '#EC4899' };
+    case 'pk':
+      return { base: '#16294B', glow1: '#2563EB', glow2: '#06B6D4' };
+    case 'receipt':
+      return { base: '#4A2016', glow1: '#EA580C', glow2: '#F59E0B' };
+    case 'party':
+    default:
+      return { base: '#141724', glow1: '#4F46E5', glow2: '#F59E3F' };
+  }
+}
 
 export const FeedView: React.FC<FeedViewProps> = ({
   cards,
@@ -61,7 +63,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onCallEmergency,
   onQuickChatAuthor,
 }) => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,17 +83,15 @@ export const FeedView: React.FC<FeedViewProps> = ({
     }
   };
 
-  const activeCard = cards[Math.min(activeIndex, Math.max(0, cards.length - 1))];
-  const isDarkActive = activeCard?.type === 'party';
   const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
 
   if (cards.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#F7F8FA]">
-        <p className="text-[14px] text-[#646A78]">暂无内容</p>
+      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#1D1248] text-white">
+        <p className="text-[14px] text-white/70">暂无内容</p>
         <button
           onClick={() => onFilterChange('all')}
-          className="mt-3 px-4 py-2 rounded-full bg-[#111318] text-white text-[13px] font-medium"
+          className="mt-3 px-4 py-2 rounded-full bg-white text-[#111318] text-[13px] font-semibold"
         >
           查看全部
         </button>
@@ -101,53 +100,39 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }
 
   return (
-    <div className="flex-1 relative overflow-hidden select-none">
-      {/* Ultra-minimal Floating Top Header */}
-      <div className="absolute top-[42px] sm:top-[44px] left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto relative">
-          <button
-            onClick={() => setDropdownOpen((v) => !v)}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-full backdrop-blur-md text-[15px] font-semibold tracking-[-0.02em] transition-colors ${
-              isDarkActive
-                ? 'bg-white/15 text-white border border-white/15'
-                : 'bg-white/80 text-[#111318] border border-black/5 shadow-xs'
-            }`}
-          >
-            <span>{FILTER_LABELS[filter]}</span>
-            <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} strokeWidth={2.2} />
-          </button>
-
-          {showRecallPill && (
-            <button
-              onClick={() => onIndexChange(0)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-medium shadow-md active:scale-95 transition-transform"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#F59E3F]" strokeWidth={2} />
-              <span>待下潜</span>
-            </button>
-          )}
-
-          {dropdownOpen && (
-            <div className="absolute left-0 top-11 w-36 bg-white/95 backdrop-blur-xl rounded-[18px] shadow-[0_18px_42px_rgba(17,19,24,0.16)] border border-black/6 p-1.5 z-50">
-              {(Object.keys(FILTER_LABELS) as FeedFilter[]).map((key) => (
-                <button
-                  key={key}
-                  onClick={() => {
-                    onFilterChange(key);
-                    onIndexChange(0);
-                    setDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-[12px] text-[13px] font-medium text-left transition-colors ${
-                    filter === key ? 'bg-[#111318] text-white' : 'text-[#111318] hover:bg-[#F4F5F8]'
-                  }`}
-                >
-                  <span>{key === 'all' ? '全部' : FILTER_LABELS[key]}</span>
-                  {filter === key && <Check className="w-3.5 h-3.5" strokeWidth={2.2} />}
-                </button>
-              ))}
-            </div>
-          )}
+    <div className="flex-1 relative overflow-hidden select-none bg-[#180E3E]">
+      {/* Top Floating Navigation Bar (Transparent over full-screen flowing aurora) */}
+      <div className="absolute top-[42px] sm:top-[44px] left-0 right-0 z-30 px-4 flex items-center justify-between">
+        <div className="flex items-center gap-5">
+          {TABS.map((t) => {
+            const active = filter === t.key;
+            return (
+              <button
+                key={t.key}
+                onClick={() => {
+                  onFilterChange(t.key);
+                  onIndexChange(0);
+                }}
+                className="relative py-1.5 text-[15px] font-semibold transition-colors"
+              >
+                <span className={active ? 'text-white' : 'text-white/55'}>{t.label}</span>
+                {active && (
+                  <span className="absolute left-1/2 -translate-x-1/2 -bottom-0.5 w-4 h-[2.5px] rounded-full bg-white" />
+                )}
+              </button>
+            );
+          })}
         </div>
+
+        {showRecallPill && (
+          <button
+            onClick={() => onIndexChange(0)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-medium active:scale-95"
+          >
+            <Compass className="w-3 h-3 text-[#FFD21E]" />
+            <span>待下潜</span>
+          </button>
+        )}
       </div>
 
       {/* Full-Screen Vertical Snap Feed */}
@@ -156,293 +141,292 @@ export const FeedView: React.FC<FeedViewProps> = ({
         onScroll={handleScroll}
         className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar scroll-smooth"
       >
-        {cards.map((card) => {
-          const isDark = card.type === 'party';
+        {cards.map((card, idx) => {
+          const palette = getCardBackdrop(card);
           const totalVotes = card.buyVotes + card.skipVotes;
           const buyPct = totalVotes > 0 ? Math.round((card.buyVotes / totalVotes) * 100) : 50;
           const skipPct = 100 - buyPct;
+          const hasNext = idx < cards.length - 1;
 
           return (
             <section
               key={card.id}
-              style={{
-                background: isDark
-                  ? 'radial-gradient(circle at 50% 35%, #232838 0%, #0E1016 78%)'
-                  : `radial-gradient(circle at 50% 34%, #FFFFFF 0%, ${card.surfaceColor} 68%)`,
-              }}
-              className={`h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[94px] overflow-hidden ${
-                isDark ? 'text-white' : 'text-[#111318]'
-              }`}
+              style={{ backgroundColor: palette.base }}
+              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[72px] px-4 overflow-hidden text-white"
             >
-              {/* Minimal Left Spec Chips (Max 2 chips, zero verbose labels) */}
-              <div className="absolute left-4 top-[106px] z-20 flex flex-col items-start gap-1.5">
-                {card.price && (
-                  <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-black/6 text-[13px] font-bold text-[#111318] tabular-nums shadow-xs">
-                    ¥{card.price.toLocaleString()}
-                  </span>
-                )}
-                <span
-                  className={`px-2.5 py-1 rounded-full backdrop-blur-md text-[11px] font-medium border ${
-                    isDark
-                      ? 'bg-white/10 border-white/15 text-white/85'
-                      : 'bg-white/75 border-black/6 text-[#111318]/75'
-                  }`}
+              {/* Full-Screen Flowing Silk Aurora Background Waves (Top 36%) */}
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-[280px] overflow-hidden"
+                aria-hidden="true"
+              >
+                <div
+                  style={{
+                    background: `radial-gradient(ellipse 90% 60% at 25% 15%, ${palette.glow1} 0%, transparent 70%), radial-gradient(ellipse 80% 55% at 85% 10%, ${palette.glow2} 0%, transparent 65%)`,
+                  }}
+                  className="absolute inset-0 opacity-80"
+                />
+                <svg
+                  viewBox="0 0 390 220"
+                  className="absolute top-0 left-0 w-full h-full opacity-35"
+                  preserveAspectRatio="none"
                 >
-                  {card.category}
-                </span>
-                {card.settlement && (
-                  <span className="px-2.5 py-1 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
-                    已结案
-                  </span>
-                )}
+                  <path
+                    d="M-20 110 C 80 40, 180 170, 290 80 C 340 40, 380 65, 410 50 L 410 0 L -20 0 Z"
+                    fill="url(#silkWave)"
+                  />
+                  <defs>
+                    <linearGradient id="silkWave" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+                      <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                </svg>
               </div>
 
-              {/* Right TikTok Action Rail */}
-              <div className="absolute right-3.5 bottom-[194px] z-20 flex flex-col items-center gap-4">
+              {/* Row 1: Title + Subtle Tag (Matches reference top-left title + top-right translucent tag) */}
+              <div className="relative z-10 flex items-center justify-between gap-2 pt-1 pb-3">
+                <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-white truncate">
+                  {card.title}
+                </h2>
                 <button
                   onClick={() => onQuickChatAuthor(card)}
-                  className="relative flex flex-col items-center active:scale-90 transition-transform"
-                  aria-label="找发起人单聊"
+                  className="shrink-0 px-2.5 py-1 rounded-[6px] bg-white/10 border border-white/15 text-[11px] font-medium text-white/80 tabular-nums active:scale-95"
                 >
-                  <div
-                    style={{ backgroundColor: card.authorBg }}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center text-[14px] font-semibold ring-2 ring-white shadow-md ${
-                      card.authorBg === '#111318' ? 'text-white' : 'text-[#111318]'
-                    }`}
-                  >
-                    {card.authorChar}
-                  </div>
-                  <span className="w-5 h-5 -mt-2.5 rounded-full bg-[#F59E3F] text-[#111318] flex items-center justify-center ring-2 ring-white">
-                    <Plus className="w-3 h-3" strokeWidth={2.8} />
-                  </span>
+                  {card.price ? `¥${card.price.toLocaleString()} · @${card.author}` : `@${card.author}`}
                 </button>
+              </div>
 
-                {card.type !== 'party' && (
-                  <button
-                    onClick={() => onOpenDetail(card)}
-                    className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
-                  >
-                    <div
-                      className={`w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md shadow-xs border ${
-                        isDark
-                          ? 'bg-white/15 border-white/15 text-white'
-                          : 'bg-white/85 border-black/6 text-[#111318]'
-                      }`}
-                    >
-                      <MessageCircle className="w-5 h-5" strokeWidth={2} />
+              {/* Row 2: Translucent Frosted Patch Card (贴片式大卡片) */}
+              <div className="relative z-10 flex-1 rounded-[22px] bg-white/[0.08] backdrop-blur-md border border-white/[0.12] px-5 py-5 flex flex-col items-center justify-between overflow-hidden">
+                {/* Top compact meta row inside patch */}
+                <div className="w-full flex items-center justify-between text-[11px] text-white/65">
+                  <span>{card.category}</span>
+                  <div className="flex items-center gap-3">
+                    {card.type !== 'party' && (
+                      <button
+                        onClick={() => onOpenDetail(card)}
+                        className="inline-flex items-center gap-1 hover:text-white tabular-nums"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{card.comments.length}</span>
+                      </button>
+                    )}
+                    {(card.type === 'wish' || card.type === 'pk') && (
+                      <button
+                        onClick={() => onOpenGroup(card.groupId)}
+                        className="inline-flex items-center gap-1 hover:text-white tabular-nums"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{Math.max(12, totalVotes)}</span>
+                      </button>
+                    )}
+                    {card.price && card.price >= 500 && card.type !== 'receipt' && (
+                      <button
+                        onClick={() => onCallEmergency(card)}
+                        className="inline-flex items-center gap-1 text-[#FFD21E]"
+                      >
+                        <Stethoscope className="w-3.5 h-3.5" />
+                        <span>急诊</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Center Sticker Subject or Flipped Dive Score */}
+                <div
+                  onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
+                  className="flex-1 flex flex-col items-center justify-center w-full cursor-pointer my-1"
+                >
+                  {card.type === 'dive' && diveResult ? (
+                    <div className="text-center space-y-2">
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#FFD21E] text-[#111318] text-[12px] font-bold tabular-nums">
+                        {diveResult.percentileText} · {diveResult.rankTitle}
+                      </span>
+                      <div className="text-[42px] font-bold tracking-[-0.03em] text-white tabular-nums leading-none pt-1">
+                        {diveResult.depthMeters.toLocaleString()}m
+                      </div>
+                      <p className="text-[13px] text-white/75 leading-[1.5] max-w-[240px] mx-auto">
+                        {diveResult.quip}
+                      </p>
                     </div>
-                    <span className={`text-[11px] font-semibold tabular-nums ${isDark ? 'text-white' : 'text-[#111318]'}`}>
-                      {card.comments.length}
-                    </span>
-                  </button>
+                  ) : (
+                    <div className="flex flex-col items-center">
+                      <StickerArt card={card} compact={card.type === 'pk'} />
+
+                      {/* PK compact price line */}
+                      {card.type === 'pk' && card.optionA && card.optionB && (
+                        <div className="w-full grid grid-cols-2 gap-2 mt-3">
+                          <div className="rounded-[12px] bg-white/10 border border-white/12 px-3 py-2 text-left">
+                            <div className="text-[11px] font-bold text-[#FFD21E] tabular-nums">
+                              A · ¥{card.optionA.price.toLocaleString()}
+                            </div>
+                            <div className="text-[12px] text-white/90 truncate mt-0.5">{card.optionA.name}</div>
+                          </div>
+                          <div className="rounded-[12px] bg-white/10 border border-white/12 px-3 py-2 text-left">
+                            <div className="text-[11px] font-bold text-white/75 tabular-nums">
+                              B · ¥{card.optionB.price.toLocaleString()}
+                            </div>
+                            <div className="text-[12px] text-white/90 truncate mt-0.5">{card.optionB.name}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Inside-Card Primary Highlight CTA (Reference's iconic golden-yellow pill!) */}
+                <div className="w-full space-y-2.5 pt-2">
+                  {/* Live vote progress bar inside patch after voting (投票不秒切) */}
+                  {(card.type === 'wish' || card.type === 'pk') && card.userVote && (
+                    <div className="w-full space-y-1.5 pb-1">
+                      <div className="flex justify-between text-[12px] font-semibold tabular-nums">
+                        <span className="text-[#FFD21E]">
+                          {card.type === 'pk' ? '选 A' : '支持'} {buyPct}%
+                        </span>
+                        <span className="text-white/75">
+                          {card.type === 'pk' ? '选 B' : '劝退'} {skipPct}%
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+                        <div
+                          className="h-full bg-[#FFD21E] transition-all duration-500"
+                          style={{ width: `${buyPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {card.type === 'dive' && !diveResult && (
+                    <button
+                      onClick={onOpenDiveDrawer}
+                      className="w-full h-12 rounded-[14px] bg-[#FFD21E] text-[#111318] text-[15px] font-semibold active:scale-[0.98] transition-transform shadow-[0_8px_20px_rgba(255,210,30,0.25)]"
+                    >
+                      开始挑战
+                    </button>
+                  )}
+
+                  {card.type === 'dive' && diveResult && (
+                    <button
+                      onClick={onOpenScorecard}
+                      className="w-full h-12 rounded-[14px] bg-[#FFD21E] text-[#111318] text-[15px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                    >
+                      <Share2 className="w-4 h-4" strokeWidth={2.2} />
+                      <span>晒零剧透战绩卡</span>
+                    </button>
+                  )}
+
+                  {(card.type === 'wish' || card.type === 'pk') && (
+                    <button
+                      onClick={() => onOpenDetail(card)}
+                      className="w-full h-11 rounded-[14px] bg-[#FFD21E] text-[#111318] text-[14px] font-semibold active:scale-[0.98] transition-transform"
+                    >
+                      {card.userVote ? `查看 ${card.comments.length} 条判官理由` : `看纠结详情`}
+                    </button>
+                  )}
+
+                  {card.type === 'receipt' && (
+                    <button
+                      onClick={() => onOpenDetail(card)}
+                      className="w-full h-11 rounded-[14px] bg-[#FFD21E] text-[#111318] text-[14px] font-semibold active:scale-[0.98]"
+                    >
+                      看神评与平替
+                    </button>
+                  )}
+
+                  {card.type === 'party' && (
+                    <button
+                      onClick={onOpenParty}
+                      className="w-full h-12 rounded-[14px] bg-[#FFD21E] text-[#111318] text-[15px] font-semibold active:scale-[0.98]"
+                    >
+                      进入炸弹房
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 3: Two Standalone Equal-Width Buttons BELOW the Patch Card */}
+              <div className="relative z-10 grid grid-cols-2 gap-3 pt-3.5">
+                {card.type === 'dive' && (
+                  <>
+                    <button
+                      onClick={() => hasNext && onIndexChange(idx + 1)}
+                      className="h-12 rounded-[14px] bg-white/[0.12] border border-white/10 text-white/90 text-[14px] font-medium active:scale-[0.98] transition-transform"
+                    >
+                      跳过本题
+                    </button>
+                    <button
+                      onClick={() => (diveResult ? onOpenDiveMatches() : onOpenDetail(card))}
+                      className="h-12 rounded-[14px] bg-white text-[#111318] text-[14px] font-semibold active:scale-[0.98] transition-transform"
+                    >
+                      {diveResult ? '看撞脑洞的人' : '查看玩法'}
+                    </button>
+                  </>
                 )}
 
                 {(card.type === 'wish' || card.type === 'pk') && (
-                  <button
-                    onClick={() => onOpenGroup(card.groupId)}
-                    className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
-                  >
-                    <div className="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md border border-black/6 text-[#111318] flex items-center justify-center shadow-xs">
-                      <Users className="w-5 h-5" strokeWidth={2} />
-                    </div>
-                    <span className="text-[11px] font-semibold text-[#111318] tabular-nums">
-                      {Math.max(12, totalVotes)}
-                    </span>
-                  </button>
-                )}
-
-                {card.price && card.price >= 500 && card.type !== 'receipt' && (
-                  <button
-                    onClick={() => onCallEmergency(card)}
-                    className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
-                  >
-                    <div className="w-11 h-11 rounded-full bg-[#FCEFE4] border border-[#F59E3F]/40 text-[#111318] flex items-center justify-center shadow-xs">
-                      <Stethoscope className="w-5 h-5" strokeWidth={2} />
-                    </div>
-                    <span className="text-[10px] font-semibold text-[#111318]">急诊</span>
-                  </button>
-                )}
-
-                {card.type === 'dive' && diveResult && (
-                  <button
-                    onClick={onOpenScorecard}
-                    className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
-                  >
-                    <div className="w-11 h-11 rounded-full bg-[#111318] text-white flex items-center justify-center shadow-md">
-                      <Share2 className="w-5 h-5" strokeWidth={2} />
-                    </div>
-                    <span className="text-[10px] font-semibold text-[#111318]">战绩</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Center Oversized Sticker Stage */}
-              <div
-                onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
-                className="flex-1 flex flex-col items-center justify-center px-14 cursor-pointer"
-              >
-                {card.type === 'dive' && diveResult ? (
-                  <div className="w-full max-w-[252px] bg-white/92 backdrop-blur-xl rounded-[26px] p-5 text-left shadow-[0_18px_42px_rgba(17,19,24,0.10)] border border-white">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white text-[11px] font-semibold tabular-nums">
-                        {diveResult.percentileText}
-                      </span>
-                      <span className="text-[11px] font-semibold text-[#111318] tabular-nums">+{diveResult.points}</span>
-                    </div>
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-[32px] font-semibold tracking-[-0.03em] text-[#111318] tabular-nums leading-none">
-                        {diveResult.depthMeters.toLocaleString()}m
-                      </span>
-                      <span className="text-[13px] font-semibold text-[#646A78]">{diveResult.rankTitle}</span>
-                    </div>
-                    <p className="mt-2 text-[12px] leading-[1.5] text-[#646A78] line-clamp-2">{diveResult.quip}</p>
-                  </div>
-                ) : (
-                  <div className="scale-[1.14] transition-transform duration-300">
-                    <StickerArt card={card} />
-                  </div>
-                )}
-
-                {/* Minimal PK Price Pills */}
-                {card.type === 'pk' && card.optionA && card.optionB && (
-                  <div className="w-full grid grid-cols-2 gap-2 mt-4">
-                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] px-3 py-2 text-left border border-black/6">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-[#111318]">A</span>
-                        <span className="text-[12px] font-semibold tabular-nums">¥{card.optionA.price.toLocaleString()}</span>
-                      </div>
-                      <div className="text-[11px] text-[#646A78] mt-0.5 truncate">{card.optionA.name}</div>
-                    </div>
-                    <div className="bg-white/90 backdrop-blur-md rounded-[14px] px-3 py-2 text-left border border-black/6">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-[#F59E3F]">B</span>
-                        <span className="text-[12px] font-semibold tabular-nums">¥{card.optionB.price.toLocaleString()}</span>
-                      </div>
-                      <div className="text-[11px] text-[#646A78] mt-0.5 truncate">{card.optionB.name}</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Minimal Bottom Title + Action Bar (Zero subtitle clutter!) */}
-              <div className="px-4 space-y-3 z-20">
-                <div
-                  onClick={() => (card.type === 'party' ? onOpenParty() : onOpenDetail(card))}
-                  className="pr-14 text-left cursor-pointer"
-                >
-                  <div className={`text-[12px] font-medium ${isDark ? 'text-white/65' : 'text-[#111318]/60'}`}>
-                    @{card.author}
-                  </div>
-                  <h2
-                    className={`text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] mt-0.5 ${
-                      isDark ? 'text-white' : 'text-[#111318]'
-                    }`}
-                  >
-                    {card.title}
-                  </h2>
-                </div>
-
-                {card.type === 'dive' && !diveResult && (
-                  <button
-                    onClick={onOpenDiveDrawer}
-                    className="w-full h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-2 shadow-[0_10px_26px_rgba(17,19,24,0.22)] active:scale-[0.98]"
-                  >
-                    <Sparkles className="w-4 h-4 text-[#F59E3F]" strokeWidth={2} />
-                    <span>交出解法</span>
-                  </button>
-                )}
-
-                {card.type === 'dive' && diveResult && (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={onOpenScorecard}
-                      className="h-12 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98]"
-                    >
-                      <Share2 className="w-4 h-4" strokeWidth={2} />
-                      <span>晒战绩</span>
-                    </button>
-                    <button
-                      onClick={onOpenDiveMatches}
-                      className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
-                    >
-                      <MessageCircle className="w-4 h-4" strokeWidth={2} />
-                      <span>撞脑洞</span>
-                    </button>
-                  </div>
-                )}
-
-                {(card.type === 'wish' || card.type === 'pk') && !card.userVote && (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => onVote(card.id, 'buy')}
-                      className="h-12 rounded-full bg-[#111318] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(17,19,24,0.18)] active:scale-[0.98]"
-                    >
-                      <ThumbsUp className="w-4 h-4" strokeWidth={2} />
-                      <span>{card.type === 'pk' ? '选 A' : '支持买'}</span>
-                    </button>
+                  <>
                     <button
                       onClick={() => onVote(card.id, 'skip')}
-                      className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
+                      className={`h-12 rounded-[14px] text-[14px] font-semibold active:scale-[0.98] transition-all border ${
+                        card.userVote === 'skip'
+                          ? 'bg-white/25 border-white text-white'
+                          : 'bg-white/[0.12] border-white/10 text-white/90'
+                      }`}
                     >
-                      <Ban className="w-4 h-4" strokeWidth={2} />
-                      <span>{card.type === 'pk' ? '选 B' : '劝退'}</span>
+                      {card.type === 'pk' ? '选 B' : '劝退'}
                     </button>
-                  </div>
-                )}
-
-                {(card.type === 'wish' || card.type === 'pk') && card.userVote && (
-                  <div className="bg-white/92 backdrop-blur-xl rounded-[20px] px-4 py-3 space-y-2 shadow-sm border border-white">
-                    <div className="flex items-center justify-between text-[12px] font-semibold tabular-nums">
-                      <span>
-                        {card.type === 'pk' ? '选 A' : '支持'} {buyPct}%
-                      </span>
-                      <span className="text-[#646A78]">
-                        {card.type === 'pk' ? '选 B' : '劝退'} {skipPct}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#E5E7EE] overflow-hidden">
-                      <div className="h-full bg-[#111318] transition-all duration-500" style={{ width: `${buyPct}%` }} />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-[#646A78]">上滑下一条</span>
-                      <button
-                        onClick={() => onOpenGroup(card.groupId)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium"
-                      >
-                        <span>进群</span>
-                      </button>
-                    </div>
-                  </div>
+                    <button
+                      onClick={() => onVote(card.id, 'buy')}
+                      className={`h-12 rounded-[14px] text-[14px] font-semibold active:scale-[0.98] transition-all ${
+                        card.userVote === 'buy'
+                          ? 'bg-[#FFD21E] text-[#111318]'
+                          : 'bg-white text-[#111318]'
+                      }`}
+                    >
+                      {card.type === 'pk' ? '选 A' : '支持买'}
+                    </button>
+                  </>
                 )}
 
                 {card.type === 'receipt' && (
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <>
+                    <button
+                      onClick={() => hasNext && onIndexChange(idx + 1)}
+                      className="h-12 rounded-[14px] bg-white/[0.12] border border-white/10 text-white/90 text-[14px] font-medium active:scale-[0.98]"
+                    >
+                      下一条
+                    </button>
                     <button
                       onClick={() => onResonateReceipt(card.id)}
-                      className="h-12 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] tabular-nums"
+                      className="h-12 rounded-[14px] bg-white text-[#111318] text-[14px] font-semibold active:scale-[0.98] tabular-nums"
                     >
-                      <Flame className="w-4 h-4 text-[#F59E3F]" strokeWidth={2} />
-                      <span>我也买过 {card.resonateCount || 412}</span>
+                      我也买过 {card.resonateCount || 412}
                     </button>
-                    <button
-                      onClick={() => onOpenDetail(card)}
-                      className="h-12 rounded-full bg-white/92 backdrop-blur-md text-[#111318] text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-sm border border-black/6 active:scale-[0.98]"
-                    >
-                      <MessageCircle className="w-4 h-4" strokeWidth={2} />
-                      <span>看神评</span>
-                    </button>
-                  </div>
+                  </>
                 )}
 
                 {card.type === 'party' && (
-                  <button
-                    onClick={onOpenParty}
-                    className="w-full h-12 rounded-full bg-[#F59E3F] text-[#111318] text-[14px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
-                  >
-                    <span>开一局</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
-                  </button>
+                  <>
+                    <button
+                      onClick={() => onIndexChange(0)}
+                      className="h-12 rounded-[14px] bg-white/[0.12] border border-white/10 text-white/90 text-[14px] font-medium active:scale-[0.98]"
+                    >
+                      回到顶部
+                    </button>
+                    <button
+                      onClick={onOpenParty}
+                      className="h-12 rounded-[14px] bg-white text-[#111318] text-[14px] font-semibold active:scale-[0.98]"
+                    >
+                      邀请群友
+                    </button>
+                  </>
                 )}
+              </div>
+
+              {/* Row 4: Subtle Swipe Up Hint */}
+              <div className="relative z-10 flex items-center justify-center gap-1 pt-2.5 text-[11px] text-white/45">
+                <ChevronsUp className="w-3.5 h-3.5" />
+                <span>{hasNext ? '上滑继续浏览' : '已到底部 · 下滑回看'}</span>
               </div>
             </section>
           );

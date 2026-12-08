@@ -26,10 +26,10 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
   return (
     <div className="flex-1 overflow-auto px-6 py-4 flex items-center justify-center">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 max-w-[1380px] w-full">
-        {/* Screen 01: Full-Bleed TikTok × Alta Immersive Swipe Feed */}
+        {/* Screen 01: Full-Screen Aurora + Translucent Patch Card + Dual Standalone Buttons */}
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[12px] font-semibold text-[#111318]">01 · 满屏沉浸划卡流</span>
+            <span className="text-[12px] font-semibold text-[#111318]">01 · 满屏贴片划卡流</span>
             <button
               onClick={() => onJumpToScreen('explore')}
               className="px-3 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium inline-flex items-center gap-1"
@@ -39,47 +39,51 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
             </button>
           </div>
           <div
-            style={{ background: `radial-gradient(circle at 50% 34%, #FFFFFF 0%, ${diveCard.surfaceColor} 70%)` }}
-            className="rounded-[34px] p-4 shadow-[0_14px_36px_rgba(17,19,24,0.08)] border border-black/5 h-[560px] flex flex-col justify-between overflow-hidden relative"
+            style={{
+              background:
+                'radial-gradient(ellipse 90% 50% at 30% 10%, #6C3CE9 0%, #2D1674 62%)',
+            }}
+            className="rounded-[34px] shadow-[0_14px_36px_rgba(17,19,24,0.14)] h-[560px] flex flex-col justify-between overflow-hidden text-white"
           >
-            <div className="flex items-center justify-between">
-              <span className="px-2.5 py-1 rounded-full bg-white/85 text-[12px] font-semibold text-[#111318]">
-                今日选择 ⌄
-              </span>
+            <div className="p-4 flex-1 flex flex-col justify-between">
+              <div className="flex items-center gap-4 text-[12px] font-semibold">
+                <span className="text-white border-b-2 border-white pb-0.5">推荐</span>
+                <span className="text-white/55">心愿单</span>
+                <span className="text-white/55">选哪个</span>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 pb-2">
+                <span className="text-[16px] font-semibold truncate">{diveCard.title}</span>
+                <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] text-white/75">@{diveCard.author}</span>
+              </div>
+
+              {/* Translucent Patch Card */}
+              <div className="flex-1 rounded-[20px] bg-white/10 backdrop-blur-md border border-white/12 p-4 flex flex-col items-center justify-between">
+                <div className="flex-1 flex items-center justify-center">
+                  <StickerArt card={diveCard} compact />
+                </div>
+                <div className="w-full h-9 rounded-[12px] bg-[#FFD21E] text-[#111318] text-[12px] font-semibold flex items-center justify-center">
+                  开始挑战
+                </div>
+              </div>
+
+              {/* Two standalone buttons below patch */}
+              <div className="grid grid-cols-2 gap-2.5 pt-3">
+                <div className="h-9 rounded-[11px] bg-white/12 text-white/90 text-[12px] font-medium flex items-center justify-center">
+                  跳过本题
+                </div>
+                <div className="h-9 rounded-[11px] bg-white text-[#111318] text-[12px] font-semibold flex items-center justify-center">
+                  查看玩法
+                </div>
+              </div>
             </div>
-            {/* Left spec chip + Center Sticker + Right rail */}
-            <div className="flex-1 flex items-center justify-center relative">
-              <div className="absolute left-0 top-4 bg-white/85 rounded-[12px] px-2 py-1 text-[10px] font-semibold text-[#111318] shadow-xs">
-                {diveCard.category}
-              </div>
-              <StickerArt card={diveCard} compact />
-              <div className="absolute right-0 bottom-6 flex flex-col items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#111318] text-white text-[11px] font-semibold flex items-center justify-center ring-2 ring-white">
-                  {diveCard.authorChar}
-                </div>
-                <div className="w-8 h-8 rounded-full bg-white/85 text-[#111318] text-[10px] font-semibold flex items-center justify-center">
-                  {diveCard.comments.length}
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2.5">
-              <div className="text-left">
-                <div className="text-[10px] font-semibold text-[#111318]/65">@{diveCard.author}</div>
-                <div className="text-[17px] font-semibold text-[#111318] leading-snug">{diveCard.title}</div>
-              </div>
-              <div className="h-9 rounded-full bg-[#111318] text-white text-[12px] font-medium flex items-center justify-center">
-                交出我的解法（今日仅 1 次）
-              </div>
-              <div className="flex items-center gap-2 pt-0.5">
-                <div className="flex-1 h-9 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-around text-[11px] font-medium">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white">探索</span>
-                  <span className="text-[#646A78]">消息</span>
-                  <span className="text-[#646A78]">我的</span>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-[#F59E3F] text-[#111318] font-bold flex items-center justify-center">
-                  +
-                </div>
-              </div>
+
+            <div className="h-12 bg-[#0B0C10] px-5 flex items-center justify-between text-[12px] font-semibold">
+              <span className="text-white">首页</span>
+              <span className="text-white/55">消息</span>
+              <span className="w-8 h-6 rounded-md border border-white flex items-center justify-center">+</span>
+              <span className="text-white/55">派对</span>
+              <span className="text-white/55">我的</span>
             </div>
           </div>
         </div>
