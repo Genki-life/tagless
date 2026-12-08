@@ -852,81 +852,62 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Native Bottom Dock — Pure black sleek bar on Explore (matching reference), clean white on Messages/Profile */}
+            {/* Floating Liquid-Glass Bottom Navigation (v3.0/v4.0 preserved) + Independent Warm Tangerine '+' FAB */}
             {!hideBottomNav && (
-              <nav
-                className={`absolute bottom-0 left-0 right-0 z-30 h-[62px] px-5 flex items-center justify-between border-t transition-colors ${
-                  mainTab === 'explore'
-                    ? 'bg-[#0B0C10] border-white/10 text-white'
-                    : 'bg-white/95 backdrop-blur-md border-[#EAECEF] text-[#111318]'
-                }`}
-              >
-                <button
-                  onClick={() => setMainTab('explore')}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[14px] font-semibold w-14 ${
+              <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-3 pointer-events-none">
+                <nav
+                  className={`flex-1 h-[54px] rounded-full backdrop-blur-2xl px-1.5 flex items-center justify-between pointer-events-auto border transition-colors ${
                     mainTab === 'explore'
-                      ? 'text-white'
-                      : 'text-[#646A78]'
+                      ? 'bg-white/14 border-white/18 shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+                      : 'bg-white/88 border-black/6 shadow-[0_10px_30px_rgba(17,19,24,0.08)]'
                   }`}
                 >
-                  <span>首页</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setMainTab('messages');
-                    setActiveThreadId(null);
-                  }}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[14px] font-semibold w-14 ${
-                    mainTab === 'messages'
-                      ? 'text-[#111318]'
-                      : mainTab === 'explore'
-                      ? 'text-white/55'
-                      : 'text-[#646A78]'
-                  }`}
-                >
-                  <span>消息</span>
-                  {totalUnread > 0 && (
-                    <span className="absolute -top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#F59E3F] text-[#111318] text-[10px] font-bold flex items-center justify-center tabular-nums">
-                      {totalUnread}
-                    </span>
-                  )}
-                </button>
+                  {(
+                    [
+                      ['explore', '探索', Compass],
+                      ['messages', '消息', MessageCircle],
+                      ['profile', '我的', User],
+                    ] as const
+                  ).map(([tabKey, label, Icon]) => {
+                    const active = mainTab === tabKey;
+                    const isDarkDock = mainTab === 'explore';
+                    return (
+                      <button
+                        key={tabKey}
+                        onClick={() => {
+                          setMainTab(tabKey);
+                          if (tabKey === 'messages') setActiveThreadId(null);
+                        }}
+                        className={`flex-1 h-10 rounded-full flex items-center justify-center gap-1.5 text-[13px] font-medium transition-all relative ${
+                          active
+                            ? isDarkDock
+                              ? 'bg-white text-[#111318]'
+                              : 'bg-[#111318] text-white'
+                            : isDarkDock
+                            ? 'text-white/75 hover:text-white'
+                            : 'text-[#646A78] hover:text-[#111318]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" strokeWidth={2} />
+                        <span>{label}</span>
+                        {tabKey === 'messages' && totalUnread > 0 && (
+                          <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#F59E3F] text-[#111318] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                            {totalUnread}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
 
                 <button
                   onClick={() => setShowPublish(true)}
                   aria-label="发起消费纠结"
-                  className={`w-11 h-8 rounded-[10px] border-[2px] flex items-center justify-center active:scale-95 transition-transform ${
-                    mainTab === 'explore'
-                      ? 'border-white text-white bg-white/10'
-                      : 'border-[#111318] text-[#111318] bg-[#F4F5F8]'
-                  }`}
+                  className="w-[54px] h-[54px] rounded-full bg-[#F59E3F] text-[#111318] shadow-[0_10px_24px_rgba(245,158,63,0.40)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
                 >
-                  <Plus className="w-5 h-5" strokeWidth={2.6} />
+                  <Plus className="w-6 h-6" strokeWidth={2.4} />
                 </button>
-
-                <button
-                  onClick={() => setShowBombParty(true)}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[14px] font-semibold w-14 ${
-                    mainTab === 'explore' ? 'text-white/55' : 'text-[#646A78]'
-                  }`}
-                >
-                  <span>派对</span>
-                </button>
-
-                <button
-                  onClick={() => setMainTab('profile')}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[14px] font-semibold w-14 ${
-                    mainTab === 'profile'
-                      ? 'text-[#111318]'
-                      : mainTab === 'explore'
-                      ? 'text-white/55'
-                      : 'text-[#646A78]'
-                  }`}
-                >
-                  <span>我的</span>
-                </button>
-              </nav>
+              </div>
             )}
 
             {/* Modals & Drawers (Strictly clipped inside the phone frame!) */}

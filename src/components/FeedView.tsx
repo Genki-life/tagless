@@ -152,7 +152,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             <section
               key={card.id}
               style={{ backgroundColor: palette.base }}
-              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[72px] px-4 overflow-hidden text-white"
+              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[96px] pb-[84px] px-4 overflow-hidden text-white"
             >
               {/* Full-Screen Flowing Silk Aurora Background Waves (Top 36%) */}
               <div

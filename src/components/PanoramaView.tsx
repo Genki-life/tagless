@@ -76,14 +76,16 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
                   查看玩法
                 </div>
               </div>
-            </div>
-
-            <div className="h-12 bg-[#0B0C10] px-5 flex items-center justify-between text-[12px] font-semibold">
-              <span className="text-white">首页</span>
-              <span className="text-white/55">消息</span>
-              <span className="w-8 h-6 rounded-md border border-white flex items-center justify-center">+</span>
-              <span className="text-white/55">派对</span>
-              <span className="text-white/55">我的</span>
+              <div className="flex items-center gap-2 pt-3">
+                <div className="flex-1 h-9 rounded-full bg-white/14 backdrop-blur-md border border-white/18 flex items-center justify-around text-[11px] font-medium">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white text-[#111318]">探索</span>
+                  <span className="text-white/70">消息</span>
+                  <span className="text-white/70">我的</span>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F59E3F] text-[#111318] font-bold flex items-center justify-center">
+                  +
+                </div>
+              </div>
             </div>
           </div>
         </div>
