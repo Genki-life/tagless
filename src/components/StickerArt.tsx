@@ -64,60 +64,14 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
   if (card.stickerType === 'headphones') {
     return (
       <div className="relative flex flex-col items-center justify-center animate-sticker-float">
-        <div className={compact ? 'w-[178px] h-[178px]' : 'w-[266px] h-[266px]'}>
-          <svg
-            viewBox="0 0 240 240"
-            className="w-full h-full transition-transform duration-300"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="hpBandBeige" x1="45" y1="24" x2="195" y2="145" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F5F0E6" />
-                <stop offset="52%" stopColor="#E4DDD0" />
-                <stop offset="100%" stopColor="#CFC6B6" />
-              </linearGradient>
-              <linearGradient id="hpCupShell" x1="36" y1="115" x2="94" y2="205" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F4EFE6" />
-                <stop offset="65%" stopColor="#E3DBCD" />
-                <stop offset="100%" stopColor="#C9BFAE" />
-              </linearGradient>
-              <linearGradient id="hpPad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ECE6DA" />
-                <stop offset="100%" stopColor="#CFC6B5" />
-              </linearGradient>
-              <linearGradient id="hpInnerHole" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#B8AE9D" />
-                <stop offset="100%" stopColor="#D7CFC0" />
-              </linearGradient>
-            </defs>
-            {/* Open Sculptural Headband Arch (Hollow interior cleanly reveals colored gradient text behind!) */}
-            <path
-              d="M52 134 C52 44 188 44 188 134"
-              stroke="url(#hpBandBeige)"
-              strokeWidth="22"
-              strokeLinecap="round"
-            />
-            <path
-              d="M58 128 C58 54 182 54 182 128"
-              stroke="#FFFFFF"
-              strokeOpacity="0.62"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            {/* Articulated hinges */}
-            <rect x="46" y="122" width="11" height="28" rx="5.5" fill="#D5CCB9" />
-            <rect x="183" y="122" width="11" height="28" rx="5.5" fill="#D5CCB9" />
-            {/* Left Earcup (slightly angled 3/4 view) */}
-            <ellipse cx="64" cy="176" rx="28" ry="42" transform="rotate(-10 64 176)" fill="url(#hpCupShell)" />
-            <ellipse cx="76" cy="178" rx="20" ry="36" transform="rotate(-10 76 178)" fill="url(#hpPad)" />
-            <ellipse cx="78" cy="178" rx="9" ry="20" transform="rotate(-10 78 178)" fill="url(#hpInnerHole)" />
-            {/* Right Earcup */}
-            <ellipse cx="176" cy="176" rx="28" ry="42" transform="rotate(10 176 176)" fill="url(#hpCupShell)" />
-            <ellipse cx="164" cy="178" rx="20" ry="36" transform="rotate(10 164 178)" fill="url(#hpPad)" />
-            <ellipse cx="162" cy="178" rx="9" ry="20" transform="rotate(10 162 178)" fill="url(#hpInnerHole)" />
-          </svg>
-        </div>
-        <FloorShadow widthClass={compact ? 'w-[100px]' : 'w-[144px]'} />
+        <img
+          src="./stickers/headphones.png"
+          alt="头戴降噪耳机"
+          className={`${
+            compact ? 'w-[172px] h-[196px]' : 'w-[244px] h-[278px]'
+          } object-contain transition-transform duration-300`}
+        />
+        <FloorShadow widthClass={compact ? 'w-[96px]' : 'w-[144px]'} />
       </div>
     );
   }
