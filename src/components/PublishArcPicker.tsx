@@ -107,12 +107,11 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Full-screen sweeping convex-left arc geometry (center off-screen right, apex at x=30px, y=50%)
-  // Phone frame is 390x844 => cy = 422, arcApexX = 30, R = 410 => cx = 440
-  const R = 410;
+  // Full-screen sweeping convex-left arc geometry (center off-screen right, apex at x=24px, y=50%)
+  const R = 416;
   const cx = 440;
   const cy = 422;
-  const angleStepDeg = 17.5; // generous spacious spacing across full vertical height
+  const angleStepDeg = 20.5; // generous breathing room for oversized 84px circular icons
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -214,10 +213,10 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
       onPointerCancel={handlePointerUp}
       className="absolute inset-0 z-50 overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
     >
-      {/* Full-Screen Frosted Blur Overlay */}
+      {/* Full-Screen Airy Frosted Blur Overlay (Higher transparency so home card softly glows through!) */}
       <div
         style={{ opacity: entered ? 1 : 0 }}
-        className="absolute inset-0 bg-[#F7F7FA]/82 backdrop-blur-2xl transition-opacity duration-300"
+        className="absolute inset-0 bg-[#F7F7FA]/54 backdrop-blur-[14px] transition-opacity duration-300"
       />
 
       {/* Full-Height Hairline Sweeping Arc Track SVG */}
@@ -285,63 +284,66 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 className="absolute w-2.5 h-2.5 rounded-full pointer-events-none z-10"
               />
 
-              {/* Option Row positioned cleanly to the right of the arc dot */}
+              {/* Option Row: Oversized Circular Icon (84px) Overlapping a Shorter Sleek White Pill (62px) */}
               <div
                 onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
                 style={{
-                  left: `${(dotX + 18).toFixed(1)}px`,
+                  left: `${(dotX + 14).toFixed(1)}px`,
                   top: `${dotY.toFixed(1)}px`,
                   transformOrigin: 'left center',
                   transform: `translateY(-50%) rotate(${itemTiltDeg.toFixed(2)}deg) scale(${(
-                    isThisPressed ? 0.94 : lerp(0.84, 1, focus)
+                    isThisPressed ? 0.94 : lerp(0.86, 1, focus)
                   ).toFixed(3)})`,
-                  opacity: edgeOpacity * lerp(0.58, 1, focus),
+                  opacity: edgeOpacity * lerp(0.62, 1, focus),
                   zIndex: 10 + Math.round(focus * 20),
                 }}
-                className="absolute pointer-events-auto cursor-pointer"
+                className="absolute pointer-events-auto cursor-pointer flex items-center"
               >
+                {/* Oversized Circular Icon Badge (84px — visibly taller than the 62px white text card!) */}
+                <div
+                  style={{
+                    backgroundColor: focus > 0.45 ? opt.accentBg : 'rgba(255, 255, 255, 0.72)',
+                    color: focus > 0.45 ? opt.accentText : '#4B505E',
+                    boxShadow:
+                      focus > 0.45
+                        ? '0 12px 26px rgba(17, 19, 24, 0.14)'
+                        : '0 6px 16px rgba(17, 19, 24, 0.06)',
+                  }}
+                  className="relative z-20 w-[84px] h-[84px] rounded-full ring-[3px] ring-white/95 backdrop-blur-md flex items-center justify-center shrink-0 transition-all duration-200"
+                >
+                  <Icon className="w-8 h-8" strokeWidth={2.2} />
+                </div>
+
+                {/* Shorter Sleek White Text Pill Tucked Seamlessly Behind the Right Edge of the Circle */}
                 <div
                   style={{
                     backgroundColor: isThisPressed
                       ? '#FFF3C4'
                       : focus > 0.5
-                      ? 'rgba(255, 255, 255, 0.96)'
+                      ? 'rgba(255, 255, 255, 0.95)'
                       : 'rgba(255, 255, 255, 0)',
                     boxShadow: isThisPressed
-                      ? '0 0 0 5px rgba(245, 158, 11, 0.28), 0 14px 32px rgba(17,19,24,0.12)'
+                      ? '0 0 0 5px rgba(245, 158, 11, 0.28), 0 14px 30px rgba(17,19,24,0.12)'
                       : focus > 0.5
-                      ? '0 14px 36px rgba(17, 19, 24, 0.10), inset 0 1px 0 rgba(255,255,255,1)'
+                      ? '0 14px 32px rgba(17, 19, 24, 0.10), inset 0 1px 0 rgba(255,255,255,1)'
                       : 'none',
                   }}
-                  className="h-[74px] pl-2 pr-3.5 rounded-full flex items-center gap-3.5 whitespace-nowrap transition-[background-color,box-shadow] duration-150"
+                  className="relative z-10 -ml-8 h-[62px] pl-11 pr-3 rounded-full flex items-center gap-2.5 whitespace-nowrap transition-[background-color,box-shadow] duration-150"
                 >
-                  {/* Enlarged Circular Icon Badge */}
-                  <div
-                    style={{
-                      backgroundColor: focus > 0.45 ? opt.accentBg : 'rgba(13, 14, 18, 0.06)',
-                      color: focus > 0.45 ? opt.accentText : '#4B505E',
-                    }}
-                    className="w-[58px] h-[58px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-200"
-                  >
-                    <Icon className="w-6 h-6" strokeWidth={2.2} />
-                  </div>
-
-                  {/* Title + Subtitle */}
-                  <div className="flex flex-col text-left leading-tight pr-1">
-                    <span className="font-display text-[17px] font-extrabold tracking-[-0.02em] text-[#0D0E12]">
+                  <div className="flex flex-col text-left leading-tight">
+                    <span className="font-display text-[16px] font-extrabold tracking-[-0.02em] text-[#0D0E12]">
                       {opt.title}
                     </span>
                     <span
-                      style={{ color: focus > 0.5 ? opt.subColor : '#8E94A4' }}
-                      className="text-[12px] font-semibold mt-1"
+                      style={{ color: focus > 0.5 ? opt.subColor : '#646A78' }}
+                      className="text-[11.5px] font-semibold mt-0.5"
                     >
                       {opt.sub}
                     </span>
                   </div>
 
-                  {/* Action Arrow Circle on Active Centered Item */}
                   {focus > 0.65 && (
-                    <span className="w-9 h-9 rounded-full bg-[#0D0E12] text-white flex items-center justify-center ml-1 shadow-sm">
+                    <span className="w-8 h-8 rounded-full bg-[#0D0E12] text-white flex items-center justify-center ml-0.5 shadow-sm shrink-0">
                       <ArrowRight className="w-4 h-4" strokeWidth={2.4} />
                     </span>
                   )}
@@ -352,17 +354,17 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
         })}
       </div>
 
-      {/* Close '×' Button Placed at Middle-Right (Vertical Center, Right Edge!) */}
+      {/* Enlarged Close '×' Button Placed at Middle-Right (54x54) */}
       <button
         onClick={(e) => {
           e.stopPropagation();
           onClose();
         }}
         aria-label="关闭发布选择器"
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#0D0E12] text-white border-2 border-white/90 shadow-[0_10px_26px_rgba(13,14,18,0.22)] flex items-center justify-center z-40 active:scale-92 transition-transform"
+        className="absolute right-3.5 top-1/2 -translate-y-1/2 w-[54px] h-[54px] rounded-full bg-[#0D0E12] text-white border-2 border-white/95 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center z-40 active:scale-92 transition-transform"
       >
         <Plus
-          className={`w-5 h-5 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}
+          className={`w-6 h-6 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}
           strokeWidth={2.5}
         />
       </button>
