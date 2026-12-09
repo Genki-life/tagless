@@ -343,8 +343,11 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                   </div>
 
                   {focus > 0.65 && (
-                    <span className="w-8 h-8 rounded-full bg-[#0D0E12] text-white flex items-center justify-center ml-0.5 shadow-sm shrink-0">
-                      <ArrowRight className="w-4 h-4" strokeWidth={2.4} />
+                    <span
+                      style={{ color: opt.accentText }}
+                      className="w-7 h-7 flex items-center justify-center ml-0.5 shrink-0 opacity-85"
+                    >
+                      <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2} />
                     </span>
                   )}
                 </div>
