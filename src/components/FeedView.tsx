@@ -174,7 +174,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
-        className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar scroll-smooth"
+        className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
       >
         {cards.map((card, idx) => {
           const theme = getCardWaveTheme(card);

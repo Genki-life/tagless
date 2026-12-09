@@ -783,8 +783,13 @@ export const App: React.FC = () => {
               <span className="tabular-nums">5G</span>
             </div>
 
-            {/* Active Page */}
-            {mainTab === 'explore' && (
+            {/* Explore Feed — Kept persistently mounted at full frame size so switching tabs back has ZERO remount/layout jitter */}
+            <div
+              aria-hidden={mainTab !== 'explore'}
+              className={`absolute inset-0 flex flex-col overflow-hidden ${
+                mainTab === 'explore' ? 'visible opacity-100 pointer-events-auto z-10' : 'invisible opacity-0 pointer-events-none z-0'
+              }`}
+            >
               <FeedView
                 cards={filteredCards}
                 filter={feedFilter}
@@ -812,7 +817,7 @@ export const App: React.FC = () => {
                   })
                 }
               />
-            )}
+            </div>
 
             {mainTab === 'messages' && (
               <MessagesView
