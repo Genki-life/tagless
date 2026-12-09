@@ -38,10 +38,10 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
           src="./stickers/appliances.png"
           alt="复古烤面包机"
           className={`${
-            compact ? 'w-[186px] h-[178px]' : 'w-[268px] h-[268px]'
+            compact ? 'w-[186px] h-[178px]' : 'w-[294px] h-[294px]'
           } object-contain transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[110px]' : 'w-[172px]'} />
+        <FloorShadow widthClass={compact ? 'w-[110px]' : 'w-[184px]'} />
       </div>
     );
   }
@@ -53,10 +53,10 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
           src="./stickers/camera.png"
           alt="复古微单"
           className={`${
-            compact ? 'w-[184px] h-[152px]' : 'w-[276px] h-[228px]'
+            compact ? 'w-[184px] h-[152px]' : 'w-[296px] h-[244px]'
           } object-contain -rotate-2 transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[116px]' : 'w-[176px]'} />
+        <FloorShadow widthClass={compact ? 'w-[116px]' : 'w-[186px]'} />
       </div>
     );
   }
@@ -68,10 +68,10 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
           src="./stickers/headphones.png"
           alt="头戴降噪耳机"
           className={`${
-            compact ? 'w-[172px] h-[196px]' : 'w-[258px] h-[296px]'
+            compact ? 'w-[172px] h-[196px]' : 'w-[288px] h-[332px]'
           } object-contain transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[96px]' : 'w-[148px]'} />
+        <FloorShadow widthClass={compact ? 'w-[96px]' : 'w-[160px]'} />
       </div>
     );
   }

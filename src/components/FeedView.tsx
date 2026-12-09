@@ -200,7 +200,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
               >
                 {/* Upper Stage: Strictly 3-Layer Z-Axis Absolute Layering (z-0 Watermark -> z-10 Enlarged Overlapping Product -> z-20 Floating Pills) */}
                 <div className="relative flex-1 w-full overflow-hidden">
-                  {/* Layer 1 (z-0): Giant Edge-Bleeding Vertical-Gradient Watermark */}
+                  {/* Layer 1 (z-0): Giant Edge-Bleeding Vertical-Gradient Watermark (Positioned at 25% so product solidly overlaps 50%+!) */}
                   <div
                     aria-hidden="true"
                     style={{
@@ -210,7 +210,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       color: 'transparent',
                       fontSize: theme.watermarkSize,
                     }}
-                    className="pointer-events-none absolute top-[7%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                    className="pointer-events-none absolute top-[25%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
                   >
                     {theme.watermark}
                   </div>
@@ -232,10 +232,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     )}
                   </button>
 
-                  {/* Layer 2 (z-10): Enlarged Product Cutout Overlapping Lower 25-30% of Giant Watermark */}
+                  {/* Layer 2 (z-10): Enlarged 80-85% Product Anchored Lower-Center (16-20px above wave crest, solidly overlapping watermark!) */}
                   <div
                     onClick={handlePrimaryAction}
-                    className="absolute inset-x-0 top-[15%] bottom-[18px] z-10 flex flex-col items-center justify-center px-3 cursor-pointer"
+                    className="absolute inset-x-0 top-[56px] bottom-[16px] z-10 flex flex-col items-center justify-end px-3 cursor-pointer"
                   >
                     {card.type === 'dive' && diveResult ? (
                       <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5">
@@ -391,7 +391,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
                   <div
                     style={{ background: theme.liquidGradient }}
-                    className="relative px-5 pt-3.5 pb-4 text-white space-y-2.5"
+                    className="relative px-5 pt-5 pb-6 text-white space-y-2.5"
                   >
                     {/* Hollow bubble rings */}
                     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
