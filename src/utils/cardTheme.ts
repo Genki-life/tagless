@@ -9,6 +9,7 @@ export interface CardWaveTheme {
   waveFront: string;
   liquidGradient: string;
   watermark: string;
+  watermarkSize: string;
   watermarkGradient: string;
   pillText: string;
   badgeTag: string;
@@ -17,7 +18,6 @@ export interface CardWaveTheme {
 export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
   switch (card.type) {
     case 'dive':
-      // Butterfly-Pea Indigo (exact reference videoframe_6955)
       return {
         skyFrom: '#F7F8FF',
         skyTo: '#D9DDFB',
@@ -27,12 +27,12 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         waveFront: '#5358D6',
         liquidGradient: 'linear-gradient(135deg, #656AE2 0%, #5257D4 55%, #464BC8 100%)',
         watermark: 'Indigo',
-        watermarkGradient: 'linear-gradient(180deg, rgba(83, 88, 214, 0.24) 0%, rgba(83, 88, 214, 0.05) 100%)',
+        watermarkSize: '84px',
+        watermarkGradient: 'linear-gradient(180deg, rgba(83, 88, 214, 0.34) 0%, rgba(83, 88, 214, 0.08) 100%)',
         pillText: '#4B50C9',
         badgeTag: 'DAILY · DIVE',
       };
     case 'wish':
-      // Rhubarb Berry Rose (exact reference videoframe_2744)
       return {
         skyFrom: '#FFF9FB',
         skyTo: '#F8DCE6',
@@ -42,12 +42,12 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         waveFront: '#E35B87',
         liquidGradient: 'linear-gradient(135deg, #ED7299 0%, #E25884 55%, #DA4979 100%)',
         watermark: 'Rhubarb',
-        watermarkGradient: 'linear-gradient(180deg, rgba(227, 91, 135, 0.23) 0%, rgba(227, 91, 135, 0.05) 100%)',
+        watermarkSize: '72px',
+        watermarkGradient: 'linear-gradient(180deg, rgba(227, 91, 135, 0.34) 0%, rgba(227, 91, 135, 0.08) 100%)',
         pillText: '#D24875',
         badgeTag: 'WISH · AUDIO',
       };
     case 'pk':
-      // Cucumber Mint Fresh (exact reference videoframe_8172)
       return {
         skyFrom: '#FAFEFC',
         skyTo: '#D4EDDF',
@@ -57,12 +57,12 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         waveFront: '#4CA179',
         liquidGradient: 'linear-gradient(135deg, #5BB289 0%, #4BA179 55%, #3D916A 100%)',
         watermark: 'Fresh',
-        watermarkGradient: 'linear-gradient(180deg, rgba(76, 161, 121, 0.24) 0%, rgba(76, 161, 121, 0.05) 100%)',
+        watermarkSize: '92px',
+        watermarkGradient: 'linear-gradient(180deg, rgba(76, 161, 121, 0.35) 0%, rgba(76, 161, 121, 0.08) 100%)',
         pillText: '#3A8B64',
         badgeTag: 'FRESH · PK',
       };
     case 'receipt':
-      // Passionfruit Mango Gold (exact reference videoframe_4811)
       return {
         skyFrom: '#FFFEF9',
         skyTo: '#F9E6B5',
@@ -72,13 +72,13 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         waveFront: '#E8A328',
         liquidGradient: 'linear-gradient(135deg, #F1B844 0%, #E8A328 55%, #DE951A 100%)',
         watermark: 'Passion',
-        watermarkGradient: 'linear-gradient(180deg, rgba(224, 152, 28, 0.24) 0%, rgba(224, 152, 28, 0.05) 100%)',
+        watermarkSize: '74px',
+        watermarkGradient: 'linear-gradient(180deg, rgba(224, 152, 28, 0.34) 0%, rgba(224, 152, 28, 0.08) 100%)',
         pillText: '#C68212',
         badgeTag: 'HOT · BILL',
       };
     case 'party':
     default:
-      // Floral Violet
       return {
         skyFrom: '#FCF9FF',
         skyTo: '#E3D6FB',
@@ -88,7 +88,8 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         waveFront: '#784DF0',
         liquidGradient: 'linear-gradient(135deg, #8A62F6 0%, #764AEB 55%, #6337DE 100%)',
         watermark: 'Party',
-        watermarkGradient: 'linear-gradient(180deg, rgba(120, 77, 240, 0.23) 0%, rgba(120, 77, 240, 0.05) 100%)',
+        watermarkSize: '90px',
+        watermarkGradient: 'linear-gradient(180deg, rgba(120, 77, 240, 0.33) 0%, rgba(120, 77, 240, 0.08) 100%)',
         pillText: '#663BDD',
         badgeTag: 'LIVE · PARTY',
       };

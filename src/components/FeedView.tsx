@@ -197,7 +197,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   animatingAction?.cardId === card.id && animatingAction.kind === 'tear' ? 'animate-tear-rip' : ''
                 }`}
               >
-                {/* Giant Edge-to-Edge Gradient-Faded Watermark Typography */}
+                {/* Fully-Visible Colored Gradient Watermark Typography (Zero Left/Right Clipping!) */}
                 <div
                   aria-hidden="true"
                   style={{
@@ -205,8 +205,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
                     color: 'transparent',
+                    fontSize: theme.watermarkSize,
                   }}
-                  className="pointer-events-none absolute inset-x-[-14px] top-[16%] z-[5] text-center font-watermark text-[100px] font-extrabold tracking-[-0.04em] leading-none select-none overflow-hidden whitespace-nowrap"
+                  className="pointer-events-none absolute inset-x-0 px-3 top-[13%] z-[5] text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap"
                 >
                   {theme.watermark}
                 </div>
@@ -312,12 +313,19 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     </div>
                   ) : card.type === 'pk' && card.optionA && card.optionB ? (
                     <div className="w-full grid grid-cols-2 gap-3 items-center relative translate-y-2">
-                      {/* Left Visual A: Fuji Camera Cutout + Floating Corner Price Badge */}
+                      {/* Left Visual A: Fuji Camera Cutout + Floor Contact Shadow + Floating Price Badge */}
                       <div className="relative flex flex-col items-center justify-center py-4">
                         <img
                           src="./stickers/camera.png"
                           alt={card.optionA.name}
-                          className="w-[162px] h-[140px] object-contain drop-shadow-[0_18px_24px_rgba(24,78,56,0.24)] -rotate-3 animate-sticker-float"
+                          className="w-[162px] h-[140px] object-contain -rotate-3 animate-sticker-float"
+                        />
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            background: 'radial-gradient(ellipse at center, rgba(17,19,24,0.22) 0%, rgba(17,19,24,0) 72%)',
+                          }}
+                          className="w-[110px] h-[14px] rounded-full blur-[4px] mt-1 pointer-events-none"
                         />
                         <span className="lumo-glass-pill absolute top-0 left-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
                           A · ¥{card.optionA.price.toLocaleString()}

@@ -155,7 +155,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
         {/* Middle Hero Visual + Floating Left Specs + Floating Right Gauge (ZERO white box!) */}
         <div className="relative h-[220px] px-5 flex items-center justify-between overflow-visible -mb-7">
-          {/* Giant Gradient Watermark */}
+          {/* Fully-Visible Colored Gradient Watermark Typography */}
           <div
             aria-hidden="true"
             style={{
@@ -163,8 +163,9 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
+              fontSize: theme.watermarkSize,
             }}
-            className="pointer-events-none absolute inset-x-[-14px] top-[44%] -translate-y-1/2 text-center font-watermark text-[96px] font-extrabold tracking-[-0.04em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
+            className="pointer-events-none absolute inset-x-0 px-3 top-[38%] -translate-y-1/2 text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
           >
             {theme.watermark}
           </div>
