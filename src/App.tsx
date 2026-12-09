@@ -701,9 +701,9 @@ export const App: React.FC = () => {
       <header className="hidden sm:flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur-md border-b border-black/6 shrink-0 z-30">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-[#111318] text-white flex items-center justify-center text-[13px] font-bold">
-            潜
+            拆
           </div>
-          <span className="text-[15px] font-semibold text-[#111318]">潜流 DeepChoice</span>
+          <span className="text-[15px] font-semibold text-[#111318]">拆签 Tagless</span>
         </div>
 
         <div className="flex items-center gap-2">

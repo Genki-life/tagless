@@ -73,7 +73,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
     setClosing(true);
     window.setTimeout(() => {
       onClose();
-    }, 220);
+    }, 330);
   };
 
   const handlePostComment = () => {
@@ -100,8 +100,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   return (
     <div
       style={{ background: theme.skyRadial }}
-      className={`absolute inset-0 z-40 flex flex-col overflow-hidden transition-all duration-200 ${
-        closing ? 'opacity-0 scale-[0.96]' : 'animate-lumo-backdrop'
+      className={`absolute inset-0 z-40 flex flex-col overflow-hidden ${
+        closing ? 'animate-lumo-backdrop-out pointer-events-none' : 'animate-lumo-backdrop'
       }`}
     >
       {/* Top Floating Nav Bar (Lumo Reference: Back + Centered Wordmark + Group) */}
@@ -115,7 +115,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </button>
 
         <span className="font-watermark text-[17px] font-extrabold tracking-[-0.03em] text-[#0D0E12]">
-          潜流.
+          拆签.
         </span>
 
         <button
@@ -165,13 +165,19 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               color: 'transparent',
               fontSize: theme.watermarkSize,
             }}
-            className="pointer-events-none absolute inset-x-0 px-3 top-[38%] -translate-y-1/2 text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
+            className={`pointer-events-none absolute inset-x-0 px-3 top-[38%] -translate-y-1/2 text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap z-[5] ${
+              closing ? 'animate-lumo-watermark-out' : 'animate-lumo-watermark'
+            }`}
           >
             {theme.watermark}
           </div>
 
           {/* Left: 3 Minimal Floating Metric Lines */}
-          <div className="relative z-20 w-[78px] space-y-3 animate-lumo-side-left -mt-4">
+          <div
+            className={`relative z-20 w-[78px] space-y-3 -mt-4 ${
+              closing ? 'animate-lumo-side-left-out' : 'animate-lumo-side-left'
+            }`}
+          >
             <div>
               <div className="text-[11px] font-medium text-[#646A78]">剩余</div>
               <div className="font-display text-[15px] font-extrabold text-[#0D0E12] tabular-nums leading-tight">
@@ -192,13 +198,21 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
           </div>
 
-          {/* Center: Enlarged Cutout Product Dropping In */}
-          <div className="relative z-[12] flex-1 flex items-center justify-center translate-y-2 animate-lumo-hero-drop">
+          {/* Center: Enlarged Cutout Product Dropping In / Rising Out */}
+          <div
+            className={`relative z-[12] flex-1 flex items-center justify-center translate-y-2 ${
+              closing ? 'animate-lumo-hero-out' : 'animate-lumo-hero-drop'
+            }`}
+          >
             <StickerArt card={card} compact />
           </div>
 
           {/* Right: Floating Semi-Circle Impulse/Dissuasion Gauge */}
-          <div className="relative z-20 w-[78px] flex flex-col items-center animate-lumo-side-right -mt-4">
+          <div
+            className={`relative z-20 w-[78px] flex flex-col items-center -mt-4 ${
+              closing ? 'animate-lumo-side-right-out' : 'animate-lumo-side-right'
+            }`}
+          >
             <div className="w-[74px] h-[48px] relative flex items-end justify-center">
               <svg viewBox="0 0 100 60" className="w-full h-full overflow-visible">
                 <path
@@ -239,7 +253,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </div>
 
         {/* Full-Bleed Primary-Color Wave Section (Carries Author Story with line-clamp-3) */}
-        <div className="relative z-[18] animate-lumo-wave-rise">
+        <div className={`relative z-[18] ${closing ? 'animate-lumo-wave-out' : 'animate-lumo-wave-rise'}`}>
           <div className="pointer-events-none relative h-[42px] w-[112%] -ml-[6%] -mb-[1px]" aria-hidden="true">
             <svg viewBox="0 0 420 46" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-slow">
               <path

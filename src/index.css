@@ -288,3 +288,47 @@
 .animate-lumo-wave-rise {
   animation: lumoWaveRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
+
+/* Exact Mirror-Reverse Level-2 -> Level-1 Exit Choreography */
+@keyframes lumoBackdropOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+@keyframes lumoHeroRiseOut {
+  0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-48px) scale(0.82) rotate(-4deg); }
+}
+@keyframes lumoWatermarkOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+@keyframes lumoSideLeftOut {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-20px); }
+}
+@keyframes lumoSideRightOut {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(20px); }
+}
+@keyframes lumoWaveDropOut {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(112px); }
+}
+.animate-lumo-backdrop-out {
+  animation: lumoBackdropOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) 0.06s forwards;
+}
+.animate-lumo-hero-out {
+  animation: lumoHeroRiseOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.animate-lumo-watermark-out {
+  animation: lumoWatermarkOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.animate-lumo-side-left-out {
+  animation: lumoSideLeftOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.animate-lumo-side-right-out {
+  animation: lumoSideRightOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.animate-lumo-wave-out {
+  animation: lumoWaveDropOut 0.30s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

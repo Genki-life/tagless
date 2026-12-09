@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Compass,
   Scissors,
@@ -71,6 +71,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onQuickChatAuthor,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(false);
+  const ignoringScrollRef = useRef(false);
   const [animatingAction, setAnimatingAction] = useState<{ cardId: string; kind: 'tear' | 'stamp'; key: number } | null>(
     null
   );
@@ -80,7 +82,24 @@ export const FeedView: React.FC<FeedViewProps> = ({
     onVote(cardId, vote);
   };
 
+  // Restore exact scroll position synchronously before first paint when switching back to Explore (zero auto-slide!)
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const clampedIdx = Math.max(0, Math.min(activeIndex, Math.max(0, cards.length - 1)));
+    const targetTop = clampedIdx * el.clientHeight;
+    ignoringScrollRef.current = true;
+    el.scrollTop = targetTop;
+    const tid = window.setTimeout(() => {
+      ignoringScrollRef.current = false;
+      mountedRef.current = true;
+    }, 60);
+    return () => window.clearTimeout(tid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
+    if (!mountedRef.current) return;
     const el = scrollerRef.current;
     if (!el) return;
     const targetTop = activeIndex * el.clientHeight;
@@ -90,6 +109,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }, [activeIndex, cards.length, filter]);
 
   const handleScroll = () => {
+    if (ignoringScrollRef.current) return;
     const el = scrollerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
