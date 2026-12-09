@@ -119,12 +119,15 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
               </div>
             </div>
 
-            {/* Dual Buttons */}
-            <div className="grid grid-cols-2 gap-2 pt-2.5">
-              <div className="lumo-glass-pill h-9 rounded-[14px] text-[#0D0E12]/80 font-display text-[11px] font-bold flex items-center justify-center">
+            {/* Dual Buttons (Plan B: Light Gray Secondary + Indigo Primary Pill) */}
+            <div className="grid grid-cols-2 gap-2.5 pt-2.5">
+              <div className="h-9 rounded-full bg-[#F5F5F7] text-[#666666] font-display text-[11px] font-medium flex items-center justify-center">
                 跳过
               </div>
-              <div className="h-9 rounded-[14px] bg-[#0D0E12] text-white font-display text-[11px] font-bold flex items-center justify-center shadow-xs">
+              <div
+                style={{ backgroundColor: diveTheme.btnActiveBg }}
+                className="h-9 rounded-full text-white font-display text-[11px] font-medium flex items-center justify-center"
+              >
                 去下潜
               </div>
             </div>

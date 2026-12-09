@@ -10,6 +10,7 @@ import {
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { getCardWaveTheme } from '../utils/cardTheme';
 import { StickerArt } from './StickerArt';
+import { DecisionButtonGroup } from './DecisionButtonGroup';
 
 interface FeedViewProps {
   cards: FeedCard[];
@@ -114,7 +115,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }
 
   return (
-    <div className="flex-1 relative overflow-hidden select-none bg-[#F5F5F7]">
+    <div className="flex-1 relative overflow-hidden select-none bg-[#FAFAFC]">
       {/* Top Floating Lumo Category Pills — Zero overflow clipping so shadows breathe cleanly */}
       <div className="absolute top-[40px] sm:top-[44px] left-0 right-0 z-30 px-4 flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5">
@@ -188,7 +189,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
           return (
             <section
               key={card.id}
-              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[86px] px-4 overflow-hidden bg-[#F5F5F7]"
+              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[86px] px-4 overflow-hidden bg-[#FAFAFC]"
             >
               {/* Minimalist Lumo Botanical Studio Card */}
               <div
@@ -443,89 +444,53 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 </div>
               </div>
 
-              {/* Two Standalone Action Buttons BELOW Card (Strictly 2-4 char labels!) */}
-              <div className="relative z-10 grid grid-cols-2 gap-3 pt-3.5">
-                {card.type === 'dive' && (
-                  <>
-                    <button
-                      onClick={() => hasNext && onIndexChange(idx + 1)}
-                      className="lumo-glass-pill h-12 rounded-[18px] text-[#0D0E12]/85 font-display text-[15px] font-bold active:scale-[0.97] transition-transform"
-                    >
-                      跳过
-                    </button>
-                    <button
-                      onClick={() => (diveResult ? onOpenDiveMatches() : onOpenDiveDrawer())}
-                      className="h-12 rounded-[18px] bg-[#0D0E12] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(13,14,18,0.16)] active:scale-[0.97] transition-transform"
-                    >
-                      {diveResult ? '看战绩' : '去下潜'}
-                    </button>
-                  </>
-                )}
+              {/* Plan B: Reusable Equal-Weight / Theme-Tinted Decision Button Group */}
+              {card.type === 'dive' && (
+                <DecisionButtonGroup
+                  theme={theme}
+                  variant="primary-secondary"
+                  leftLabel="跳过"
+                  rightLabel={diveResult ? '看战绩' : '去下潜'}
+                  onLeftClick={() => hasNext && onIndexChange(idx + 1)}
+                  onRightClick={() => (diveResult ? onOpenDiveMatches() : onOpenDiveDrawer())}
+                />
+              )}
 
-                {(card.type === 'wish' || card.type === 'pk') && (
-                  <>
-                    <button
-                      onClick={() => triggerVote(card.id, 'skip')}
-                      className={`h-12 rounded-[18px] font-display text-[16px] font-bold active:scale-[0.96] transition-all ${
-                        card.userVote === 'skip'
-                          ? 'bg-[#0D0E12] text-white shadow-[0_10px_22px_rgba(13,14,18,0.18)]'
-                          : 'lumo-glass-pill text-[#0D0E12]'
-                      }`}
-                    >
-                      {card.type === 'pk' ? '选 B' : '拆'}
-                    </button>
-                    <button
-                      onClick={() => triggerVote(card.id, 'buy')}
-                      style={
-                        card.userVote === 'buy'
-                          ? { background: theme.liquidGradient, color: '#FFFFFF' }
-                          : undefined
-                      }
-                      className={`h-12 rounded-[18px] font-display text-[16px] font-bold active:scale-[0.96] transition-all ${
-                        card.userVote === 'buy'
-                          ? 'shadow-[0_10px_24px_rgba(17,19,24,0.18)]'
-                          : 'bg-[#0D0E12] text-white shadow-[0_10px_22px_rgba(13,14,18,0.16)]'
-                      }`}
-                    >
-                      {card.type === 'pk' ? '选 A' : '准'}
-                    </button>
-                  </>
-                )}
+              {(card.type === 'wish' || card.type === 'pk') && (
+                <DecisionButtonGroup
+                  theme={theme}
+                  variant="equal"
+                  leftLabel={card.type === 'pk' ? '选 B' : '拆'}
+                  rightLabel={card.type === 'pk' ? '选 A' : '准'}
+                  selectedSide={
+                    card.userVote === 'skip' ? 'left' : card.userVote === 'buy' ? 'right' : null
+                  }
+                  onLeftClick={() => triggerVote(card.id, 'skip')}
+                  onRightClick={() => triggerVote(card.id, 'buy')}
+                />
+              )}
 
-                {card.type === 'receipt' && (
-                  <>
-                    <button
-                      onClick={() => hasNext && onIndexChange(idx + 1)}
-                      className="lumo-glass-pill h-12 rounded-[18px] text-[#0D0E12]/85 font-display text-[15px] font-bold active:scale-[0.97]"
-                    >
-                      下一条
-                    </button>
-                    <button
-                      onClick={() => onResonateReceipt(card.id)}
-                      className="h-12 rounded-[18px] bg-[#0D0E12] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(13,14,18,0.16)] active:scale-[0.97]"
-                    >
-                      同款踩坑
-                    </button>
-                  </>
-                )}
+              {card.type === 'receipt' && (
+                <DecisionButtonGroup
+                  theme={theme}
+                  variant="primary-secondary"
+                  leftLabel="下一条"
+                  rightLabel="同款踩坑"
+                  onLeftClick={() => hasNext && onIndexChange(idx + 1)}
+                  onRightClick={() => onResonateReceipt(card.id)}
+                />
+              )}
 
-                {card.type === 'party' && (
-                  <>
-                    <button
-                      onClick={() => onIndexChange(0)}
-                      className="lumo-glass-pill h-12 rounded-[18px] text-[#0D0E12]/85 font-display text-[15px] font-bold active:scale-[0.97]"
-                    >
-                      回顶部
-                    </button>
-                    <button
-                      onClick={onOpenParty}
-                      className="h-12 rounded-[18px] bg-[#0D0E12] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(13,14,18,0.16)] active:scale-[0.97]"
-                    >
-                      开房
-                    </button>
-                  </>
-                )}
-              </div>
+              {card.type === 'party' && (
+                <DecisionButtonGroup
+                  theme={theme}
+                  variant="primary-secondary"
+                  leftLabel="回顶部"
+                  rightLabel="开房"
+                  onLeftClick={() => onIndexChange(0)}
+                  onRightClick={onOpenParty}
+                />
+              )}
             </section>
           );
         })}

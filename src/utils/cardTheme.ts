@@ -13,6 +13,10 @@ export interface CardWaveTheme {
   watermarkGradient: string;
   pillText: string;
   badgeTag: string;
+  btnTintBg: string;
+  btnBorder: string;
+  btnText: string;
+  btnActiveBg: string;
 }
 
 export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
@@ -31,6 +35,10 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         watermarkGradient: 'linear-gradient(180deg, rgba(83, 88, 214, 0.34) 0%, rgba(83, 88, 214, 0.08) 100%)',
         pillText: '#4B50C9',
         badgeTag: 'DAILY · DIVE',
+        btnTintBg: '#F0F4FF',
+        btnBorder: '#C7D6FE',
+        btnText: '#2E4DA7',
+        btnActiveBg: '#4B6BFB',
       };
     case 'wish':
       return {
@@ -46,6 +54,10 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         watermarkGradient: 'linear-gradient(180deg, rgba(227, 91, 135, 0.34) 0%, rgba(227, 91, 135, 0.08) 100%)',
         pillText: '#D24875',
         badgeTag: 'WISH · AUDIO',
+        btnTintBg: '#FDF2F5',
+        btnBorder: '#F7C6D4',
+        btnText: '#B82E58',
+        btnActiveBg: '#E53E70',
       };
     case 'pk':
       return {
@@ -61,6 +73,10 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         watermarkGradient: 'linear-gradient(180deg, rgba(76, 161, 121, 0.35) 0%, rgba(76, 161, 121, 0.08) 100%)',
         pillText: '#3A8B64',
         badgeTag: 'FRESH · PK',
+        btnTintBg: '#EFFAF5',
+        btnBorder: '#BFE8D4',
+        btnText: '#1E7A50',
+        btnActiveBg: '#34A873',
       };
     case 'receipt':
       return {
@@ -76,6 +92,10 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         watermarkGradient: 'linear-gradient(180deg, rgba(224, 152, 28, 0.34) 0%, rgba(224, 152, 28, 0.08) 100%)',
         pillText: '#C68212',
         badgeTag: 'HOT · BILL',
+        btnTintBg: '#FFF8EB',
+        btnBorder: '#FDE0A6',
+        btnText: '#B56708',
+        btnActiveBg: '#F59E0B',
       };
     case 'party':
     default:
@@ -92,6 +112,10 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         watermarkGradient: 'linear-gradient(180deg, rgba(120, 77, 240, 0.33) 0%, rgba(120, 77, 240, 0.08) 100%)',
         pillText: '#663BDD',
         badgeTag: 'LIVE · PARTY',
+        btnTintBg: '#F4F0FF',
+        btnBorder: '#D5C6FE',
+        btnText: '#5B32D6',
+        btnActiveBg: '#784DF0',
       };
   }
 }
