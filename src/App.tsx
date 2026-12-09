@@ -876,41 +876,69 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Floating Lumo Liquid-Glass Bottom Navigation (preserved 3-tab pill + right '+' FAB) */}
+            {/* Floating Lumo Liquid-Glass Bottom Navigation — Active-only label + smooth sliding pill + icon-corner badge */}
             {!hideBottomNav && (
               <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-3 pointer-events-none">
-                <nav className="lumo-dock-glass flex-1 h-[56px] rounded-full px-1.5 flex items-center justify-between pointer-events-auto transition-all">
-                  {(
-                    [
-                      ['explore', '探索', Compass],
-                      ['messages', '消息', MessageCircle],
-                      ['profile', '我的', User],
-                    ] as const
-                  ).map(([tabKey, label, Icon]) => {
-                    const active = mainTab === tabKey;
-                    return (
-                      <button
-                        key={tabKey}
-                        onClick={() => {
-                          setMainTab(tabKey);
-                          if (tabKey === 'messages') setActiveThreadId(null);
-                        }}
-                        className={`flex-1 h-[44px] rounded-full flex items-center justify-center gap-1.5 font-display text-[13px] transition-all relative ${
-                          active
-                            ? 'lumo-dock-active-lens text-[#0D0E12] font-bold'
-                            : 'text-[#4B505E] font-medium hover:text-[#0D0E12]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" strokeWidth={active ? 2.3 : 1.9} />
-                        <span>{label}</span>
-                        {tabKey === 'messages' && totalUnread > 0 && (
-                          <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs">
-                            {totalUnread}
+                <nav className="lumo-dock-glass flex-1 h-[56px] rounded-full p-1.5 pointer-events-auto">
+                  <div className="relative w-full h-full flex items-center">
+                    {/* Smooth Sliding Glass Pill Indicator (glides cleanly from active tab to target tab!) */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        width: '44%',
+                        left: mainTab === 'explore' ? '0%' : mainTab === 'messages' ? '28%' : '56%',
+                        transition: 'left 360ms cubic-bezier(0.28, 1.14, 0.42, 1)',
+                      }}
+                      className="pointer-events-none absolute top-0 bottom-0 rounded-full bg-white/95 border border-white shadow-[0_4px_14px_rgba(17,19,24,0.08),inset_0_1px_1px_rgba(255,255,255,1)]"
+                    />
+
+                    {(
+                      [
+                        ['explore', '探索', Compass],
+                        ['messages', '消息', MessageCircle],
+                        ['profile', '我的', User],
+                      ] as const
+                    ).map(([tabKey, label, Icon]) => {
+                      const active = mainTab === tabKey;
+                      return (
+                        <button
+                          key={tabKey}
+                          onClick={() => {
+                            setMainTab(tabKey);
+                            if (tabKey === 'messages') setActiveThreadId(null);
+                          }}
+                          style={{
+                            width: active ? '44%' : '28%',
+                            transition: 'width 360ms cubic-bezier(0.28, 1.14, 0.42, 1), color 220ms ease',
+                          }}
+                          className={`relative z-10 h-full rounded-full flex items-center justify-center font-display text-[13px] overflow-hidden ${
+                            active ? 'text-[#5358D6] font-bold' : 'text-[#1D2029]/80 hover:text-[#0D0E12]'
+                          }`}
+                        >
+                          <span className="relative inline-flex items-center justify-center shrink-0">
+                            <Icon className="w-[19px] h-[19px]" strokeWidth={active ? 2.3 : 2} />
+                            {tabKey === 'messages' && totalUnread > 0 && (
+                              <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#E35B87] text-white text-[9px] font-bold flex items-center justify-center tabular-nums ring-[1.5px] ring-white shadow-xs">
+                                {totalUnread}
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                          <span
+                            style={{
+                              maxWidth: active ? '48px' : '0px',
+                              marginLeft: active ? '6px' : '0px',
+                              opacity: active ? 1 : 0,
+                              transition:
+                                'max-width 320ms cubic-bezier(0.28, 1.1, 0.42, 1), margin-left 320ms cubic-bezier(0.28, 1.1, 0.42, 1), opacity 200ms ease',
+                            }}
+                            className="inline-block whitespace-nowrap overflow-hidden"
+                          >
+                            {label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </nav>
 
                 <button
