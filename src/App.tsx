@@ -917,7 +917,7 @@ export const App: React.FC = () => {
                             transition: 'width 360ms cubic-bezier(0.28, 1.14, 0.42, 1), color 220ms ease',
                           }}
                           className={`relative z-10 h-full rounded-full flex items-center justify-center font-display text-[13px] overflow-hidden ${
-                            active ? 'text-[#5358D6] font-bold' : 'text-[#1D2029]/80 hover:text-[#0D0E12]'
+                            active ? 'text-[#0D0E12] font-bold' : 'text-[#646A78] hover:text-[#0D0E12]'
                           }`}
                         >
                           <span className="relative inline-flex items-center justify-center shrink-0">

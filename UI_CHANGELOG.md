@@ -8,11 +8,12 @@
 ## 增量批次 #2：全屏弧形发布选择器升级（2026-12-09）
 
 - **对比基线 Commit**：`bce0ed8`
-- **涉及文件**：`src/components/PublishArcPicker.tsx`、`public/stickers/pub-wish.png`、`public/stickers/pub-pk.png`、`public/stickers/pub-receipt.png`、`public/stickers/pub-party.png`
+- **涉及文件**：`src/components/PublishArcPicker.tsx`、`src/App.tsx`、`src/components/PanoramaView.tsx`、`public/stickers/pub-wish.png`、`public/stickers/pub-pk.png`、`public/stickers/pub-receipt.png`、`public/stickers/pub-party.png`
 - **改动摘要**：
-  1. **全屏模糊蒙层 + 全屏弧形轨道**：将原右下角 1/4 小扇形升级为全屏 `bg-[#F7F7FA]/54 backdrop-blur-[14px]` 模糊蒙层 + 贯穿全屏高度的左侧大弧线轨道（`R = 416`），大幅提升拇指上下滑动的操作空间。
+  1. **全屏模糊蒙层 + 全屏弧形轨道**：将原右下角 1/4 小扇形升级为全屏 `bg-[#F7F7FA]/54 backdrop-blur-[14px]` 模糊蒙层 + 贯穿全屏高度的左侧大弧线轨道（`R = 455`），大幅提升拇指上下滑动的操作空间。
   2. **当前选中项居中水平高亮**：当前聚焦的发布类型（`求拆 / 准`、`选哪个 PK`、`离谱旧账单`、`拔草炸弹房`）始终停留在屏幕垂直正中（`y = 50%`、`0deg` 水平），配 `78px` 白色悬浮胶囊、`104×104px` 大屏占比定制 3D 圆形图标（未选中态保持 `0.92` 大比例且柔和降饱和，居中聚焦态全彩高亮，紧凑 `15.8°` 弧线间距）与无底色线条箭头；**去除循环重复展示**，仅展示 4 个独立选项并带边缘橡皮筋回弹，支持非居中项点击自动回正、居中项二次点击进入及 `320ms` 滑动防误触。
   3. **关闭 `×` 按钮移至屏幕中间右侧**：放大至 `54×54px` 固定在 `right-3.5 top-1/2 -translate-y-1/2`，单手拇指触达更顺手。
+  4. **底部导航栏选中态改黑色系**：底部液态玻璃导航栏选中态文字与图标由蓝紫色 `#5358D6` 调整为纯黑 `#0D0E12`（未选中态同步调整为 `#646A78` 以拉开层次）。
 
 ---
 

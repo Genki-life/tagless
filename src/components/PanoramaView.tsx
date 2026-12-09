@@ -135,7 +135,7 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
             {/* Liquid-Glass Dock (Active-only label + icon-only inactive tabs) */}
             <div className="flex items-center gap-2 pt-2.5">
               <div className="lumo-dock-glass flex-1 h-10 rounded-full p-1 flex items-center font-display text-[11px]">
-                <span className="w-[44%] h-full rounded-full bg-white/95 shadow-xs text-[#5358D6] font-bold inline-flex items-center justify-center gap-1">
+                <span className="w-[44%] h-full rounded-full bg-white/95 shadow-xs text-[#0D0E12] font-bold inline-flex items-center justify-center gap-1">
                   <Compass className="w-3.5 h-3.5" strokeWidth={2.3} />
                   <span>探索</span>
                 </span>
