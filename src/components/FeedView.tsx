@@ -258,10 +258,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     )}
                   </button>
 
-                  {/* Layer 2 (z-10): Enlarged 80-85% Single Hero Product Anchored Lower-Center */}
+                  {/* Layer 2 (z-10): Enlarged 80-85% Single Hero Product (PK lifts slightly to overlap Optics & leave clean room for horizontal A|B bar) */}
                   <div
                     onClick={handlePrimaryAction}
-                    className="absolute inset-x-0 top-[56px] bottom-[16px] z-10 flex flex-col items-center justify-end px-3 cursor-pointer"
+                    className={`absolute inset-x-0 top-[56px] z-10 flex flex-col items-center justify-end px-3 cursor-pointer ${
+                      card.type === 'pk' ? 'bottom-[60px]' : 'bottom-[16px]'
+                    }`}
                   >
                     {card.type === 'dive' && diveResult ? (
                       <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5 mb-12">
@@ -280,10 +282,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     )}
                   </div>
 
-                  {/* PK Diagonal Floating Symmetrical A/B Comparison Capsules (z-20) */}
+                  {/* PK Unified Horizontal A | B Comparison Pill (z-20, nestled cleanly between camera and green wave!) */}
                   {card.type === 'pk' && card.optionA && card.optionB && (
-                    <>
-                      <div className="pointer-events-none absolute top-[68px] left-4 z-20 max-w-[180px] rounded-full bg-white/90 backdrop-blur-md border border-[#BFE8D4]/75 shadow-sm pl-1.5 pr-3 py-1.5 inline-flex items-center gap-1.5">
+                    <div className="pointer-events-none absolute bottom-[14px] left-1/2 -translate-x-1/2 z-20 w-[90%] rounded-full bg-white/90 backdrop-blur-md border border-white/60 shadow-sm px-2.5 py-1.5 grid grid-cols-2 items-center">
+                      <div className="flex items-center justify-center gap-1.5 pr-2 border-r border-black/[0.08] min-w-0">
                         <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
                           A
                         </span>
@@ -292,7 +294,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="pointer-events-none absolute bottom-[26px] right-4 z-20 max-w-[180px] rounded-full bg-white/90 backdrop-blur-md border border-[#BFE8D4]/75 shadow-sm pl-1.5 pr-3 py-1.5 inline-flex items-center gap-1.5">
+                      <div className="flex items-center justify-center gap-1.5 pl-2 min-w-0">
                         <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
                           B
                         </span>
@@ -300,7 +302,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                           {pkShortLabelB}
                         </span>
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
 
