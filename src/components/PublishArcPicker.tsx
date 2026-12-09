@@ -14,14 +14,47 @@ interface ArcOption {
   sub: string;
   accentBg: string;
   accentText: string;
+  subColor: string;
   Icon: LucideIcon;
 }
 
 const OPTIONS: ArcOption[] = [
-  { id: 'wish', title: '求拆 / 准', sub: '单品贴纸决策', accentBg: '#FBE2EB', accentText: '#E75C86', Icon: Scissors },
-  { id: 'pk', title: '选哪个 PK', sub: 'A/B 双品对比', accentBg: '#DCF3E6', accentText: '#3A8B65', Icon: Scale },
-  { id: 'receipt', title: '离谱旧账单', sub: '小票晒踩坑', accentBg: '#FCEEC8', accentText: '#C48414', Icon: Receipt },
-  { id: 'party', title: '拔草炸弹房', sub: '群聊接龙局', accentBg: '#E3E6FC', accentText: '#5459D6', Icon: Flame },
+  {
+    id: 'wish',
+    title: '求拆 / 准',
+    sub: '单品贴纸 · 3秒决策',
+    accentBg: '#FDF2F5',
+    accentText: '#E53E70',
+    subColor: '#E53E70',
+    Icon: Scissors,
+  },
+  {
+    id: 'pk',
+    title: '选哪个 PK',
+    sub: 'A / B 双品对比',
+    accentBg: '#EFFAF5',
+    accentText: '#34A873',
+    subColor: '#1E7A50',
+    Icon: Scale,
+  },
+  {
+    id: 'receipt',
+    title: '离谱旧账单',
+    sub: '热敏小票 · 晒踩坑',
+    accentBg: '#FFF8EB',
+    accentText: '#F59E0B',
+    subColor: '#B56708',
+    Icon: Receipt,
+  },
+  {
+    id: 'party',
+    title: '拔草炸弹房',
+    sub: '4位房号 · 群聊接龙',
+    accentBg: '#F0F4FF',
+    accentText: '#5358D6',
+    subColor: '#4B50C9',
+    Icon: Flame,
+  },
 ];
 
 function clamp(v: number, min: number, max: number) {
@@ -33,7 +66,6 @@ function lerp(a: number, b: number, t: number) {
 }
 
 export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onSelect }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [scrollPos, setScrollPos] = useState(0);
   const [entered, setEntered] = useState(false);
   const [pressedId, setPressedId] = useState<PublishChoice | null>(null);
@@ -75,10 +107,12 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Quarter-fan geometry anchored strictly to the bottom-right '+' button center
-  // '+' button is at right: 16px, bottom: 16px, size: 54x54 => center is (right: 43px, bottom: 43px)
-  const fanRadius = 82; // inner track arc radius around '+' center
-  const angleStepDeg = 29; // generous spacing for larger icon + subtitle pills inside 1/4 quadrant
+  // Full-screen sweeping convex-left arc geometry (center off-screen right, apex at x=30px, y=50%)
+  // Phone frame is 390x844 => cy = 422, arcApexX = 30, R = 410 => cx = 440
+  const R = 410;
+  const cx = 440;
+  const cy = 422;
+  const angleStepDeg = 17.5; // generous spacious spacing across full vertical height
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -105,8 +139,8 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     const dy = e.clientY - lastYRef.current;
     const now = performance.now();
     const dt = Math.max(8, now - lastTimeRef.current);
-    const deltaItems = dy / 68;
-    // Unbounded continuous scroll for infinite circular looping
+    // Natural drag direction: dragging finger UP moves next items up into center
+    const deltaItems = -dy / 108;
     posRef.current = posRef.current + deltaItems;
     targetRef.current = posRef.current;
     velRef.current = (deltaItems / dt) * 16;
@@ -120,7 +154,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     draggingRef.current = false;
     if (movedRef.current) {
       lastDragEndRef.current = performance.now();
-      const projected = posRef.current + velRef.current * 4;
+      const projected = posRef.current + velRef.current * 4.5;
       targetRef.current = Math.round(projected);
     }
   };
@@ -128,7 +162,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const handleWheel = (e: React.WheelEvent) => {
     e.stopPropagation();
     lastDragEndRef.current = performance.now();
-    const deltaItems = e.deltaY / 140;
+    const deltaItems = e.deltaY / 160;
     posRef.current = posRef.current + deltaItems;
     targetRef.current = posRef.current;
     setScrollPos(posRef.current);
@@ -144,8 +178,8 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
       return;
     }
 
-    const isHorizontalFocused = Math.abs(slotIdx - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
-    if (!isHorizontalFocused) {
+    const isCenterFocused = Math.abs(slotIdx - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
+    if (!isCenterFocused) {
       velRef.current = 0;
       targetRef.current = slotIdx;
       return;
@@ -155,198 +189,183 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     setPressedId(id);
     window.setTimeout(() => {
       onSelect(id);
-    }, 170);
+    }, 160);
   };
 
-  // Virtual infinite window around current scrollPos so options loop seamlessly without ever hitting a wall
-  const baseSlot = Math.floor(scrollPos);
-  const visibleSlots = [baseSlot - 1, baseSlot, baseSlot + 1, baseSlot + 2, baseSlot + 3, baseSlot + 4];
+  // Virtual infinite window around current scrollPos (3 above, center, 3 below)
+  const baseSlot = Math.round(scrollPos);
+  const visibleSlots = [
+    baseSlot - 3,
+    baseSlot - 2,
+    baseSlot - 1,
+    baseSlot,
+    baseSlot + 1,
+    baseSlot + 2,
+    baseSlot + 3,
+  ];
   const N = OPTIONS.length;
-
-  const handleBackdropClick = () => {
-    if (movedRef.current || performance.now() - lastDragEndRef.current < 320) {
-      return;
-    }
-    onClose();
-  };
 
   return (
     <div
-      ref={containerRef}
-      onClick={handleBackdropClick}
       onWheel={handleWheel}
-      className="absolute inset-0 z-50 overflow-hidden select-none"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      className="absolute inset-0 z-50 overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
     >
-      {/* Subtle low-opacity frosted mist blooming from bottom-right '+' (harmonized with bright Lumo home) */}
+      {/* Full-Screen Frosted Blur Overlay */}
       <div
-        style={{
-          background:
-            'radial-gradient(circle 340px at calc(100% - 43px) calc(100% - 43px), rgba(17, 19, 24, 0.56) 0%, rgba(17, 19, 24, 0.28) 55%, rgba(246, 246, 249, 0.06) 100%)',
-          opacity: entered ? 1 : 0,
-        }}
-        className="absolute inset-0 backdrop-blur-[4px] transition-opacity duration-300"
+        style={{ opacity: entered ? 1 : 0 }}
+        className="absolute inset-0 bg-[#F7F7FA]/82 backdrop-blur-2xl transition-opacity duration-300"
       />
 
-      {/* Interactive 1/4 Fan Drag Zone anchored to bottom-right quadrant — clicks inside gaps never close! */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className="absolute right-0 bottom-0 w-[330px] h-[340px] touch-none cursor-grab active:cursor-grabbing"
+      {/* Full-Height Hairline Sweeping Arc Track SVG */}
+      <svg
+        viewBox="0 0 390 844"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ opacity: entered ? 1 : 0, transition: 'opacity 320ms ease' }}
+        aria-hidden="true"
       >
-        {/* Delicate 1/4 Circle SVG Track centered at the '+' button (right: 43, bottom: 43) */}
-        <svg
-          width="330"
-          height="340"
-          viewBox="0 0 330 340"
-          className="absolute inset-0 pointer-events-none"
-          style={{ opacity: entered ? 1 : 0, transition: 'opacity 300ms ease' }}
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="quarterArcGrad" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
-              <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {/* Quarter arc from due-left (cx - R, cy) up to due-top (cx, cy - R) */}
-          <path
-            d={`M ${330 - 43 - fanRadius} ${340 - 43} A ${fanRadius} ${fanRadius} 0 0 1 ${330 - 43} ${340 - 43 - fanRadius}`}
-            fill="none"
-            stroke="url(#quarterArcGrad)"
-            strokeWidth="1.25"
-          />
-        </svg>
+        <defs>
+          <linearGradient id="fullArcFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0D0E12" stopOpacity="0" />
+            <stop offset="22%" stopColor="#0D0E12" stopOpacity="0.14" />
+            <stop offset="50%" stopColor="#0D0E12" stopOpacity="0.2" />
+            <stop offset="78%" stopColor="#0D0E12" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#0D0E12" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="url(#fullArcFade)" strokeWidth="1.2" />
+      </svg>
 
-        {/* Infinite Circular 1/4 Fan Options rotating around '+' center */}
+      {/* Infinite Circular Sweeping Arc Items (Active item centered vertically at y = 50%!) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          opacity: entered ? 1 : 0,
+          transform: entered ? 'scale(1)' : 'scale(0.94)',
+          transition: 'opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
         {visibleSlots.map((slotIdx) => {
           const opt = OPTIONS[((slotIdx % N) + N) % N];
-          const delta = slotIdx - scrollPos; // 0 = horizontal (level with page!), >0 fans upward into 1/4 quadrant
+          const delta = slotIdx - scrollPos; // 0 = vertical center horizontal! <0 = above, >0 = below
           const absDelta = Math.abs(delta);
           const angleDeg = delta * angleStepDeg;
+          const angleRad = (angleDeg * Math.PI) / 180;
 
-          const visible = angleDeg >= -24 && angleDeg <= 102;
-          if (!visible) return null;
+          if (absDelta > 2.85) return null;
 
-          const rawFocus = clamp(1 - absDelta / 0.65, 0, 1);
+          // Point on the convex-left arc (angle=0 is at x = cx - R = 30, y = cy = 422)
+          const dotX = cx - R * Math.cos(angleRad);
+          const dotY = cy + R * Math.sin(angleRad);
+
+          const rawFocus = clamp(1 - absDelta / 0.72, 0, 1);
           const focus = rawFocus * rawFocus * (3 - 2 * rawFocus);
-          const edgeOpacity =
-            angleDeg < -6
-              ? clamp(1 - Math.abs(angleDeg + 6) / 18, 0, 1)
-              : angleDeg > 78
-              ? clamp(1 - (angleDeg - 78) / 24, 0, 1)
-              : 1;
+          const edgeOpacity = clamp(1 - Math.max(0, absDelta - 1.45) / 1.35, 0, 1);
 
+          // Tilt follows the arc gently (top items tilt slightly down-right, bottom tilt slightly up-right, center is 0deg!)
+          const itemTiltDeg = -angleDeg * 0.78;
           const Icon = opt.Icon;
-          const dotScale = lerp(0.55, 1.15, focus);
           const isThisPressed = pressedId === opt.id && focus > 0.7;
 
           return (
-            <div
-              key={slotIdx}
-              onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
-              style={{
-                right: '43px',
-                bottom: '43px',
-                transformOrigin: 'right center',
-                transform: `translateY(50%) rotate(${(entered ? angleDeg : 0).toFixed(2)}deg)`,
-                opacity: entered ? edgeOpacity : 0,
-                zIndex: 10 + Math.round(focus * 20),
-                transition: draggingRef.current ? 'none' : 'opacity 220ms ease',
-              }}
-              className="absolute flex items-center flex-row-reverse pointer-events-auto cursor-pointer"
-            >
-              {/* Spacer from '+' center out to the arc radius */}
-              <div style={{ width: `${fanRadius}px` }} className="shrink-0 pointer-events-none" />
-
-              {/* Glowing dot right on the 1/4 arc */}
+            <React.Fragment key={slotIdx}>
+              {/* Track Dot directly on the sweeping arc */}
               <span
                 style={{
-                  transform: `scale(${dotScale.toFixed(3)})`,
-                  backgroundColor: focus > 0.5 ? '#F59E3F' : 'rgba(255,255,255,0.45)',
-                  boxShadow: focus > 0.25 ? `0 0 0 ${(focus * 5).toFixed(1)}px rgba(245,158,63,0.32)` : 'none',
+                  left: `${dotX.toFixed(1)}px`,
+                  top: `${dotY.toFixed(1)}px`,
+                  transform: `translate(-50%, -50%) scale(${lerp(0.6, 1.25, focus).toFixed(3)})`,
+                  backgroundColor: focus > 0.5 ? opt.accentText : 'rgba(13, 14, 18, 0.28)',
+                  boxShadow: focus > 0.4 ? `0 0 0 ${(focus * 5).toFixed(1)}px ${opt.accentBg}` : 'none',
+                  opacity: edgeOpacity,
                 }}
-                className="w-2.5 h-2.5 rounded-full shrink-0 -mx-1 pointer-events-none"
+                className="absolute w-2.5 h-2.5 rounded-full pointer-events-none z-10"
               />
 
-              {/* Horizontal-at-0deg Option Pill extending outward to the left of the arc */}
+              {/* Option Row positioned cleanly to the right of the arc dot */}
               <div
+                onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
                 style={{
-                  backgroundColor:
-                    isThisPressed
-                      ? '#FFD21E'
-                      : focus > 0.5
-                      ? 'rgba(255, 255, 255, 0.96)'
-                      : 'rgba(255, 255, 255, 0.12)',
-                  borderColor:
-                    isThisPressed
-                      ? '#FFD21E'
-                      : focus > 0.5
-                      ? 'rgba(255,255,255,1)'
-                      : 'rgba(255,255,255,0.18)',
-                  transform: `scale(${(isThisPressed ? 0.93 : lerp(0.86, 1, focus)).toFixed(3)})`,
-                  transformOrigin: 'right center',
-                  boxShadow:
-                    isThisPressed
-                      ? '0 0 0 6px rgba(255, 210, 30, 0.35), 0 12px 28px rgba(0,0,0,0.28)'
-                      : '0 12px 30px rgba(0,0,0,0.24)',
+                  left: `${(dotX + 18).toFixed(1)}px`,
+                  top: `${dotY.toFixed(1)}px`,
+                  transformOrigin: 'left center',
+                  transform: `translateY(-50%) rotate(${itemTiltDeg.toFixed(2)}deg) scale(${(
+                    isThisPressed ? 0.94 : lerp(0.84, 1, focus)
+                  ).toFixed(3)})`,
+                  opacity: edgeOpacity * lerp(0.58, 1, focus),
+                  zIndex: 10 + Math.round(focus * 20),
                 }}
-                className="mr-3 h-[58px] pl-2 pr-3.5 rounded-full border backdrop-blur-xl flex items-center gap-2.5 whitespace-nowrap transition-[transform,background-color,box-shadow] duration-150"
+                className="absolute pointer-events-auto cursor-pointer"
               >
                 <div
-                  style={{ backgroundColor: opt.accentBg, color: opt.accentText }}
-                  className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 shadow-xs"
+                  style={{
+                    backgroundColor: isThisPressed
+                      ? '#FFF3C4'
+                      : focus > 0.5
+                      ? 'rgba(255, 255, 255, 0.96)'
+                      : 'rgba(255, 255, 255, 0)',
+                    boxShadow: isThisPressed
+                      ? '0 0 0 5px rgba(245, 158, 11, 0.28), 0 14px 32px rgba(17,19,24,0.12)'
+                      : focus > 0.5
+                      ? '0 14px 36px rgba(17, 19, 24, 0.10), inset 0 1px 0 rgba(255,255,255,1)'
+                      : 'none',
+                  }}
+                  className="h-[74px] pl-2 pr-3.5 rounded-full flex items-center gap-3.5 whitespace-nowrap transition-[background-color,box-shadow] duration-150"
                 >
-                  <Icon className="w-5 h-5" strokeWidth={2.2} />
-                </div>
-
-                <div className="flex flex-col text-left leading-tight">
-                  <span
+                  {/* Enlarged Circular Icon Badge */}
+                  <div
                     style={{
-                      color: focus > 0.5 ? '#111318' : 'rgba(255,255,255,0.94)',
+                      backgroundColor: focus > 0.45 ? opt.accentBg : 'rgba(13, 14, 18, 0.06)',
+                      color: focus > 0.45 ? opt.accentText : '#4B505E',
                     }}
-                    className="text-[14px] font-semibold tracking-[-0.01em]"
+                    className="w-[58px] h-[58px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-200"
                   >
-                    {opt.title}
-                  </span>
-                  <span
-                    style={{
-                      color: focus > 0.5 ? '#F59E3F' : 'rgba(255,255,255,0.6)',
-                    }}
-                    className="text-[11px] font-medium mt-0.5"
-                  >
-                    {opt.sub}
-                  </span>
-                </div>
+                    <Icon className="w-6 h-6" strokeWidth={2.2} />
+                  </div>
 
-                {focus > 0.65 && (
-                  <span className="w-6 h-6 rounded-full bg-[#111318] text-white flex items-center justify-center ml-0.5">
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.3} />
-                  </span>
-                )}
+                  {/* Title + Subtitle */}
+                  <div className="flex flex-col text-left leading-tight pr-1">
+                    <span className="font-display text-[17px] font-extrabold tracking-[-0.02em] text-[#0D0E12]">
+                      {opt.title}
+                    </span>
+                    <span
+                      style={{ color: focus > 0.5 ? opt.subColor : '#8E94A4' }}
+                      className="text-[12px] font-semibold mt-1"
+                    >
+                      {opt.sub}
+                    </span>
+                  </div>
+
+                  {/* Action Arrow Circle on Active Centered Item */}
+                  {focus > 0.65 && (
+                    <span className="w-9 h-9 rounded-full bg-[#0D0E12] text-white flex items-center justify-center ml-1 shadow-sm">
+                      <ArrowRight className="w-4 h-4" strokeWidth={2.4} />
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
+            </React.Fragment>
           );
         })}
-
-        {/* Pivot Center: The '+' Button rotated 45° into '×' to close */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          aria-label="关闭扇形选择器"
-          className="absolute right-4 bottom-4 w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.28)] flex items-center justify-center z-40 active:scale-95 transition-transform"
-        >
-          <Plus
-            className={`w-6 h-6 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}
-            strokeWidth={2.5}
-          />
-        </button>
       </div>
+
+      {/* Close '×' Button Placed at Middle-Right (Vertical Center, Right Edge!) */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        aria-label="关闭发布选择器"
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#0D0E12] text-white border-2 border-white/90 shadow-[0_10px_26px_rgba(13,14,18,0.22)] flex items-center justify-center z-40 active:scale-92 transition-transform"
+      >
+        <Plus
+          className={`w-5 h-5 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}
+          strokeWidth={2.5}
+        />
+      </button>
     </div>
   );
 };
