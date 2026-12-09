@@ -855,10 +855,10 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Floating Liquid-Glass Bottom Navigation (preserved) + Independent '+' FAB */}
+            {/* Floating Lumo Liquid-Glass Bottom Navigation (preserved 3-tab pill + right '+' FAB) */}
             {!hideBottomNav && (
               <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-3 pointer-events-none">
-                <nav className="flex-1 h-[54px] rounded-full backdrop-blur-2xl px-1.5 flex items-center justify-between pointer-events-auto border bg-white/88 border-black/6 shadow-[0_10px_30px_rgba(17,19,24,0.08)] transition-colors">
+                <nav className="lumo-dock-glass flex-1 h-[56px] rounded-full px-1.5 flex items-center justify-between pointer-events-auto transition-all">
                   {(
                     [
                       ['explore', '探索', Compass],
@@ -874,16 +874,16 @@ export const App: React.FC = () => {
                           setMainTab(tabKey);
                           if (tabKey === 'messages') setActiveThreadId(null);
                         }}
-                        className={`flex-1 h-10 rounded-full flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-all relative ${
+                        className={`flex-1 h-[44px] rounded-full flex items-center justify-center gap-1.5 font-display text-[13px] transition-all relative ${
                           active
-                            ? 'bg-[#111318] text-white shadow-[0_4px_12px_rgba(17,19,24,0.16)]'
-                            : 'text-[#646A78] hover:text-[#111318]'
+                            ? 'lumo-dock-active-lens text-[#0D0E12] font-bold'
+                            : 'text-[#4B505E] font-medium hover:text-[#0D0E12]'
                         }`}
                       >
-                        <Icon className="w-4 h-4" strokeWidth={2} />
+                        <Icon className="w-4 h-4" strokeWidth={active ? 2.3 : 1.9} />
                         <span>{label}</span>
                         {tabKey === 'messages' && totalUnread > 0 && (
-                          <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#E75C86] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                          <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs">
                             {totalUnread}
                           </span>
                         )}
@@ -895,9 +895,9 @@ export const App: React.FC = () => {
                 <button
                   onClick={() => setShowPublishPicker(true)}
                   aria-label="发起消费纠结"
-                  className="w-[54px] h-[54px] rounded-full bg-[#EAAB35] text-[#111318] shadow-[0_10px_24px_rgba(234,171,53,0.42)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
+                  className="w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
                 >
-                  <Plus className="w-6 h-6" strokeWidth={2.5} />
+                  <Plus className="w-6 h-6" strokeWidth={2.4} />
                 </button>
               </div>
             )}

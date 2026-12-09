@@ -101,46 +101,46 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
   return (
     <div
-      style={{
-        background: `linear-gradient(180deg, ${theme.skyFrom} 0%, ${theme.skyTo} 44%, ${theme.waveFront} 100%)`,
-      }}
+      style={{ background: theme.skyRadial }}
       className={`absolute inset-0 z-40 flex flex-col overflow-hidden transition-all duration-200 ${
         closing ? 'opacity-0 scale-[0.96]' : 'animate-lumo-backdrop'
       }`}
     >
-      {/* Top Floating Navigation (Crisp white circular back + group pill) */}
+      {/* Top Floating Navigation (Lumo Frosted-Glass Circular Back + Pill + Group) */}
       <div className="relative z-30 pt-[44px] sm:pt-[48px] px-4 flex items-center justify-between shrink-0">
         <button
           onClick={triggerClose}
           aria-label="返回"
-          className="w-10 h-10 rounded-full bg-white/95 text-[#111318] shadow-[0_6px_18px_rgba(17,19,24,0.08)] flex items-center justify-center active:scale-95 transition-transform"
+          className="lumo-glass-pill w-10 h-10 rounded-full text-[#111318] flex items-center justify-center active:scale-95 transition-transform"
         >
           <ChevronLeft className="w-5 h-5" strokeWidth={2.4} />
         </button>
 
-        <span
-          style={{ color: theme.pillText }}
-          className="px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-sm shadow-[0_4px_12px_rgba(17,19,24,0.05)] text-[11px] font-bold tracking-wide"
-        >
-          {card.category} · @{card.author}
+        <span className="lumo-glass-pill px-3.5 py-1.5 rounded-full text-[10px] font-display font-bold tracking-[0.1em] uppercase text-[#111318]">
+          {theme.badgeTag} · @{card.author}
         </span>
 
         <button
           onClick={() => onOpenGroup(card.groupId)}
           aria-label="进入审批群"
-          className="w-10 h-10 rounded-full bg-white/95 text-[#111318] shadow-[0_6px_18px_rgba(17,19,24,0.08)] flex items-center justify-center active:scale-95 transition-transform"
+          className="lumo-glass-pill w-10 h-10 rounded-full text-[#111318] flex items-center justify-center active:scale-95 transition-transform"
         >
           <Users className="w-4 h-4" strokeWidth={2.2} />
         </button>
       </div>
 
-      {/* Lumo Hero Stage: Giant Watermark + Left Specs + Enlarged Dropping Center Cutout + Right Consensus Gauge */}
-      <div className="relative shrink-0 h-[228px] px-4 flex items-center justify-between overflow-visible -mb-7">
-        {/* Giant Watermark Typography behind Cutout */}
+      {/* Lumo Hero Stage: Gradient-Faded Watermark + Left Specs + Enlarged Dropping Cutout + Right Consensus Gauge */}
+      <div className="relative shrink-0 h-[230px] px-4 flex items-center justify-between overflow-visible -mb-7">
+        {/* Giant Gradient-Faded Watermark Typography behind Cutout */}
         <div
           aria-hidden="true"
-          style={{ color: theme.watermarkColor }}
-          className="pointer-events-none absolute inset-x-0 top-[42%] -translate-y-1/2 text-center text-[92px] font-black tracking-[-0.04em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
+          style={{
+            backgroundImage: theme.watermarkGradient,
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+          }}
+          className="pointer-events-none absolute inset-x-[-14px] top-[42%] -translate-y-1/2 text-center font-watermark text-[96px] font-extrabold tracking-[-0.04em] leading-none select-none whitespace-nowrap animate-lumo-watermark z-[5]"
         >
           {theme.watermark}
         </div>
@@ -218,44 +218,33 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </div>
       </div>
 
-      {/* Rising Same-Hue Layered Wave Detail Sheet (Sweeps Over Lower Edge of Cutout!) */}
+      {/* Rising Exact Lumo Silky Wave + Diagonal Gradient Header Detail Sheet */}
       <div className="relative z-[18] flex-1 flex flex-col min-h-0 animate-lumo-wave-rise">
-        {/* 3-Layer SVG Ocean Wave Crest */}
-        <div className="pointer-events-none relative h-[48px] w-[116%] -ml-[8%] shrink-0 -mb-1" aria-hidden="true">
-          <svg viewBox="0 0 440 60" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-slow">
+        {/* Exact Low-Amplitude Silky Asymmetrical Wave + Translucent White Hairline Wave */}
+        <div className="pointer-events-none relative h-[42px] w-[112%] -ml-[6%] shrink-0 -mb-[1px]" aria-hidden="true">
+          <svg viewBox="0 0 420 46" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-slow">
             <path
-              d="M0 24 C 90 0, 175 46, 265 20 C 340 0, 395 34, 440 16 L 440 60 L 0 60 Z"
+              d="M0 24 C 48 36, 96 38, 152 24 C 218 8, 258 30, 318 16 C 362 6, 392 14, 420 22 L 420 46 L 0 46 Z"
               fill={theme.waveBack}
-              fillOpacity="0.72"
+              fillOpacity="0.86"
             />
           </svg>
-          <svg viewBox="0 0 440 60" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-mid">
+          <svg viewBox="0 0 420 46" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-mid">
             <path
-              d="M0 32 C 100 10, 190 52, 285 26 C 355 8, 405 38, 440 24 L 440 60 L 0 60 Z"
-              fill={theme.waveMid}
-              fillOpacity="0.88"
-            />
-            <path
-              d="M0 32 C 100 10, 190 52, 285 26 C 355 8, 405 38, 440 24"
+              d="M0 34 C 66 24, 134 40, 214 31 C 288 22, 356 41, 420 30"
               fill="none"
               stroke="#FFFFFF"
-              strokeOpacity="0.4"
-              strokeWidth="1.8"
-            />
-          </svg>
-          <svg viewBox="0 0 440 60" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
-            <path
-              d="M0 40 C 110 20, 205 56, 315 32 C 375 20, 415 38, 440 32 L 440 60 L 0 60 Z"
-              fill={theme.waveFront}
+              strokeOpacity="0.62"
+              strokeWidth="1.4"
             />
           </svg>
         </div>
 
-        {/* Same-Hue Wave Header Banner */}
-        <div style={{ backgroundColor: theme.waveFront }} className="px-5 pt-1 pb-4 text-white shrink-0 relative">
+        {/* Crisp Horizontal Liquid Gradient Banner */}
+        <div style={{ background: theme.liquidGradient }} className="px-5 pt-3.5 pb-5 text-white shrink-0 relative">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-[19px] font-bold tracking-[-0.02em] text-white leading-snug">
+              <h2 className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-white leading-snug">
                 {card.title}
               </h2>
               <p className="text-[12px] text-white/85 mt-0.5 line-clamp-1">{card.subtitle}</p>
@@ -263,7 +252,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             {card.price && card.price >= 500 && (
               <button
                 onClick={() => onCallEmergency(card)}
-                className="shrink-0 px-3 py-1.5 rounded-full bg-white text-[#111318] text-[11px] font-bold inline-flex items-center gap-1 shadow-sm active:scale-95"
+                className="shrink-0 px-3 py-1.5 rounded-full bg-white text-[#111318] text-[11px] font-display font-bold inline-flex items-center gap-1 shadow-[0_6px_16px_rgba(17,19,24,0.14)] active:scale-95"
               >
                 <Stethoscope className="w-3.5 h-3.5" style={{ color: theme.waveFront }} />
                 <span>急诊</span>
@@ -535,19 +524,19 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
           </div>
 
-          {/* Sticky Bottom Action Bar */}
-          <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#F0F1F5] px-5 py-3 flex items-center gap-2.5 z-20">
+          {/* Sticky Bottom Action Bar (Frosted Glass + Gradient CTA) */}
+          <div className="absolute bottom-0 left-0 right-0 bg-white/88 backdrop-blur-2xl border-t border-black/5 px-5 py-3 flex items-center gap-2.5 z-20">
             <button
               onClick={() => setShowCommentForm((v) => !v)}
-              style={{ backgroundColor: theme.waveFront }}
-              className="flex-1 h-11 rounded-full text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-[0_8px_20px_rgba(17,19,24,0.12)] active:scale-[0.98] transition-transform"
+              style={{ background: theme.liquidGradient }}
+              className="flex-1 h-11 rounded-full text-white font-display text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(17,19,24,0.14)] active:scale-[0.98] transition-transform"
             >
               <MessageSquarePlus className="w-4 h-4" strokeWidth={2.2} />
               <span>写审判理由</span>
             </button>
             <button
               onClick={() => onOpenGroup(card.groupId)}
-              className="h-11 px-4 rounded-full bg-[#111318] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
+              className="h-11 px-4 rounded-full bg-[#0D0E12] text-white font-display text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_8px_18px_rgba(13,14,18,0.16)] active:scale-[0.98]"
             >
               <Users className="w-4 h-4" strokeWidth={2} />
               <span>进群</span>

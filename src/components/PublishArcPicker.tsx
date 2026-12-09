@@ -339,7 +339,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
             onClose();
           }}
           aria-label="关闭扇形选择器"
-          className="absolute right-4 bottom-4 w-[54px] h-[54px] rounded-full bg-[#EAAB35] text-[#111318] shadow-[0_10px_28px_rgba(234,171,53,0.48)] flex items-center justify-center z-40 active:scale-95 transition-transform"
+          className="absolute right-4 bottom-4 w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.28)] flex items-center justify-center z-40 active:scale-95 transition-transform"
         >
           <Plus
             className={`w-6 h-6 transition-transform duration-300 ${entered ? 'rotate-45' : 'rotate-0'}`}

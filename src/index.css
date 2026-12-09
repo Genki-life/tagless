@@ -20,6 +20,44 @@
   font-variant-numeric: tabular-nums;
 }
 
+.font-display {
+  font-family: "Montserrat", "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+}
+
+.font-watermark {
+  font-family: "Syne", "Montserrat", sans-serif;
+}
+
+/* Authentic Lumo iOS liquid-glass surfaces with specular top highlight */
+.lumo-glass-pill {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 6px 18px rgba(17, 19, 24, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.lumo-dock-glass {
+  background: rgba(255, 255, 255, 0.64);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 14px 36px rgba(17, 19, 24, 0.11),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(17, 19, 24, 0.03);
+}
+
+.lumo-dock-active-lens {
+  background: linear-gradient(180deg, rgba(17, 19, 24, 0.09) 0%, rgba(17, 19, 24, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 2px 8px rgba(17, 19, 24, 0.05),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
