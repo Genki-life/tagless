@@ -63,10 +63,25 @@ function loadState(): PersistedState {
 
 export const App: React.FC = () => {
   const initial = loadState();
-  const [viewMode, setViewMode] = useState<ViewMode>('single');
-  const [mainTab, setMainTab] = useState<MainTab>('explore');
-  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
-  const [activeCardIdx, setActiveCardIdx] = useState(0);
+  const urlScreen = new URLSearchParams(window.location.search).get('screen');
+  const [viewMode, setViewMode] = useState<ViewMode>(urlScreen === 'panorama' ? 'panorama' : 'single');
+  const [mainTab, setMainTab] = useState<MainTab>(
+    urlScreen === 'messages' || urlScreen === 'dm'
+      ? 'messages'
+      : urlScreen === 'profile'
+      ? 'profile'
+      : 'explore'
+  );
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>(
+    urlScreen === 'wish'
+      ? 'wish'
+      : urlScreen === 'pk'
+      ? 'pk'
+      : urlScreen === 'receipt'
+      ? 'receipt'
+      : 'all'
+  );
+  const [activeCardIdx, setActiveCardIdx] = useState(urlScreen === 'party' ? 4 : 0);
 
   const [cards, setCards] = useState<FeedCard[]>(initial.cards);
   const [threads, setThreads] = useState<ChatThread[]>(initial.threads);
@@ -76,14 +91,20 @@ export const App: React.FC = () => {
   const [diveResult, setDiveResult] = useState<RarityResult | null>(initial.diveResult);
 
   // Overlays & Active selections
-  const [showDiveDrawer, setShowDiveDrawer] = useState(false);
+  const [showDiveDrawer, setShowDiveDrawer] = useState(urlScreen === 'dive_drawer');
   const [showScorecard, setShowScorecard] = useState(false);
-  const [detailCardId, setDetailCardId] = useState<string | null>(null);
-  const [showPublishPicker, setShowPublishPicker] = useState(false);
-  const [publishShell, setPublishShell] = useState<'wish' | 'pk' | 'receipt' | null>(null);
-  const [showBombParty, setShowBombParty] = useState(false);
+  const [detailCardId, setDetailCardId] = useState<string | null>(
+    urlScreen === 'detail' ? 'card-wish-headphones' : null
+  );
+  const [showPublishPicker, setShowPublishPicker] = useState(urlScreen === 'picker');
+  const [publishShell, setPublishShell] = useState<'wish' | 'pk' | 'receipt' | null>(
+    urlScreen === 'publish' ? 'wish' : null
+  );
+  const [showBombParty, setShowBombParty] = useState(urlScreen === 'bomb');
   const [showReceiptVictims, setShowReceiptVictims] = useState(false);
-  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(
+    urlScreen === 'dm' ? 'dm-xiaoman' : null
+  );
   const [toast, setToast] = useState<string | null>(null);
   const [phoneScale, setPhoneScale] = useState(1);
 

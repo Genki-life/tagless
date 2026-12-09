@@ -42,126 +42,98 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [previewDive, setPreviewDive] = useState<HistoryDiveCard | null>(null);
 
   return (
-    <div className="flex-1 flex flex-col bg-white overflow-y-auto no-scrollbar pb-[96px] relative">
-      <div className="px-5 pt-3 space-y-4">
-        {/* Phantom-inspired Compact Header: Avatar + Inline 3 Metrics + Dual Pill CTAs */}
-        <div className="space-y-3.5">
+    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[100px] relative">
+      <div className="px-5 pt-4 space-y-6">
+        {/* Minimal Airy Header: Avatar + Core Metrics + Short 2-3 Char Action Pills */}
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#111318]">{user.name}</h1>
-              <span className="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-semibold">
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-display text-[24px] font-black tracking-[-0.025em] text-[#0D0E12]">{user.name}</h1>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#0D0E12] text-white text-[11px] font-bold">
                 {user.rankTitle}
               </span>
             </div>
             <button
               onClick={onOpenBombParty}
-              className="px-3 py-1.5 rounded-full bg-[#FCEFE4] text-[#111318] text-[12px] font-semibold inline-flex items-center gap-1 active:scale-95"
+              className="lumo-glass-pill px-3.5 py-1.5 rounded-full text-[#0D0E12] font-display text-[12px] font-bold inline-flex items-center gap-1 active:scale-95"
             >
-              <Flame className="w-3.5 h-3.5 text-[#F59E3F]" />
+              <Flame className="w-3.5 h-3.5 text-[#E8A328]" />
               <span>炸弹房</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#111318] text-white flex items-center justify-center text-[20px] font-semibold shrink-0">
+          <div className="flex items-center gap-5">
+            <div className="w-15 h-15 rounded-full bg-[#0D0E12] text-white flex items-center justify-center font-display text-[22px] font-extrabold shrink-0 shadow-[0_8px_20px_rgba(13,14,18,0.14)]">
               {user.avatarChar}
             </div>
             <div className="flex-1 grid grid-cols-3 gap-2">
               <button onClick={() => setShowStore(true)} className="text-left">
                 <div className="text-[11px] text-[#646A78]">清醒值</div>
-                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
+                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
                   {user.clarityPoints}
                 </div>
               </button>
               <div className="text-left">
-                <div className="text-[11px] text-[#646A78]">帮人省钱</div>
-                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
+                <div className="text-[11px] text-[#646A78]">帮省</div>
+                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
                   ¥{user.helpedSavedAmount.toLocaleString()}
                 </div>
               </div>
               <div className="text-left">
-                <div className="text-[11px] text-[#646A78]">消费搭子</div>
-                <div className="text-[17px] font-semibold text-[#111318] tabular-nums mt-0.5">
-                  {buddies.length} 位
+                <div className="text-[11px] text-[#646A78]">搭子</div>
+                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
+                  {buddies.length}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Phantom-style Dual Action Pills */}
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* Dual Minimal Action Pills */}
+          <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => setShowStore(true)}
-              className="h-10 rounded-full bg-[#111318] text-white text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98]"
+              className="h-11 rounded-full bg-[#0D0E12] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_18px_rgba(13,14,18,0.14)] active:scale-[0.98]"
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>兑换商店</span>
+              <ShoppingBag className="w-4 h-4" />
+              <span>兑换</span>
             </button>
             <button
               onClick={() => setShowCertModal(true)}
-              className="h-10 rounded-full bg-[#F4F5F8] text-[#111318] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] border border-[#EAECEF]"
+              className="lumo-glass-pill h-11 rounded-full text-[#0D0E12] font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-[0.98]"
             >
               <GraduationCap className="w-4 h-4" />
-              <span>买手认证</span>
+              <span>认证</span>
             </button>
           </div>
         </div>
 
-        {/* Sweatcoin-inspired 7-Day Dive Streak & Depth Trend Card */}
-        <div className="rounded-[22px] bg-[#F7F8FA] border border-[#EAECEF] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-semibold text-[#111318]">7 日深潜</span>
-            <span className="text-[11px] font-medium text-[#646A78] tabular-nums">{user.totalDiveKm}km</span>
+        {/* Deduplicated 7-Day Dive Check-in Dots ONLY (Zero redundant polyline chart, zero heavy border!) */}
+        <div className="rounded-[24px] bg-white p-5 space-y-4 shadow-[0_8px_24px_rgba(17,19,24,0.03)]">
+          <div className="flex items-baseline justify-between">
+            <span className="font-display text-[15px] font-extrabold text-[#0D0E12]">7 日深潜</span>
+            <span className="font-display text-[14px] font-bold text-[#4B50C9] tabular-nums">{user.totalDiveKm} km</span>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center">
+          <div className="grid grid-cols-7 gap-1.5 text-center">
             {WEEK_TREND.map((item) => (
-              <div key={item.day} className="flex flex-col items-center gap-1.5">
-                <span className="text-[10px] text-[#646A78]">{item.day}</span>
+              <div key={item.day} className="flex flex-col items-center gap-2">
+                <span className="text-[11px] font-medium text-[#8E94A4]">{item.day}</span>
                 <div
-                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                    item.done ? 'border-[#111318] bg-white' : 'border-dashed border-[#C7CCD6]'
+                  className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                    item.done
+                      ? 'bg-[#5358D6] text-white shadow-[0_4px_10px_rgba(83,88,214,0.28)]'
+                      : 'border-[1.5px] border-dashed border-[#C7CCD6] bg-[#F5F5F7]'
                   }`}
                 >
-                  {item.done && <span className="w-2 h-2 rounded-full bg-[#111318]" />}
+                  {item.done && <Check className="w-3.5 h-3.5" strokeWidth={2.8} />}
                 </div>
               </div>
             ))}
           </div>
-
-          {/* Smooth Trend Sparkline SVG */}
-          <svg viewBox="0 0 280 46" className="w-full h-11 overflow-visible">
-            <path
-              d="M 10 34 C 35 28, 55 24, 90 10 C 120 32, 155 18, 190 14 C 225 12, 245 14, 270 11"
-              fill="none"
-              stroke="#111318"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            {[
-              [10, 34],
-              [55, 24],
-              [90, 10],
-              [135, 28],
-              [180, 16],
-              [225, 13],
-              [270, 11],
-            ].map(([x, y], i) => (
-              <circle
-                key={i}
-                cx={x}
-                cy={y}
-                r={i === 6 ? 4 : 3}
-                fill={i === 6 ? '#F59E3F' : '#111318'}
-                stroke="#FFFFFF"
-                strokeWidth="1.5"
-              />
-            ))}
-          </svg>
         </div>
 
         {/* Sub-Tabs */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {(
             [
               ['dives', `战绩 ${historyDives.length}`],
@@ -172,10 +144,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               key={k}
               onClick={() => setSubTab(k)}
-              className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
-                subTab === k
-                  ? 'bg-[#111318] text-white border-[#111318]'
-                  : 'bg-white text-[#646A78] border-[#EAECEF]'
+              className={`px-4 py-1.5 rounded-full font-display text-[13px] font-semibold transition-colors ${
+                subTab === k ? 'bg-[#0D0E12] text-white' : 'lumo-glass-pill text-[#646A78]'
               }`}
             >
               {label}
@@ -183,34 +153,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           ))}
         </div>
 
-        {/* Sub-Tab 1: Fixed-Height 2-Column Gallery */}
+        {/* Sub-Tab 1: Ultra-Clean 2x2 Scorecard Grid (Big Core Number + Short Title ONLY, generous padding!) */}
         {subTab === 'dives' && (
-          <div className="grid grid-cols-2 gap-2.5 pb-2">
-            {historyDives.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setPreviewDive(item)}
-                style={{ backgroundColor: item.surfaceColor }}
-                className="h-[138px] rounded-[20px] p-3.5 flex flex-col justify-between text-left border border-black/4 active:scale-[0.98] transition-transform"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded-full bg-white text-[#111318] text-[10px] font-semibold">
-                    {item.dateLabel}
+          <div className="grid grid-cols-2 gap-3.5 pb-2">
+            {historyDives.map((item, idx) => {
+              const cardGradients = [
+                'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #EEF0FF 55%, #DDE1FC 100%)',
+                'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #FDF2F6 55%, #F9DCE6 100%)',
+                'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #FDF6E2 55%, #F9E6B5 100%)',
+                'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #ECF8F1 55%, #D5EEDF 100%)',
+              ];
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setPreviewDive(item)}
+                  style={{ background: cardGradients[idx % cardGradients.length] }}
+                  className="h-[136px] rounded-[24px] p-5 flex flex-col justify-between text-left ring-1 ring-white shadow-[0_8px_22px_rgba(17,19,24,0.04)] active:scale-[0.98] transition-transform"
+                >
+                  <span className="font-display text-[14px] font-bold text-[#0D0E12]/75">
+                    {item.category}
                   </span>
-                  <span className="w-8 h-8 rounded-full border-[1.5px] border-[#111318] flex items-center justify-center text-[10px] font-semibold text-[#111318] tabular-nums">
-                    {Math.round(item.percentileNum)}%
-                  </span>
-                </div>
-                <div>
-                  <div className="text-[19px] font-semibold text-[#111318] tabular-nums leading-tight">
+                  <div className="font-display text-[28px] font-black tracking-[-0.03em] text-[#0D0E12] tabular-nums leading-none">
                     {item.depthMeters.toLocaleString()}m
                   </div>
-                  <div className="text-[11px] text-[#111318]/65 mt-0.5">
-                    {item.category} · {item.rankTitle}
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
 

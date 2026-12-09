@@ -70,8 +70,8 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
               </div>
 
               <div className="relative z-20 px-3 pt-3 flex items-center justify-between">
-                <span className="lumo-glass-pill px-2.5 py-1 rounded-full font-display text-[9px] font-bold tracking-[0.1em] uppercase text-[#0D0E12]">
-                  {diveTheme.badgeTag}
+                <span className="lumo-glass-pill px-2.5 py-1 rounded-full font-display text-[10px] font-bold text-[#0D0E12]">
+                  每日深潜
                 </span>
                 <span className="lumo-glass-pill w-7 h-7 rounded-full flex items-center justify-center text-[#0D0E12]">
                   <Users className="w-3.5 h-3.5" />
@@ -121,11 +121,11 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
 
             {/* Dual Buttons */}
             <div className="grid grid-cols-2 gap-2 pt-2.5">
-              <div className="lumo-glass-pill h-9 rounded-[14px] text-[#0D0E12]/80 font-display text-[11px] font-semibold flex items-center justify-center">
-                跳过本题
+              <div className="lumo-glass-pill h-9 rounded-[14px] text-[#0D0E12]/80 font-display text-[11px] font-bold flex items-center justify-center">
+                跳过
               </div>
-              <div className="h-9 rounded-[14px] bg-[#0D0E12] text-white font-display text-[11px] font-semibold flex items-center justify-center shadow-xs">
-                开始今日下潜
+              <div className="h-9 rounded-[14px] bg-[#0D0E12] text-white font-display text-[11px] font-bold flex items-center justify-center shadow-xs">
+                去下潜
               </div>
             </div>
 
@@ -373,32 +373,21 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {historyDives.slice(0, 2).map((d, i) => {
-                  const accent = i === 0 ? '#5358D6' : '#E35B87';
-                  const tint = i === 0 ? '#EEF0FF' : '#FDF2F6';
+                  const bg =
+                    i === 0
+                      ? 'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #EEF0FF 55%, #DDE1FC 100%)'
+                      : 'radial-gradient(circle at 80% 20%, #FFFFFF 0%, #FDF2F6 55%, #F9DCE6 100%)';
                   return (
                     <div
                       key={d.id}
-                      style={{ backgroundColor: tint }}
-                      className="h-[138px] rounded-[22px] ring-1 ring-white overflow-hidden flex flex-col justify-between shadow-xs"
+                      style={{ background: bg }}
+                      className="h-[116px] rounded-[22px] ring-1 ring-white p-4 flex flex-col justify-between shadow-xs"
                     >
-                      <div className="p-3 flex items-center justify-between">
-                        <span className="lumo-glass-pill px-2 py-0.5 rounded-full text-[9px] font-bold text-[#0D0E12]">
-                          {d.dateLabel}
-                        </span>
-                        <span
-                          style={{ borderColor: accent, color: accent }}
-                          className="w-7 h-7 rounded-full border font-display flex items-center justify-center text-[9px] font-bold tabular-nums"
-                        >
-                          {Math.round(d.percentileNum)}%
-                        </span>
-                      </div>
-                      <div style={{ backgroundColor: accent }} className="px-3 py-2.5 text-white">
-                        <div className="font-display text-[15px] font-extrabold tabular-nums">
-                          {d.depthMeters.toLocaleString()}m
-                        </div>
-                        <div className="text-[10px] text-white/80">{d.category}</div>
+                      <span className="font-display text-[12px] font-bold text-[#0D0E12]/70">{d.category}</span>
+                      <div className="font-display text-[22px] font-black text-[#0D0E12] tabular-nums leading-none">
+                        {d.depthMeters.toLocaleString()}m
                       </div>
                     </div>
                   );

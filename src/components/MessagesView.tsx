@@ -421,125 +421,120 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     );
   }
 
-  // Messages Hub View
+  // Messages Hub View — Ultra-Clean Single-Row Avatar Bubble Radar + Spacious Thread List
   const filteredThreads = threads.filter((t) => (tab === 'all' ? true : t.kind === tab));
 
+  const getMatchPctLabel = (matchLabel: string, idx: number) => {
+    const m = matchLabel.match(/\d+%/);
+    if (m) return m[0];
+    return idx === 1 ? '94%' : idx === 2 ? '91%' : '89%';
+  };
+
   return (
-    <div className="flex-1 flex flex-col bg-white overflow-y-auto no-scrollbar pb-[96px]">
-      <div className="px-5 pt-3 pb-1">
-        <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[#111318]">消息</h1>
+    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[96px]">
+      <div className="px-5 pt-4 pb-2 flex items-center justify-between">
+        <h1 className="font-display text-[24px] font-black tracking-[-0.025em] text-[#0D0E12]">消息</h1>
+        <button
+          onClick={onRotateRadar}
+          className="lumo-glass-pill px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0D0E12] active:scale-95"
+        >
+          <RefreshCw className="w-3.5 h-3.5" strokeWidth={2} />
+          <span>换一批</span>
+        </button>
       </div>
 
-      {/* Top Buddy Radar */}
-      <div className="px-5 pt-2 pb-3">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[13px] font-semibold text-[#111318]">搭子雷达</span>
-          <button
-            onClick={onRotateRadar}
-            className="inline-flex items-center gap-1 text-[12px] font-medium text-[#646A78] hover:text-[#111318]"
-          >
-            <RefreshCw className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>换一批</span>
-          </button>
-        </div>
-
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-          {radar.slice(0, 3).map((cand) => (
-            <div
+      {/* Compressed Single-Row Horizontal Avatar Bubble Strip (Frees >40% vertical space!) */}
+      <div className="px-5 pt-2 pb-5">
+        <div className="flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
+          {radar.map((cand, idx) => (
+            <button
               key={cand.id}
-              className="w-[168px] shrink-0 rounded-[20px] p-3 bg-white border border-[#EAECEF] shadow-[0_4px_14px_rgba(17,19,24,0.04)] flex flex-col justify-between gap-2.5"
+              onClick={() => onGreetRadar(cand)}
+              className="shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
             >
-              <div className="flex items-center justify-between">
+              <div className="relative">
                 <div
                   style={{ backgroundColor: cand.bg }}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold ${
-                    cand.bg === '#111318' ? 'text-white' : 'text-[#111318]'
+                  className={`w-14 h-14 rounded-full flex items-center justify-center font-display text-[17px] font-extrabold shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white ${
+                    cand.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
                   }`}
                 >
                   {cand.char}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[#111318] text-[10px] font-semibold truncate max-w-[92px]">
-                  {cand.matchLabel}
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#0D0E12] text-white font-display text-[10px] font-bold tabular-nums ring-2 ring-[#F5F5F7]">
+                  {getMatchPctLabel(cand.matchLabel, idx)}
                 </span>
               </div>
-              <div className="text-[14px] font-semibold text-[#111318]">{cand.name}</div>
-              <button
-                onClick={() => onGreetRadar(cand)}
-                className="w-full py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-medium active:scale-95 transition-transform"
-              >
-                打招呼
-              </button>
-            </div>
+              <span className="text-[12px] font-semibold text-[#0D0E12] mt-1 max-w-[60px] truncate">
+                {cand.name}
+              </span>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="px-5 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {(
-          [
-            ['all', `全部 (${threads.length})`],
-            ['group', '审批群'],
-            ['dm', '同频 1v1'],
-            ['emergency', '买手急诊'],
-          ] as const
-        ).map(([k, label]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
-              tab === k
-                ? 'bg-[#111318] text-white border-[#111318]'
-                : 'bg-white text-[#646A78] border-[#EAECEF]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Thread List */}
-      <div className="px-5 divide-y divide-[#F2F3F7]">
-        {filteredThreads.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-[#646A78]">暂无该分类会话</div>
-        ) : (
-          filteredThreads.map((t) => (
+      {/* Clean White Full-Width Sheet for Filter Tabs & Thread List (ZERO box-in-box!) */}
+      <div className="flex-1 bg-white rounded-t-[30px] px-5 pt-5 pb-6 shadow-[0_-8px_28px_rgba(17,19,24,0.03)]">
+        {/* Filter Tabs */}
+        <div className="pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          {(
+            [
+              ['all', `全部 ${threads.length}`],
+              ['group', '审批群'],
+              ['dm', '单聊'],
+              ['emergency', '急诊'],
+            ] as const
+          ).map(([k, label]) => (
             <button
-              key={t.id}
-              onClick={() => onSelectThread(t.id)}
-              className="w-full py-3.5 flex items-center gap-3 text-left active:opacity-75"
+              key={k}
+              onClick={() => setTab(k)}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full font-display text-[12px] font-semibold transition-colors tabular-nums ${
+                tab === k ? 'bg-[#0D0E12] text-white' : 'bg-[#F5F5F7] text-[#646A78]'
+              }`}
             >
-              <div className="relative shrink-0">
-                <div
-                  style={{ backgroundColor: t.avatarBg }}
-                  className={`w-12 h-12 flex items-center justify-center text-[15px] font-semibold ${
-                    t.kind === 'group'
-                      ? 'rounded-[14px] border border-black/6'
-                      : 'rounded-full ring-2 ring-[#98B5FF] ring-offset-2'
-                  } ${t.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'}`}
-                >
-                  {t.avatarChar}
-                </div>
-                {t.unread > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F59E3F] text-[#111318] text-[10px] font-bold flex items-center justify-center tabular-nums">
-                    {t.unread}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[14px] font-semibold text-[#111318] truncate">{t.title}</span>
-                  <span className="text-[11px] text-[#9AA0AE] shrink-0">{t.lastTime}</span>
-                </div>
-                <div className="text-[12px] text-[#646A78] truncate mt-0.5">{t.subtitle}</div>
-                <div className="mt-1 inline-block px-2 py-0.5 rounded-full bg-[#F4F5F8] text-[10px] font-medium text-[#111318]/75">
-                  {t.relationTag}
-                </div>
-              </div>
+              {label}
             </button>
-          ))
-        )}
+          ))}
+        </div>
+
+        {/* Airy Thread List */}
+        <div className="divide-y divide-[#F2F3F7]">
+          {filteredThreads.length === 0 ? (
+            <div className="py-12 text-center text-[13px] text-[#8E94A4]">暂无会话</div>
+          ) : (
+            filteredThreads.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => onSelectThread(t.id)}
+                className="w-full py-4 flex items-center gap-3.5 text-left active:opacity-75"
+              >
+                <div className="relative shrink-0">
+                  <div
+                    style={{ backgroundColor: t.avatarBg }}
+                    className={`w-12 h-12 flex items-center justify-center font-display text-[15px] font-bold ${
+                      t.kind === 'group' ? 'rounded-[16px]' : 'rounded-full'
+                    } ${t.avatarBg === '#111318' ? 'text-white' : 'text-[#0D0E12]'}`}
+                  >
+                    {t.avatarChar}
+                  </div>
+                  {t.unread > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+                      {t.unread}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-[15px] font-bold text-[#0D0E12] truncate">{t.title}</span>
+                    <span className="text-[11px] text-[#9AA0AE] shrink-0">{t.lastTime}</span>
+                  </div>
+                  <div className="text-[13px] text-[#646A78] truncate mt-1">{t.subtitle}</div>
+                </div>
+              </button>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );
