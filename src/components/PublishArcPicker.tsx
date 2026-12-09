@@ -107,11 +107,12 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Full-screen sweeping convex-left arc geometry (center off-screen right, apex at x=24px, y=50%)
-  const R = 416;
-  const cx = 440;
+  // Monumental full-screen sweeping arc matching reference proportions:
+  // Larger R=455 with tighter 15.8° step => ~125px center-to-center for 104px circles (~20px tight rhythmic gap!)
+  const R = 455;
+  const cx = 477;
   const cy = 422;
-  const angleStepDeg = 20.5; // generous breathing room for oversized 84px circular icons
+  const angleStepDeg = 15.8;
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -191,9 +192,10 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     }, 160);
   };
 
-  // Virtual infinite window around current scrollPos (3 above, center, 3 below)
+  // Virtual infinite window around current scrollPos (4 above, center, 4 below to fill full height edge-to-edge)
   const baseSlot = Math.round(scrollPos);
   const visibleSlots = [
+    baseSlot - 4,
     baseSlot - 3,
     baseSlot - 2,
     baseSlot - 1,
@@ -201,6 +203,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     baseSlot + 1,
     baseSlot + 2,
     baseSlot + 3,
+    baseSlot + 4,
   ];
   const N = OPTIONS.length;
 
@@ -254,18 +257,18 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
           const angleDeg = delta * angleStepDeg;
           const angleRad = (angleDeg * Math.PI) / 180;
 
-          if (absDelta > 2.85) return null;
+          if (absDelta > 3.6) return null;
 
-          // Point on the convex-left arc (angle=0 is at x = cx - R = 30, y = cy = 422)
+          // Point on the convex-left arc (angle=0 is at x = cx - R = 22, y = cy = 422)
           const dotX = cx - R * Math.cos(angleRad);
           const dotY = cy + R * Math.sin(angleRad);
 
-          const rawFocus = clamp(1 - absDelta / 0.72, 0, 1);
+          const rawFocus = clamp(1 - absDelta / 0.7, 0, 1);
           const focus = rawFocus * rawFocus * (3 - 2 * rawFocus);
-          const edgeOpacity = clamp(1 - Math.max(0, absDelta - 1.45) / 1.35, 0, 1);
+          const edgeOpacity = clamp(1 - Math.max(0, absDelta - 2.15) / 1.4, 0, 1);
 
-          // Tilt follows the arc gently (top items tilt slightly down-right, bottom tilt slightly up-right, center is 0deg!)
-          const itemTiltDeg = -angleDeg * 0.78;
+          // Gentle arc tangent tilt (center is 0deg horizontal)
+          const itemTiltDeg = -angleDeg * 0.82;
           const isThisPressed = pressedId === opt.id && focus > 0.7;
 
           return (
@@ -275,7 +278,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 style={{
                   left: `${dotX.toFixed(1)}px`,
                   top: `${dotY.toFixed(1)}px`,
-                  transform: `translate(-50%, -50%) scale(${lerp(0.6, 1.25, focus).toFixed(3)})`,
+                  transform: `translate(-50%, -50%) scale(${lerp(0.55, 1.3, focus).toFixed(3)})`,
                   backgroundColor: focus > 0.5 ? opt.accentText : 'rgba(13, 14, 18, 0.28)',
                   boxShadow: focus > 0.4 ? `0 0 0 ${(focus * 5).toFixed(1)}px ${opt.accentBg}` : 'none',
                   opacity: edgeOpacity,
@@ -283,31 +286,31 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 className="absolute w-2.5 h-2.5 rounded-full pointer-events-none z-10"
               />
 
-              {/* Option Row: Oversized Circular Icon (84px) Overlapping a Shorter Sleek White Pill (62px) */}
+              {/* Option Row: Monumental 104px 3D Circular Icon Overlapping a Sleek 78px White Pill */}
               <div
                 onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
                 style={{
-                  left: `${(dotX + 14).toFixed(1)}px`,
+                  left: `${(dotX + 12).toFixed(1)}px`,
                   top: `${dotY.toFixed(1)}px`,
                   transformOrigin: 'left center',
                   transform: `translateY(-50%) rotate(${itemTiltDeg.toFixed(2)}deg) scale(${(
-                    isThisPressed ? 0.94 : lerp(0.86, 1, focus)
+                    isThisPressed ? 0.95 : lerp(0.92, 1, focus)
                   ).toFixed(3)})`,
-                  opacity: edgeOpacity * lerp(0.62, 1, focus),
+                  opacity: edgeOpacity * lerp(0.76, 1, focus),
                   zIndex: 10 + Math.round(focus * 20),
                 }}
                 className="absolute pointer-events-auto cursor-pointer flex items-center"
               >
-                {/* Oversized 3D Circular Icon Image (84px — visibly taller than the 62px white text card!) */}
+                {/* Monumental 104px 3D Circular Icon (Visibly overflows above & below the 78px white pill!) */}
                 <div
                   style={{
                     backgroundColor: opt.accentBg,
                     boxShadow:
                       focus > 0.45
-                        ? '0 12px 26px rgba(17, 19, 24, 0.14)'
-                        : '0 6px 16px rgba(17, 19, 24, 0.06)',
+                        ? '0 16px 32px rgba(17, 19, 24, 0.16)'
+                        : '0 8px 18px rgba(17, 19, 24, 0.08)',
                   }}
-                  className="relative z-20 w-[84px] h-[84px] rounded-full ring-[3px] ring-white/95 overflow-hidden flex items-center justify-center shrink-0 transition-shadow duration-200"
+                  className="relative z-20 w-[104px] h-[104px] rounded-full ring-[3px] ring-white/95 overflow-hidden flex items-center justify-center shrink-0 transition-shadow duration-200"
                 >
                   <img
                     src={opt.imageUrl}
@@ -320,29 +323,29 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                   />
                 </div>
 
-                {/* Shorter Sleek White Text Pill Tucked Seamlessly Behind the Right Edge of the Circle */}
+                {/* Bold Sleek 78px White Text Pill Tucked Seamlessly Behind the Right Edge of the Circle */}
                 <div
                   style={{
                     backgroundColor: isThisPressed
                       ? '#FFF3C4'
                       : focus > 0.5
-                      ? 'rgba(255, 255, 255, 0.95)'
+                      ? 'rgba(255, 255, 255, 0.96)'
                       : 'rgba(255, 255, 255, 0)',
                     boxShadow: isThisPressed
-                      ? '0 0 0 5px rgba(245, 158, 11, 0.28), 0 14px 30px rgba(17,19,24,0.12)'
+                      ? '0 0 0 5px rgba(245, 158, 11, 0.28), 0 14px 32px rgba(17,19,24,0.12)'
                       : focus > 0.5
-                      ? '0 14px 32px rgba(17, 19, 24, 0.10), inset 0 1px 0 rgba(255,255,255,1)'
+                      ? '0 16px 36px rgba(17, 19, 24, 0.11), inset 0 1px 0 rgba(255,255,255,1)'
                       : 'none',
                   }}
-                  className="relative z-10 -ml-8 h-[62px] pl-11 pr-3 rounded-full flex items-center gap-2.5 whitespace-nowrap transition-[background-color,box-shadow] duration-150"
+                  className="relative z-10 -ml-10 h-[78px] pl-13 pr-3.5 rounded-full flex items-center gap-2 whitespace-nowrap transition-[background-color,box-shadow] duration-150"
                 >
                   <div className="flex flex-col text-left leading-tight">
-                    <span className="font-display text-[16px] font-extrabold tracking-[-0.02em] text-[#0D0E12]">
+                    <span className="font-display text-[17.5px] font-extrabold tracking-[-0.02em] text-[#0D0E12]">
                       {opt.title}
                     </span>
                     <span
                       style={{ color: focus > 0.5 ? opt.subColor : '#646A78' }}
-                      className="text-[11.5px] font-semibold mt-0.5"
+                      className="text-[12px] font-semibold mt-1"
                     >
                       {opt.sub}
                     </span>
@@ -351,7 +354,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                   {focus > 0.65 && (
                     <span
                       style={{ color: opt.accentText }}
-                      className="w-7 h-7 flex items-center justify-center ml-0.5 shrink-0 opacity-85"
+                      className="w-6 h-6 flex items-center justify-center ml-0.5 shrink-0 opacity-85"
                     >
                       <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2} />
                     </span>
