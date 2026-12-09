@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Share2,
   Bookmark,
-  Camera,
 } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { getCardWaveTheme } from '../utils/cardTheme';
@@ -198,13 +197,20 @@ export const FeedView: React.FC<FeedViewProps> = ({
           const coreAnchorText =
             card.type === 'dive'
               ? '14,208人已下潜'
-              : card.type === 'pk' && card.optionA && card.optionB
-              ? `¥${card.optionA.price.toLocaleString()} vs ¥${card.optionB.price.toLocaleString()} · ${Math.max(12, totalVotes)}人PK`
+              : card.type === 'pk'
+              ? `${Math.max(12, totalVotes)}人正在PK`
               : card.type === 'receipt'
               ? `¥${(card.price || 1200).toLocaleString()} · ${card.resonateCount || 412}人踩坑`
               : card.type === 'party'
               ? '4位房号 · 30秒接龙'
               : `¥${(card.price || 0).toLocaleString()} · ${Math.max(12, totalVotes)}人审批中`;
+
+          const pkShortLabelA = card.optionA
+            ? `${card.optionA.name.includes('富士') ? '买二手' : card.optionA.name.slice(0, 4)} ¥${card.optionA.price.toLocaleString()}`
+            : '';
+          const pkShortLabelB = card.optionB
+            ? `${card.optionB.name.includes('租') ? '租周末' : card.optionB.name.slice(0, 4)} ¥${card.optionB.price.toLocaleString()}`
+            : '';
 
           return (
             <section
@@ -252,13 +258,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     )}
                   </button>
 
-                  {/* Layer 2 (z-10): Enlarged 80-85% Product Anchored Lower-Center (16-20px above wave crest, solidly overlapping watermark!) */}
+                  {/* Layer 2 (z-10): Enlarged 80-85% Single Hero Product Anchored Lower-Center */}
                   <div
                     onClick={handlePrimaryAction}
                     className="absolute inset-x-0 top-[56px] bottom-[16px] z-10 flex flex-col items-center justify-end px-3 cursor-pointer"
                   >
                     {card.type === 'dive' && diveResult ? (
-                      <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5">
+                      <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5 mb-12">
                         <span
                           style={{ background: theme.liquidGradient }}
                           className="inline-block px-3 py-1 rounded-full text-white text-[12px] font-display font-bold tabular-nums"
@@ -269,49 +275,33 @@ export const FeedView: React.FC<FeedViewProps> = ({
                           {diveResult.depthMeters.toLocaleString()}m
                         </div>
                       </div>
-                    ) : card.type === 'pk' && card.optionA && card.optionB ? (
-                      <div className="w-full grid grid-cols-2 gap-3 items-center relative">
-                        {/* Left Visual A: Fuji Camera Cutout + Floor Contact Shadow + Floating Price Badge */}
-                        <div className="relative flex flex-col items-center justify-center py-3">
-                          <img
-                            src="./stickers/camera.png"
-                            alt={card.optionA.name}
-                            className="w-[172px] h-[148px] object-contain -rotate-3 animate-sticker-float"
-                          />
-                          <div
-                            aria-hidden="true"
-                            style={{
-                              background: 'radial-gradient(ellipse at center, rgba(17,19,24,0.22) 0%, rgba(17,19,24,0) 72%)',
-                            }}
-                            className="w-[116px] h-[14px] rounded-full blur-[4px] mt-1 pointer-events-none"
-                          />
-                          <span className="lumo-glass-pill absolute -top-1 left-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
-                            A · ¥{card.optionA.price.toLocaleString()}
-                          </span>
-                        </div>
-
-                        {/* Center Crisp Floating VS Circle */}
-                        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0D0E12] text-white font-display text-[11px] font-black flex items-center justify-center shadow-lg ring-2 ring-white">
-                          VS
-                        </div>
-
-                        {/* Right Visual B: Clean Rental Kit Cutout + Floating Corner Price Badge */}
-                        <div className="relative flex flex-col items-center justify-center py-3">
-                          <div className="w-[138px] h-[138px] rounded-[28px] bg-white/84 backdrop-blur-md shadow-[0_14px_24px_rgba(24,78,56,0.12)] flex flex-col items-center justify-center gap-2 rotate-3 animate-sticker-float">
-                            <div className="w-14 h-14 rounded-full bg-[#DCF3E6] text-[#3A8B64] flex items-center justify-center">
-                              <Camera className="w-7 h-7" strokeWidth={2} />
-                            </div>
-                            <span className="font-display text-[13px] font-extrabold text-[#0D0E12]">先租周末</span>
-                          </div>
-                          <span className="lumo-glass-pill absolute -top-1 right-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
-                            B · ¥{card.optionB.price.toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
                     ) : (
                       <StickerArt card={card} compact={false} />
                     )}
                   </div>
+
+                  {/* PK Diagonal Floating Symmetrical A/B Comparison Capsules (z-20) */}
+                  {card.type === 'pk' && card.optionA && card.optionB && (
+                    <>
+                      <div className="pointer-events-none absolute top-[68px] left-4 z-20 max-w-[180px] rounded-full bg-white/90 backdrop-blur-md border border-[#BFE8D4]/75 shadow-sm pl-1.5 pr-3 py-1.5 inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                          A
+                        </span>
+                        <span className="font-display text-[12px] font-bold text-[#0D0E12] truncate tabular-nums">
+                          {pkShortLabelA}
+                        </span>
+                      </div>
+
+                      <div className="pointer-events-none absolute bottom-[26px] right-4 z-20 max-w-[180px] rounded-full bg-white/90 backdrop-blur-md border border-[#BFE8D4]/75 shadow-sm pl-1.5 pr-3 py-1.5 inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                          B
+                        </span>
+                        <span className="font-display text-[12px] font-bold text-[#0D0E12] truncate tabular-nums">
+                          {pkShortLabelB}
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* 「准」字朱砂印章覆盖层 */}
@@ -475,17 +465,31 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 />
               )}
 
-              {(card.type === 'wish' || card.type === 'pk') && (
+              {card.type === 'wish' && (
                 <DecisionButtonGroup
                   theme={theme}
                   variant="equal"
-                  leftLabel={card.type === 'pk' ? '选 B' : '拆'}
-                  rightLabel={card.type === 'pk' ? '选 A' : '准'}
+                  leftLabel="拆"
+                  rightLabel="准"
                   selectedSide={
                     card.userVote === 'skip' ? 'left' : card.userVote === 'buy' ? 'right' : null
                   }
                   onLeftClick={() => triggerVote(card.id, 'skip')}
                   onRightClick={() => triggerVote(card.id, 'buy')}
+                />
+              )}
+
+              {card.type === 'pk' && (
+                <DecisionButtonGroup
+                  theme={theme}
+                  variant="equal"
+                  leftLabel="选 A"
+                  rightLabel="选 B"
+                  selectedSide={
+                    card.userVote === 'buy' ? 'left' : card.userVote === 'skip' ? 'right' : null
+                  }
+                  onLeftClick={() => triggerVote(card.id, 'buy')}
+                  onRightClick={() => triggerVote(card.id, 'skip')}
                 />
               )}
 
