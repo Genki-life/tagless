@@ -36,12 +36,12 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
       <div className="relative flex flex-col items-center justify-center animate-sticker-float">
         <img
           src="./stickers/appliances.png"
-          alt="吃灰小家电"
+          alt="复古烤面包机"
           className={`${
-            compact ? 'w-[186px] h-[168px]' : 'w-[290px] h-[256px]'
+            compact ? 'w-[186px] h-[178px]' : 'w-[268px] h-[268px]'
           } object-contain transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[110px]' : 'w-[175px]'} />
+        <FloorShadow widthClass={compact ? 'w-[110px]' : 'w-[172px]'} />
       </div>
     );
   }
@@ -53,10 +53,10 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
           src="./stickers/camera.png"
           alt="复古微单"
           className={`${
-            compact ? 'w-[184px] h-[152px]' : 'w-[284px] h-[230px]'
+            compact ? 'w-[184px] h-[152px]' : 'w-[276px] h-[228px]'
           } object-contain -rotate-2 transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[116px]' : 'w-[180px]'} />
+        <FloorShadow widthClass={compact ? 'w-[116px]' : 'w-[176px]'} />
       </div>
     );
   }
@@ -68,10 +68,10 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
           src="./stickers/headphones.png"
           alt="头戴降噪耳机"
           className={`${
-            compact ? 'w-[172px] h-[196px]' : 'w-[244px] h-[278px]'
+            compact ? 'w-[172px] h-[196px]' : 'w-[258px] h-[296px]'
           } object-contain transition-transform duration-300`}
         />
-        <FloorShadow widthClass={compact ? 'w-[96px]' : 'w-[144px]'} />
+        <FloorShadow widthClass={compact ? 'w-[96px]' : 'w-[148px]'} />
       </div>
     );
   }

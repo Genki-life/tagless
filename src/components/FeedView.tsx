@@ -194,35 +194,36 @@ export const FeedView: React.FC<FeedViewProps> = ({
               {/* Minimalist Lumo Botanical Studio Card */}
               <div
                 style={{ background: theme.skyRadial }}
-                className={`relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col justify-between overflow-hidden transition-transform ${
+                className={`relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden transition-transform ${
                   animatingAction?.cardId === card.id && animatingAction.kind === 'tear' ? 'animate-tear-rip' : ''
                 }`}
               >
-                {/* Fully-Visible Colored Gradient Watermark Typography (Zero Left/Right Clipping!) */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    backgroundImage: theme.watermarkGradient,
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    color: 'transparent',
-                    fontSize: theme.watermarkSize,
-                  }}
-                  className="pointer-events-none absolute inset-x-0 px-3 top-[13%] z-[5] text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap"
-                >
-                  {theme.watermark}
-                </div>
+                {/* Upper Stage: Strictly 3-Layer Z-Axis Absolute Layering (z-0 Watermark -> z-10 Enlarged Overlapping Product -> z-20 Floating Pills) */}
+                <div className="relative flex-1 w-full overflow-hidden">
+                  {/* Layer 1 (z-0): Giant Edge-Bleeding Vertical-Gradient Watermark */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      backgroundImage: theme.watermarkGradient,
+                      WebkitBackgroundClip: 'text',
+                      backgroundClip: 'text',
+                      color: 'transparent',
+                      fontSize: theme.watermarkSize,
+                    }}
+                    className="pointer-events-none absolute top-[7%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                  >
+                    {theme.watermark}
+                  </div>
 
-                {/* Minimal Top Row: ONLY 1 Left Category Pill + 1 Right Icon */}
-                <div className="relative z-20 px-4 pt-4 flex items-center justify-between">
-                  <span className="lumo-glass-pill px-3.5 py-1.5 rounded-full font-display text-[12px] font-bold text-[#0D0E12]">
+                  {/* Layer 3 (z-20): Floating Metadata Pills (Absolute, zero flow height!) */}
+                  <span className="lumo-glass-pill absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full font-display text-[12px] font-bold text-[#0D0E12]">
                     {getShortPillLabel(card)}
                   </span>
 
                   <button
                     onClick={() => onQuickChatAuthor(card)}
                     aria-label="分享或联系"
-                    className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
+                    className="lumo-glass-pill absolute top-4 right-4 z-20 w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
                   >
                     {card.type === 'wish' || card.type === 'pk' ? (
                       <Bookmark className="w-4 h-4" strokeWidth={2} />
@@ -230,6 +231,67 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       <Share2 className="w-4 h-4" strokeWidth={2} />
                     )}
                   </button>
+
+                  {/* Layer 2 (z-10): Enlarged Product Cutout Overlapping Lower 25-30% of Giant Watermark */}
+                  <div
+                    onClick={handlePrimaryAction}
+                    className="absolute inset-x-0 top-[15%] bottom-[18px] z-10 flex flex-col items-center justify-center px-3 cursor-pointer"
+                  >
+                    {card.type === 'dive' && diveResult ? (
+                      <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5">
+                        <span
+                          style={{ background: theme.liquidGradient }}
+                          className="inline-block px-3 py-1 rounded-full text-white text-[12px] font-display font-bold tabular-nums"
+                        >
+                          {diveResult.percentileText} · {diveResult.rankTitle}
+                        </span>
+                        <div className="font-display text-[44px] font-black tracking-[-0.03em] text-[#0D0E12] tabular-nums leading-none">
+                          {diveResult.depthMeters.toLocaleString()}m
+                        </div>
+                      </div>
+                    ) : card.type === 'pk' && card.optionA && card.optionB ? (
+                      <div className="w-full grid grid-cols-2 gap-3 items-center relative">
+                        {/* Left Visual A: Fuji Camera Cutout + Floor Contact Shadow + Floating Price Badge */}
+                        <div className="relative flex flex-col items-center justify-center py-3">
+                          <img
+                            src="./stickers/camera.png"
+                            alt={card.optionA.name}
+                            className="w-[172px] h-[148px] object-contain -rotate-3 animate-sticker-float"
+                          />
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              background: 'radial-gradient(ellipse at center, rgba(17,19,24,0.22) 0%, rgba(17,19,24,0) 72%)',
+                            }}
+                            className="w-[116px] h-[14px] rounded-full blur-[4px] mt-1 pointer-events-none"
+                          />
+                          <span className="lumo-glass-pill absolute -top-1 left-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
+                            A · ¥{card.optionA.price.toLocaleString()}
+                          </span>
+                        </div>
+
+                        {/* Center Crisp Floating VS Circle */}
+                        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0D0E12] text-white font-display text-[11px] font-black flex items-center justify-center shadow-lg ring-2 ring-white">
+                          VS
+                        </div>
+
+                        {/* Right Visual B: Clean Rental Kit Cutout + Floating Corner Price Badge */}
+                        <div className="relative flex flex-col items-center justify-center py-3">
+                          <div className="w-[138px] h-[138px] rounded-[28px] bg-white/84 backdrop-blur-md shadow-[0_14px_24px_rgba(24,78,56,0.12)] flex flex-col items-center justify-center gap-2 rotate-3 animate-sticker-float">
+                            <div className="w-14 h-14 rounded-full bg-[#DCF3E6] text-[#3A8B64] flex items-center justify-center">
+                              <Camera className="w-7 h-7" strokeWidth={2} />
+                            </div>
+                            <span className="font-display text-[13px] font-extrabold text-[#0D0E12]">先租周末</span>
+                          </div>
+                          <span className="lumo-glass-pill absolute -top-1 right-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
+                            B · ¥{card.optionB.price.toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <StickerArt card={card} compact={false} />
+                    )}
+                  </div>
                 </div>
 
                 {/* 「准」字朱砂印章覆盖层 */}
@@ -294,69 +356,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     </div>
                   </>
                 )}
-
-                {/* Generous Center Visual Stage (PK uses Clean Side-by-Side Comparison with Floating Price Tags!) */}
-                <div
-                  onClick={handlePrimaryAction}
-                  className="relative z-[12] flex-1 flex flex-col items-center justify-center px-3 cursor-pointer -mt-1 -mb-8"
-                >
-                  {card.type === 'dive' && diveResult ? (
-                    <div className="text-center space-y-2 lumo-glass-pill rounded-[24px] px-7 py-5 -translate-y-4">
-                      <span
-                        style={{ background: theme.liquidGradient }}
-                        className="inline-block px-3 py-1 rounded-full text-white text-[12px] font-display font-bold tabular-nums"
-                      >
-                        {diveResult.percentileText} · {diveResult.rankTitle}
-                      </span>
-                      <div className="font-display text-[44px] font-black tracking-[-0.03em] text-[#0D0E12] tabular-nums leading-none">
-                        {diveResult.depthMeters.toLocaleString()}m
-                      </div>
-                    </div>
-                  ) : card.type === 'pk' && card.optionA && card.optionB ? (
-                    <div className="w-full grid grid-cols-2 gap-3 items-center relative translate-y-2">
-                      {/* Left Visual A: Fuji Camera Cutout + Floor Contact Shadow + Floating Price Badge */}
-                      <div className="relative flex flex-col items-center justify-center py-4">
-                        <img
-                          src="./stickers/camera.png"
-                          alt={card.optionA.name}
-                          className="w-[162px] h-[140px] object-contain -rotate-3 animate-sticker-float"
-                        />
-                        <div
-                          aria-hidden="true"
-                          style={{
-                            background: 'radial-gradient(ellipse at center, rgba(17,19,24,0.22) 0%, rgba(17,19,24,0) 72%)',
-                          }}
-                          className="w-[110px] h-[14px] rounded-full blur-[4px] mt-1 pointer-events-none"
-                        />
-                        <span className="lumo-glass-pill absolute top-0 left-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
-                          A · ¥{card.optionA.price.toLocaleString()}
-                        </span>
-                      </div>
-
-                      {/* Center Crisp Floating VS Circle */}
-                      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#0D0E12] text-white font-display text-[11px] font-black flex items-center justify-center shadow-lg ring-2 ring-white">
-                        VS
-                      </div>
-
-                      {/* Right Visual B: Clean Rental Kit Cutout + Floating Corner Price Badge */}
-                      <div className="relative flex flex-col items-center justify-center py-4">
-                        <div className="w-[132px] h-[132px] rounded-[28px] bg-white/80 backdrop-blur-md shadow-[0_16px_28px_rgba(24,78,56,0.14)] flex flex-col items-center justify-center gap-2 rotate-3 animate-sticker-float">
-                          <div className="w-14 h-14 rounded-full bg-[#DCF3E6] text-[#3A8B64] flex items-center justify-center">
-                            <Camera className="w-7 h-7" strokeWidth={2} />
-                          </div>
-                          <span className="font-display text-[13px] font-extrabold text-[#0D0E12]">先租周末</span>
-                        </div>
-                        <span className="lumo-glass-pill absolute top-0 right-1 px-2.5 py-1 rounded-full font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
-                          B · ¥{card.optionB.price.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="translate-y-3">
-                      <StickerArt card={card} compact={false} />
-                    </div>
-                  )}
-                </div>
 
                 {/* Compressed Bottom Wave Block (~28% shorter, STRICTLY 2 lines + white action circle!) */}
                 <div className="relative z-[18] shrink-0">
