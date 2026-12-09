@@ -114,6 +114,8 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const cy = 422;
   const angleStepDeg = 15.8;
 
+  const maxIdx = OPTIONS.length - 1;
+
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     draggingRef.current = true;
@@ -139,9 +141,11 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     const dy = e.clientY - lastYRef.current;
     const now = performance.now();
     const dt = Math.max(8, now - lastTimeRef.current);
-    // Natural drag direction: dragging finger UP moves next items up into center
-    const deltaItems = -dy / 108;
-    posRef.current = posRef.current + deltaItems;
+    // Natural drag direction with soft rubber-band resistance beyond 0..maxIdx
+    const rawDelta = -dy / 108;
+    const isBeyond = (posRef.current < 0 && rawDelta < 0) || (posRef.current > maxIdx && rawDelta > 0);
+    const deltaItems = isBeyond ? rawDelta * 0.28 : rawDelta;
+    posRef.current = clamp(posRef.current + deltaItems, -0.35, maxIdx + 0.35);
     targetRef.current = posRef.current;
     velRef.current = (deltaItems / dt) * 16;
     lastYRef.current = e.clientY;
@@ -155,7 +159,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     if (movedRef.current) {
       lastDragEndRef.current = performance.now();
       const projected = posRef.current + velRef.current * 4.5;
-      targetRef.current = Math.round(projected);
+      targetRef.current = clamp(Math.round(projected), 0, maxIdx);
     }
   };
 
@@ -163,12 +167,12 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     e.stopPropagation();
     lastDragEndRef.current = performance.now();
     const deltaItems = e.deltaY / 160;
-    posRef.current = posRef.current + deltaItems;
+    posRef.current = clamp(posRef.current + deltaItems, -0.25, maxIdx + 0.25);
     targetRef.current = posRef.current;
     setScrollPos(posRef.current);
     if (snapTimerRef.current) window.clearTimeout(snapTimerRef.current);
     snapTimerRef.current = window.setTimeout(() => {
-      targetRef.current = Math.round(posRef.current);
+      targetRef.current = clamp(Math.round(posRef.current), 0, maxIdx);
     }, 110);
   };
 
@@ -192,21 +196,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     }, 160);
   };
 
-  // Virtual infinite window around current scrollPos (4 above, center, 4 below to fill full height edge-to-edge)
-  const baseSlot = Math.round(scrollPos);
-  const visibleSlots = [
-    baseSlot - 4,
-    baseSlot - 3,
-    baseSlot - 2,
-    baseSlot - 1,
-    baseSlot,
-    baseSlot + 1,
-    baseSlot + 2,
-    baseSlot + 3,
-    baseSlot + 4,
-  ];
-  const N = OPTIONS.length;
-
+  // Non-looping bounded list: render strictly the 4 unique options (0..3) without repetition
   return (
     <div
       onWheel={handleWheel}
@@ -241,7 +231,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
         <circle cx={cx} cy={cy} r={R} fill="none" stroke="url(#fullArcFade)" strokeWidth="1.2" />
       </svg>
 
-      {/* Infinite Circular Sweeping Arc Items (Active item centered vertically at y = 50%!) */}
+      {/* Bounded 4-Item Sweeping Arc (Active item centered vertically at y = 50%, zero duplicates!) */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -250,8 +240,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
           transition: 'opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {visibleSlots.map((slotIdx) => {
-          const opt = OPTIONS[((slotIdx % N) + N) % N];
+        {OPTIONS.map((opt, slotIdx) => {
           const delta = slotIdx - scrollPos; // 0 = vertical center horizontal! <0 = above, >0 = below
           const absDelta = Math.abs(delta);
           const angleDeg = delta * angleStepDeg;
