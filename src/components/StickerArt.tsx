@@ -133,25 +133,14 @@ export const StickerArt: React.FC<StickerArtProps> = ({ card, compact = false })
 
   return (
     <div className="relative flex flex-col items-center justify-center animate-sticker-float">
-      <div className={compact ? 'w-[168px] h-[168px]' : 'w-[236px] h-[236px]'}>
-        <svg viewBox="0 0 180 180" className="w-full h-full -rotate-6 transition-transform duration-300" fill="none">
-          <defs>
-            <radialGradient id="bombBody" cx="35%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#3B4254" />
-              <stop offset="100%" stopColor="#161922" />
-            </radialGradient>
-          </defs>
-          <circle cx="86" cy="100" r="54" fill="url(#bombBody)" />
-          <rect x="74" y="36" width="24" height="14" rx="5" fill="#2A2F3D" />
-          <path d="M86 36 C86 20 114 16 124 28" stroke="#EAAB35" strokeWidth="6" strokeLinecap="round" />
-          <circle cx="128" cy="32" r="9.5" fill="#EAAB35" />
-          <circle cx="68" cy="84" r="11" fill="#FFFFFF" fillOpacity="0.18" />
-          <text x="86" y="108" textAnchor="middle" fill="#FFFFFF" fontSize="19" fontWeight="800" fontFamily="Plus Jakarta Sans">
-            SAVE
-          </text>
-        </svg>
-      </div>
-      <FloorShadow widthClass={compact ? 'w-[92px]' : 'w-[136px]'} />
+      <img
+        src="./stickers/party.png"
+        alt="闺蜜群聊拔草炸弹房"
+        className={`${
+          compact ? 'w-[178px] h-[204px]' : 'w-[280px] h-[332px]'
+        } object-contain transition-transform duration-300`}
+      />
+      <FloorShadow widthClass={compact ? 'w-[100px]' : 'w-[168px]'} />
     </div>
   );
 };
