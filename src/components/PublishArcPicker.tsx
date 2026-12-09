@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Plus, Scissors, Scale, Receipt, Flame, ArrowRight, type LucideIcon } from 'lucide-react';
+import { Plus, ArrowRight } from 'lucide-react';
 
 export type PublishChoice = 'wish' | 'pk' | 'receipt' | 'party';
 
@@ -15,7 +15,7 @@ interface ArcOption {
   accentBg: string;
   accentText: string;
   subColor: string;
-  Icon: LucideIcon;
+  imageUrl: string;
 }
 
 const OPTIONS: ArcOption[] = [
@@ -26,7 +26,7 @@ const OPTIONS: ArcOption[] = [
     accentBg: '#FDF2F5',
     accentText: '#E53E70',
     subColor: '#E53E70',
-    Icon: Scissors,
+    imageUrl: './stickers/pub-wish.png',
   },
   {
     id: 'pk',
@@ -35,7 +35,7 @@ const OPTIONS: ArcOption[] = [
     accentBg: '#EFFAF5',
     accentText: '#34A873',
     subColor: '#1E7A50',
-    Icon: Scale,
+    imageUrl: './stickers/pub-pk.png',
   },
   {
     id: 'receipt',
@@ -44,7 +44,7 @@ const OPTIONS: ArcOption[] = [
     accentBg: '#FFF8EB',
     accentText: '#F59E0B',
     subColor: '#B56708',
-    Icon: Receipt,
+    imageUrl: './stickers/pub-receipt.png',
   },
   {
     id: 'party',
@@ -53,7 +53,7 @@ const OPTIONS: ArcOption[] = [
     accentBg: '#F0F4FF',
     accentText: '#5358D6',
     subColor: '#4B50C9',
-    Icon: Flame,
+    imageUrl: './stickers/pub-party.png',
   },
 ];
 
@@ -266,7 +266,6 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
           // Tilt follows the arc gently (top items tilt slightly down-right, bottom tilt slightly up-right, center is 0deg!)
           const itemTiltDeg = -angleDeg * 0.78;
-          const Icon = opt.Icon;
           const isThisPressed = pressedId === opt.id && focus > 0.7;
 
           return (
@@ -299,19 +298,26 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 }}
                 className="absolute pointer-events-auto cursor-pointer flex items-center"
               >
-                {/* Oversized Circular Icon Badge (84px — visibly taller than the 62px white text card!) */}
+                {/* Oversized 3D Circular Icon Image (84px — visibly taller than the 62px white text card!) */}
                 <div
                   style={{
-                    backgroundColor: focus > 0.45 ? opt.accentBg : 'rgba(255, 255, 255, 0.72)',
-                    color: focus > 0.45 ? opt.accentText : '#4B505E',
+                    backgroundColor: opt.accentBg,
                     boxShadow:
                       focus > 0.45
                         ? '0 12px 26px rgba(17, 19, 24, 0.14)'
                         : '0 6px 16px rgba(17, 19, 24, 0.06)',
                   }}
-                  className="relative z-20 w-[84px] h-[84px] rounded-full ring-[3px] ring-white/95 backdrop-blur-md flex items-center justify-center shrink-0 transition-all duration-200"
+                  className="relative z-20 w-[84px] h-[84px] rounded-full ring-[3px] ring-white/95 overflow-hidden flex items-center justify-center shrink-0 transition-shadow duration-200"
                 >
-                  <Icon className="w-8 h-8" strokeWidth={2.2} />
+                  <img
+                    src={opt.imageUrl}
+                    alt={opt.title}
+                    style={{
+                      filter: focus > 0.45 ? 'none' : 'grayscale(58%) saturate(0.75)',
+                      transition: 'filter 220ms ease',
+                    }}
+                    className="w-full h-full object-cover scale-[1.06] pointer-events-none"
+                  />
                 </div>
 
                 {/* Shorter Sleek White Text Pill Tucked Seamlessly Behind the Right Edge of the Circle */}
