@@ -115,9 +115,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
   return (
     <div className="flex-1 relative overflow-hidden select-none bg-[#F5F5F7]">
-      {/* Top Floating Lumo Category Pills */}
-      <div className="absolute top-[40px] sm:top-[44px] left-0 right-0 z-30 px-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      {/* Top Floating Lumo Category Pills — Zero overflow clipping so shadows breathe cleanly */}
+      <div className="absolute top-[40px] sm:top-[44px] left-0 right-0 z-30 px-4 flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5">
           {TABS.map((t) => {
             const active = filter === t.key;
             return (
@@ -127,10 +127,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   onFilterChange(t.key);
                   onIndexChange(0);
                 }}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-[13px] font-display font-semibold transition-all active:scale-95 ${
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-display font-semibold transition-all active:scale-95 ${
                   active
-                    ? 'bg-[#0D0E12] text-white shadow-[0_6px_18px_rgba(13,14,18,0.18)]'
-                    : 'lumo-glass-pill text-[#0D0E12]/85 hover:text-[#0D0E12]'
+                    ? 'bg-[#0D0E12] text-white shadow-[0_4px_12px_rgba(13,14,18,0.14)]'
+                    : 'bg-white text-[#0D0E12]/80 shadow-[0_2px_8px_rgba(17,19,24,0.04)] hover:text-[#0D0E12]'
                 }`}
               >
                 {t.label}
@@ -142,10 +142,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
         {showRecallPill && (
           <button
             onClick={() => onIndexChange(0)}
-            className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full lumo-glass-pill text-[#4B50C9] text-[12px] font-semibold active:scale-95"
+            aria-label="回到今日深潜"
+            className="shrink-0 w-8 h-8 rounded-full bg-white text-[#5358D6] shadow-[0_2px_8px_rgba(17,19,24,0.05)] flex items-center justify-center active:scale-95 transition-transform"
           >
-            <Compass className="w-3.5 h-3.5" />
-            <span>深潜</span>
+            <Compass className="w-4 h-4" strokeWidth={2.2} />
           </button>
         )}
       </div>
