@@ -733,6 +733,28 @@ export const App: React.FC = () => {
     showToast(`已开启与 ${peer.name} 的 1v1 破冰：${icebreaker.slice(0, 14)}…`);
   };
 
+  const handleAddFriendFromParty = (player: {
+    name: string;
+    avatarSeed: string;
+    highlightTag: string;
+    score: number;
+    roomCode: string;
+  }) => {
+    openOrCreateDm({
+      name: player.name,
+      char: player.name.slice(-1),
+      bg: '#98B5FF',
+      relationTag: `闭门鉴定局 #${player.roomCode}`,
+      aiContext: `你们刚在闭门买手鉴定局 #${player.roomCode} 同局切磋（TA 拿下 ${player.score} PTS · ${player.highlightTag}）`,
+      icebreakers: [
+        `刚才房号 ${player.roomCode} 鉴定局太好玩了，下次继续开黑！`,
+        `你这局拿下「${player.highlightTag}」太稳了，平时买东西也很懂行情吧？`,
+      ],
+    });
+    showToast(`已添加 ${player.name} 为好友并开启 1v1 对话`);
+  };
+
+  const isImmersiveExploreTab = feedFilter === 'audit' || feedFilter === 'party';
   const hideBottomNav = Boolean(activeThreadId || detailCard || showPublishPicker || publishShell || showBombParty);
 
   return (
@@ -844,6 +866,9 @@ export const App: React.FC = () => {
                 onNominateAuditAnswer={handleNominateAuditAnswer}
                 onAuditGameActiveChange={setIsAuditPlaying}
                 onChatWithAuditPeer={handleChatWithAuditPeer}
+                onAddFriendFromParty={handleAddFriendFromParty}
+                myName={user.name}
+                myAvatarSeed={user.name || user.avatarChar}
                 onToast={showToast}
                 onOpenDiveDrawer={() => setShowDiveDrawer(true)}
                 onOpenScorecard={() => setShowScorecard(true)}
@@ -929,22 +954,22 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Floating Lumo Liquid-Glass Bottom Navigation — z-50, smoothly slides down & hides during active audit gameplay */}
+            {/* Floating Lumo Liquid-Glass Bottom Navigation — z-50, smoothly slides down & hides during active audit/party gameplay */}
             {!hideBottomNav && (
               <div
                 className={`absolute bottom-4 left-4 right-4 z-50 flex items-center gap-3 pointer-events-none transition-all duration-300 ${
-                  mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                  mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying
                     ? 'translate-y-28 opacity-0'
                     : 'translate-y-0 opacity-100'
                 }`}
               >
                 <nav
                   className={`flex-1 min-w-0 h-(--dock-height) rounded-full p-1.5 ${
-                    mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                    mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'
                   } ${
-                    mainTab === 'explore' && feedFilter === 'audit'
+                    mainTab === 'explore' && isImmersiveExploreTab
                       ? 'bg-white/78 backdrop-blur-xl border border-white/90 shadow-sm'
                       : 'lumo-dock-glass'
                   }`}
@@ -994,7 +1019,7 @@ export const App: React.FC = () => {
                   onClick={() => setShowPublishPicker(true)}
                   aria-label="发起消费纠结"
                   className={`size-(--dock-height) rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
-                    mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                    mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'
                   }`}

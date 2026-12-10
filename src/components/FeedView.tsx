@@ -12,6 +12,7 @@ import { getCardWaveTheme } from '../utils/cardTheme';
 import { StickerArt } from './StickerArt';
 import { DecisionButtonGroup } from './DecisionButtonGroup';
 import { DailyAuditView } from './DailyAuditView';
+import { PartyAuditView } from './PartyAuditView';
 
 interface FeedViewProps {
   cards: FeedCard[];
@@ -27,6 +28,15 @@ interface FeedViewProps {
   onNominateAuditAnswer: (qIndex: number, answerText: string) => void;
   onAuditGameActiveChange: (active: boolean) => void;
   onChatWithAuditPeer: (peer: AuditMatchPeer, icebreaker: string) => void;
+  onAddFriendFromParty: (player: {
+    name: string;
+    avatarSeed: string;
+    highlightTag: string;
+    score: number;
+    roomCode: string;
+  }) => void;
+  myName: string;
+  myAvatarSeed: string;
   onToast: (msg: string) => void;
   onOpenDiveDrawer: () => void;
   onOpenScorecard: () => void;
@@ -42,6 +52,7 @@ interface FeedViewProps {
 
 const TABS: { key: FeedFilter; label: string }[] = [
   { key: 'audit', label: '验货' },
+  { key: 'party', label: 'Party' },
   { key: 'all', label: '推荐' },
   { key: 'wish', label: '心愿单' },
   { key: 'pk', label: '选哪个' },
@@ -78,6 +89,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onNominateAuditAnswer,
   onAuditGameActiveChange,
   onChatWithAuditPeer,
+  onAddFriendFromParty,
+  myName,
+  myAvatarSeed,
   onToast,
   onOpenDiveDrawer,
   onOpenScorecard,
@@ -101,13 +115,15 @@ export const FeedView: React.FC<FeedViewProps> = ({
   };
 
   const isAuditTab = filter === 'audit';
+  const isPartyTab = filter === 'party';
+  const isImmersiveTab = isAuditTab || isPartyTab;
   const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
   const prevFilterRef = useRef<FeedFilter>(filter);
 
   // Synchronously set exact scroll position before first paint on mount or filter change (zero flash / zero auto-slide!)
   useLayoutEffect(() => {
     const el = scrollerRef.current;
-    if (!el || isAuditTab) {
+    if (!el || isImmersiveTab) {
       prevFilterRef.current = filter;
       mountedRef.current = true;
       return;
@@ -127,21 +143,21 @@ export const FeedView: React.FC<FeedViewProps> = ({
       return () => window.clearTimeout(tid);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, isAuditTab]);
+  }, [filter, isImmersiveTab]);
 
   // Smooth scroll ONLY for intentional same-tab programmatic navigation (e.g. 下一条 / 回到今日深潜)
   useEffect(() => {
-    if (!mountedRef.current || isAuditTab || ignoringScrollRef.current) return;
+    if (!mountedRef.current || isImmersiveTab || ignoringScrollRef.current) return;
     const el = scrollerRef.current;
     if (!el) return;
     const targetTop = activeIndex * el.clientHeight;
     if (Math.abs(el.scrollTop - targetTop) > 12) {
       el.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
-  }, [activeIndex, isAuditTab]);
+  }, [activeIndex, isImmersiveTab]);
 
   const handleScroll = () => {
-    if (ignoringScrollRef.current || isAuditTab) return;
+    if (ignoringScrollRef.current || isImmersiveTab) return;
     const el = scrollerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
@@ -150,7 +166,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
     }
   };
 
-  if (!isAuditTab && cards.length === 0) {
+  if (!isImmersiveTab && cards.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#FAFAFC] text-[#0D0E12]">
         <p className="text-[14px] text-[#646A78]">暂无内容</p>
@@ -165,11 +181,15 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }
 
   return (
-    <div className={`flex-1 relative overflow-hidden select-none ${isAuditTab ? 'bg-[#E6E3F0]' : 'bg-[#FAFAFC]'}`}>
-      {/* Top Floating 5-Tab Bar (z-50; smoothly slides up & hides during active audit gameplay) */}
+    <div
+      className={`flex-1 relative overflow-hidden select-none ${
+        isPartyTab ? 'bg-[#3B3960]' : isAuditTab ? 'bg-[#E6E3F0]' : 'bg-[#FAFAFC]'
+      }`}
+    >
+      {/* Top Floating 6-Tab Bar (z-50; smoothly slides up & hides during active audit/party gameplay) */}
       <div
         className={`absolute top-[40px] sm:top-[44px] left-0 right-0 z-50 px-3.5 flex items-center justify-between gap-1.5 transition-all duration-300 ${
-          isAuditTab && isAuditPlaying ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+          isImmersiveTab && isAuditPlaying ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
         }`}
       >
         <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -my-1 px-0.5">
@@ -185,7 +205,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[12.5px] font-display font-semibold transition-all active:scale-95 ${
                   active
                     ? 'bg-[#0D0E12] text-white shadow-[0_4px_12px_rgba(13,14,18,0.16)]'
-                    : isAuditTab
+                    : isImmersiveTab
                     ? 'bg-white/78 backdrop-blur-xl text-[#0D0E12]/85 shadow-sm hover:text-[#0D0E12]'
                     : 'bg-white text-[#0D0E12]/80 shadow-[0_2px_8px_rgba(17,19,24,0.04)] hover:text-[#0D0E12]'
                 }`}
@@ -226,13 +246,26 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       )}
 
+      {/* Mode 1.5: Full-Bleed Immersive 「Party」 After-Hours Buyer Appraisal Club */}
+      {isPartyTab && (
+        <div className="absolute inset-0 z-20">
+          <PartyAuditView
+            myName={myName}
+            myAvatarSeed={myAvatarSeed}
+            onGameActiveChange={onAuditGameActiveChange}
+            onAddFriendFromParty={onAddFriendFromParty}
+            onToast={onToast}
+          />
+        </div>
+      )}
+
       {/* Mode 2: Persistently Mounted Bright White Full-Screen Vertical Snap Feed (Never unmounted across sub-tabs!) */}
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
-        aria-hidden={isAuditTab}
+        aria-hidden={isImmersiveTab}
         className={`h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar ${
-          isAuditTab ? 'invisible pointer-events-none' : 'visible pointer-events-auto'
+          isImmersiveTab ? 'invisible pointer-events-none' : 'visible pointer-events-auto'
         }`}
       >
         {cards.map((card, idx) => {
