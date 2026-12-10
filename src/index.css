@@ -2,6 +2,7 @@
 
 @layer base {
   :root {
+    --dock-height: 61.6px;
     font-family: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

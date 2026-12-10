@@ -274,7 +274,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
           return (
             <section
               key={card.id}
-              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[86px] px-4 overflow-hidden bg-[#FAFAFC]"
+              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
             >
               {/* Minimalist Lumo Botanical Studio Card */}
               <div

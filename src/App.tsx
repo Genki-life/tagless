@@ -34,6 +34,11 @@ import { PanoramaView } from './components/PanoramaView';
 import { UserAvatar } from './components/UserAvatar';
 
 const STORAGE_KEY = 'deepchoice_v4_local_state';
+const MAIN_TABS = [
+  ['explore', '探索', Compass],
+  ['messages', '消息', MessageCircle],
+  ['profile', '我的', User],
+] as const;
 
 interface PersistedState {
   cards: FeedCard[];
@@ -934,7 +939,7 @@ export const App: React.FC = () => {
                 }`}
               >
                 <nav
-                  className={`flex-1 h-[56px] rounded-full p-1.5 ${
+                  className={`flex-1 min-w-0 h-(--dock-height) rounded-full p-1.5 ${
                     mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'
@@ -949,33 +954,24 @@ export const App: React.FC = () => {
                     <div
                       aria-hidden="true"
                       style={{
-                        width: '44%',
-                        left: mainTab === 'explore' ? '0%' : mainTab === 'messages' ? '28%' : '56%',
+                        width: `${100 / MAIN_TABS.length}%`,
+                        left: `${MAIN_TABS.findIndex(([key]) => key === mainTab) * 100 / MAIN_TABS.length}%`,
                         transition: 'left 360ms cubic-bezier(0.28, 1.14, 0.42, 1)',
                       }}
                       className="pointer-events-none absolute top-0 bottom-0 rounded-full bg-white/95 border border-white shadow-[0_4px_14px_rgba(17,19,24,0.08),inset_0_1px_1px_rgba(255,255,255,1)]"
                     />
 
-                    {(
-                      [
-                        ['explore', '探索', Compass],
-                        ['messages', '消息', MessageCircle],
-                        ['profile', '我的', User],
-                      ] as const
-                    ).map(([tabKey, label, Icon]) => {
+                    {MAIN_TABS.map(([tabKey, label, Icon]) => {
                       const active = mainTab === tabKey;
                       return (
                         <button
                           key={tabKey}
+                          aria-current={active ? 'page' : undefined}
                           onClick={() => {
                             setMainTab(tabKey);
                             if (tabKey === 'messages') setActiveThreadId(null);
                           }}
-                          style={{
-                            width: active ? '44%' : '28%',
-                            transition: 'width 360ms cubic-bezier(0.28, 1.14, 0.42, 1), color 220ms ease',
-                          }}
-                          className={`relative z-10 h-full rounded-full flex items-center justify-center font-display text-[13px] overflow-hidden ${
+                          className={`relative z-10 h-full min-w-0 flex-1 rounded-full flex flex-col items-center justify-center gap-0.5 font-display text-[11px] leading-tight transition-colors duration-[220ms] ${
                             active ? 'text-[#0D0E12] font-bold' : 'text-[#646A78] hover:text-[#0D0E12]'
                           }`}
                         >
@@ -987,18 +983,7 @@ export const App: React.FC = () => {
                               </span>
                             )}
                           </span>
-                          <span
-                            style={{
-                              maxWidth: active ? '48px' : '0px',
-                              marginLeft: active ? '6px' : '0px',
-                              opacity: active ? 1 : 0,
-                              transition:
-                                'max-width 320ms cubic-bezier(0.28, 1.1, 0.42, 1), margin-left 320ms cubic-bezier(0.28, 1.1, 0.42, 1), opacity 200ms ease',
-                            }}
-                            className="inline-block whitespace-nowrap overflow-hidden"
-                          >
-                            {label}
-                          </span>
+                          <span className="whitespace-nowrap">{label}</span>
                         </button>
                       );
                     })}
@@ -1008,7 +993,7 @@ export const App: React.FC = () => {
                 <button
                   onClick={() => setShowPublishPicker(true)}
                   aria-label="发起消费纠结"
-                  className={`w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
+                  className={`size-(--dock-height) rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
                     mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'

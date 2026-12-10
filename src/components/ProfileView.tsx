@@ -43,7 +43,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [previewDive, setPreviewDive] = useState<HistoryDiveCard | null>(null);
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[100px] relative">
+    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[calc(var(--dock-height)+44px)] relative">
       <div className="px-5 pt-4 space-y-6">
         {/* Minimal Airy Header: Avatar + Core Metrics + Short 2-3 Char Action Pills */}
         <div className="space-y-5">
