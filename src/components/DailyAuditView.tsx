@@ -4,10 +4,8 @@ import {
   GripVertical,
   RotateCcw,
   Share2,
-  Users,
   X,
   CornerDownLeft,
-  ChevronUp,
   HelpCircle,
   RefreshCw,
   MessageCircle,
@@ -40,7 +38,14 @@ interface DailyAuditViewProps {
   onToast: (msg: string) => void;
 }
 
-type Stage = 'idle' | 'playing' | 'feedback' | 'summary' | 'closed_idle';
+type Stage = 'idle' | 'playing' | 'feedback' | 'summary';
+
+function getRankEmoji(rankTitle: string): string {
+  if (rankTitle.includes('价格屠夫')) return '🔪';
+  if (rankTitle.includes('深海挑货官')) return '🦞';
+  if (rankTitle.includes('人间清醒')) return '🧊';
+  return '🐟';
+}
 
 const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
 
@@ -142,7 +147,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   onToast,
 }) => {
   const todayDate = formatTodayDate();
-  const [stage, setStage] = useState<Stage>(() => (savedSession ? 'closed_idle' : 'idle'));
+  const [stage, setStage] = useState<Stage>(() => (savedSession ? 'summary' : 'idle'));
   const [savedProgress, setSavedProgress] = useState<SavedAuditProgress | null>(() =>
     savedSession ? null : loadSavedProgress(todayDate)
   );
@@ -187,11 +192,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   // Sync savedSession if reset externally
   useEffect(() => {
-    if (!savedSession && (stage === 'closed_idle' || stage === 'summary')) {
+    if (!savedSession && stage === 'summary') {
       setSession(null);
       setStage('idle');
     } else if (savedSession && !session) {
       setSession(savedSession);
+      setStage('summary');
     }
   }, [savedSession, session, stage]);
 
@@ -494,24 +500,66 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               ? 'bottom-[-170px] opacity-40 scale-95 pointer-events-none'
               : 'bottom-[18px]'
             : stage === 'summary'
-            ? 'bottom-[96px]'
+            ? 'bottom-[94px]'
             : 'bottom-[110px]'
         }`}
       >
-        {/* Half-peeked thermal receipt in closed_idle state */}
-        {stage === 'closed_idle' && session && (
-          <button
-            onClick={() => setStage('summary')}
-            className="mb-[-14px] z-10 w-[236px] bg-white receipt-zig px-4 py-2.5 shadow-[0_8px_20px_rgba(24,26,56,0.16)] flex items-center justify-between active:scale-98 transition-transform"
-          >
-            <div className="text-left">
-              <div className="text-[10px] font-bold text-[#5358D6] tracking-wider">今日已打烊 · 点击重看小票</div>
-              <div className="font-display text-[14px] font-black text-[#0D0E12] tabular-nums">
-                {session.totalPoints} PTS · {session.rankTitle}
-              </div>
+        {/* Persistent Compact 「今日验货小票」 Printed Directly Above CRT in Summary State */}
+        {stage === 'summary' && session && (
+          <div className="animate-receipt-print mb-[-10px] z-10 w-[290px] receipt-zig bg-white px-4 py-3.5 shadow-[0_14px_34px_rgba(24,28,68,0.18)] space-y-2.5">
+            {/* Top Header Row: Title + Lightweight Share Pill */}
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-[#E2E5F0]">
+              <span className="font-display text-[14px] font-black text-[#0D0E12] tracking-[0.02em]">
+                今日验货小票
+              </span>
+              <button
+                onClick={handleCopyReceipt}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F5FA] hover:bg-[#EAECEF] text-[#464B63] text-[11px] font-bold active:scale-95 transition-all"
+              >
+                <Share2 className="w-3 h-3" />
+                <span>晒小票</span>
+              </button>
             </div>
-            <ChevronUp className="w-4 h-4 text-[#5358D6]" />
-          </button>
+
+            {/* Core Score + Rank Badge */}
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="font-display text-[28px] font-black text-[#5358D6] tabular-nums leading-none">
+                {session.totalPoints}
+                <span className="text-[12px] font-bold text-[#8E94A4] ml-1">PTS</span>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11.5px] font-extrabold shrink-0">
+                {getRankEmoji(session.rankTitle)} {session.rankTitle}
+              </span>
+            </div>
+
+            {/* 5-Question Zero-Spoiler Color Blocks */}
+            <div className="grid grid-cols-5 gap-1.5">
+              {session.results.map((r) => {
+                const blockBg =
+                  r.points >= 85
+                    ? 'bg-[#34A873] text-white'
+                    : r.points >= 45
+                    ? 'bg-[#5358D6] text-white'
+                    : r.points >= 15
+                    ? 'bg-[#F59E0B] text-white'
+                    : 'bg-[#ECEEF4] text-[#646A78]';
+                return (
+                  <div
+                    key={r.qIndex}
+                    className={`rounded-[8px] py-1.5 px-1 flex flex-col items-center justify-center leading-tight ${blockBg}`}
+                  >
+                    <span className="text-[11px]">{r.icon}</span>
+                    <span className="font-mono text-[9.5px] font-extrabold tabular-nums mt-0.5">+{r.points}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Beat Percentage */}
+            <div className="text-center text-[11px] font-semibold text-[#646A78] tabular-nums">
+              击败今日 {session.beatPct}% 买手
+            </div>
+          </div>
         )}
 
         {/* CRT Monitor Shell (Cream Bezel + Indigo Accent Frame + Dark Pixel Screen) */}
@@ -589,22 +637,6 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   </div>
                 )}
 
-                {/* Stage: CLOSED_IDLE (Returned after completing — clickable to re-open receipt) */}
-                {stage === 'closed_idle' && session && (
-                  <div
-                    onClick={() => setStage('summary')}
-                    className="relative z-10 space-y-1.5 cursor-pointer"
-                  >
-                    <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#86EFAC] tabular-nums">
-                      {todayDate} · CLOSED
-                    </div>
-                    <div className="font-display text-[24px] font-black text-white tabular-nums leading-tight">
-                      {session.totalPoints} PTS
-                    </div>
-                    <div className="text-[12px] font-bold text-[#93C5FD]">{session.rankTitle}</div>
-                  </div>
-                )}
-
                 {/* Stage: PLAYING (Compact Live HUD!) */}
                 {stage === 'playing' && (
                   <div className="relative z-10 w-full space-y-2.5 text-left">
@@ -660,12 +692,25 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   </div>
                 )}
 
-                {/* Stage: SUMMARY */}
+                {/* Stage: SUMMARY (Persistent 「今日已验货」 CRT status) */}
                 {stage === 'summary' && session && (
-                  <div className="relative z-10 space-y-1">
-                    <div className="font-mono text-[10px] text-[#86EFAC] tracking-widest">PRINTING RECEIPT…</div>
-                    <div className="font-mono text-[20px] font-black text-white tabular-nums">
-                      TOTAL {session.totalPoints} PTS
+                  <div className="relative z-10 space-y-1.5">
+                    <div className="font-mono text-[10.5px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
+                      {todayDate}
+                    </div>
+                    <div className="font-display text-[22px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
+                      今日已验货
+                    </div>
+                    <div className="text-[12.5px] font-bold text-[#86EFAC] tabular-nums">
+                      已入账 {session.totalPoints} PTS
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 pt-1">
+                      {[0, 1, 2, 3, 4].map((dot) => (
+                        <span
+                          key={dot}
+                          className="w-2 h-1.5 rounded-full bg-[#86EFAC] shadow-[0_0_6px_rgba(134,239,172,0.85)]"
+                        />
+                      ))}
                     </div>
                   </div>
                 )}
@@ -688,30 +733,53 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           </div>
         </div>
 
-        {/* Main Pixel 3D Tactile Button Below CRT (Visible in idle & closed_idle) */}
-        {(stage === 'idle' || stage === 'closed_idle') && (
-          <div className="mt-5 flex flex-col items-center">
-            <button
-              onClick={
-                stage === 'closed_idle'
-                  ? () => setStage('summary')
-                  : savedProgress
-                  ? resumeFromCheckpoint
-                  : startNewGame
-              }
-              className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
-            >
-              {stage === 'closed_idle' ? '查看今日小票' : savedProgress ? '继续验货' : '开始验货'}
-            </button>
-
-            {stage === 'idle' && (
-              <button
-                onClick={() => setShowGuide(true)}
-                className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm border border-[#34385A]/15 text-[12.5px] font-semibold text-[#464259] hover:bg-white/75 active:scale-95 transition-all"
-              >
-                <HelpCircle className="w-[14px] h-[14px] text-[#5B5675]" strokeWidth={2.2} />
-                <span>玩法说明</span>
-              </button>
+        {/* Main Pixel 3D Tactile Button Below CRT (Visible in idle & summary!) */}
+        {(stage === 'idle' || stage === 'summary') && (
+          <div className="mt-4 flex flex-col items-center">
+            {stage === 'summary' && session ? (
+              <>
+                <button
+                  onClick={() => setShowPeerDrawer(true)}
+                  className="pixel-btn-indigo w-[236px] h-[52px] rounded-[12px] text-white font-display text-[16px] font-extrabold tracking-[0.04em] flex items-center justify-center tabular-nums"
+                >
+                  {peerMatch.remainingRefreshes > 0
+                    ? `寻找同温层（剩 ${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
+                    : '查看今日同温层'}
+                </button>
+                <button
+                  onClick={() => {
+                    const freshPeer = {
+                      dateKey: todayDate,
+                      peerIndex: 0,
+                      remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
+                    };
+                    setPeerMatch(freshPeer);
+                    persistPeerMatchState(freshPeer);
+                    onResetSession();
+                    startNewGame();
+                  }}
+                  className="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/45 backdrop-blur-xs text-[11.5px] font-medium text-[#5B5675] hover:text-[#1E2235] active:scale-95 transition-all"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>再玩一次（演示用）</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
+                  className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
+                >
+                  {savedProgress ? '继续验货' : '开始验货'}
+                </button>
+                <button
+                  onClick={() => setShowGuide(true)}
+                  className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm border border-[#34385A]/15 text-[12.5px] font-semibold text-[#464259] hover:bg-white/75 active:scale-95 transition-all"
+                >
+                  <HelpCircle className="w-[14px] h-[14px] text-[#5B5675]" strokeWidth={2.2} />
+                  <span>玩法说明</span>
+                </button>
+              </>
             )}
           </div>
         )}
@@ -1000,109 +1068,6 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* L3 (z-30): Printed Jagged Thermal Settlement Receipt (Stage 4: Summary) */}
-      {stage === 'summary' && session && (
-        <div className="absolute inset-x-5 top-[92px] bottom-[88px] z-30 flex flex-col items-center justify-center overflow-y-auto no-scrollbar">
-          <div className="relative animate-receipt-print w-full max-w-[330px] receipt-zig bg-white px-5 py-5 shadow-[0_22px_50px_rgba(24,28,68,0.22)] space-y-4">
-            {/* Top-Right Close Button (>=32x32px hit target) */}
-            <button
-              onClick={() => setStage('closed_idle')}
-              aria-label="收起今日验货小票"
-              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#F5F6FA] hover:bg-[#ECEEF6] text-[#646A78] hover:text-[#0D0E12] flex items-center justify-center active:scale-90 transition-all"
-            >
-              <X className="w-4 h-4" strokeWidth={2.3} />
-            </button>
-
-            {/* Receipt Header */}
-            <div className="text-center pb-3 border-b border-dashed border-[#DCDFE8] space-y-1">
-              <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#646A78] tabular-nums">
-                {todayDate}
-              </div>
-              <div className="font-display text-[17px] font-black text-[#0D0E12]">今日验货小票</div>
-              <div className="pt-1 font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
-                {session.totalPoints}
-                <span className="text-[15px] font-bold text-[#8E94A4]"> PTS</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[12px] font-bold mt-1">
-                <span>{session.rankTitle}</span>
-                <span>·</span>
-                <span className="tabular-nums">击败 {session.beatPct}% 买手</span>
-              </div>
-            </div>
-
-            {/* 5 Zero-Spoiler Color Block Rows */}
-            <div className="space-y-2 py-1">
-              {session.results.map((r) => {
-                const blockBg =
-                  r.points >= 85
-                    ? 'bg-[#34A873] text-white'
-                    : r.points >= 45
-                    ? 'bg-[#5358D6] text-white'
-                    : r.points >= 15
-                    ? 'bg-[#F59E0B] text-white'
-                    : 'bg-[#E5E7EB] text-[#646A78]';
-                return (
-                  <div key={r.qIndex} className="flex items-center justify-between gap-2 text-[12px]">
-                    <div className="flex items-center gap-2">
-                      <span>{r.icon}</span>
-                      <span className="font-mono font-bold text-[#4B505E]">Q{r.qIndex + 1}</span>
-                      <span className="font-semibold text-[#0D0E12]">{r.typeLabel}</span>
-                    </div>
-                    <span className={`px-2.5 py-0.5 rounded-[6px] font-mono text-[11px] font-bold tabular-nums ${blockBg}`}>
-                      +{r.points} PTS
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Barcode Decoration */}
-            <div className="h-5 w-full flex items-stretch justify-between gap-[1.5px] opacity-70 pt-1">
-              {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1, 2].map((w, i) => (
-                <div key={i} className="bg-[#0D0E12]" style={{ flex: w }} />
-              ))}
-            </div>
-
-            {/* Clean 2-Button Footer */}
-            <div className="space-y-2 pt-1">
-              <button
-                onClick={() => setShowPeerDrawer(true)}
-                className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_20px_rgba(83,88,214,0.32)] active:scale-98"
-              >
-                <Users className="w-4 h-4" />
-                <span>寻找同温层</span>
-              </button>
-
-              <button
-                onClick={handleCopyReceipt}
-                className="w-full h-10 rounded-full bg-[#F7F8FC] border border-[#E2E5F2] text-[#0D0E12] font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-97"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>晒今日小票</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  const freshPeer = {
-                    dateKey: todayDate,
-                    peerIndex: 0,
-                    remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
-                  };
-                  setPeerMatch(freshPeer);
-                  persistPeerMatchState(freshPeer);
-                  onResetSession();
-                  startNewGame();
-                }}
-                className="w-full pt-1 text-[11px] font-medium text-[#8E94A4] inline-flex items-center justify-center gap-1 hover:text-[#0D0E12]"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>再玩一次（演示用）</span>
-              </button>
-            </div>
           </div>
         </div>
       )}
