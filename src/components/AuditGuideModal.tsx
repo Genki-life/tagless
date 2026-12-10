@@ -3,38 +3,37 @@ import { ChevronLeft, ChevronRight, GripVertical, X } from 'lucide-react';
 
 interface AuditGuideModalProps {
   onClose: () => void;
-  onStartGame: () => void;
 }
 
 const SLIDES = [
   {
     id: 'q1',
-    title: '01 · 价格排序（满分 100）',
+    title: '价格排序（满分 100）',
     desc: '20 秒内拖拽 4 件热门商品，按官方零售价从高到低排序。每排对 1 个位置得 25 分，零打字轻松暖场。',
   },
   {
     id: 'q2',
-    title: '02 · 拆溢价估价（满分 100）',
+    title: '拆溢价估价（满分 100）',
     desc: '15 秒内滑动标尺，猜出商品的二手 95 新均价。估价越贴近真实成交价得分越高，误差 5% 内直接拿满分。',
   },
   {
     id: 'q3',
-    title: '03 · 稀有度枚举（满分 100）',
+    title: '稀有度枚举（满分 100）',
     desc: '25 秒内输入 1 个符合条件的宝藏品牌或平替。回答越冷门且懂行，下潜越深、得分越高；小心撞梗吐槽彩蛋！',
   },
   {
     id: 'q4',
-    title: '04 · 接力比早（满分 100）',
+    title: '接力比早（满分 100）',
     desc: '25 秒内说出一个比上一位玩家创立年份更早的同品类品牌。相差年份越久得分越高，更晚或同岁则挑战失败。',
   },
   {
     id: 'q5',
-    title: '05 · 30 秒狂飙（满分 100）',
+    title: '30 秒狂飙（满分 100）',
     desc: '30 秒内尽可能多敲出符合品类的品牌名称（支持简称）。大众牌 +10 分、小众牌 +20 分，拼手速与库存冲刺满分！',
   },
 ] as const;
 
-export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose, onStartGame }) => {
+export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose }) => {
   const [pageIndex, setPageIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -72,21 +71,16 @@ export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose, onSta
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-[2px] bg-[#A5F3FC] shadow-[0_0_6px_rgba(165,243,252,0.8)]" />
             <span className="font-display text-[14px] font-extrabold text-white tracking-[0.04em]">
-              今日 5 题玩法说明
+              玩法说明
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-bold text-white/95 bg-[#2A2E6E]/65 px-2 py-0.5 rounded-full tabular-nums">
-              {pageIndex + 1} / {SLIDES.length}
-            </span>
-            <button
-              onClick={onClose}
-              aria-label="关闭玩法说明"
-              className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center active:scale-90 transition-transform"
-            >
-              <X className="w-3.5 h-3.5" strokeWidth={2.5} />
-            </button>
-          </div>
+          <button
+            onClick={onClose}
+            aria-label="关闭玩法说明"
+            className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center active:scale-90 transition-transform"
+          >
+            <X className="w-3.5 h-3.5" strokeWidth={2.5} />
+          </button>
         </div>
 
         {/* Horizontal Scroll-Snap Carousel Container */}
@@ -120,10 +114,6 @@ export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose, onSta
               <div key={slide.id} className="w-full shrink-0 snap-center px-4 pt-4 pb-2">
                 {/* Upper Half: Non-Interactive Miniature High-Fidelity UI Mockup */}
                 <div className="pointer-events-none select-none rounded-[18px] bg-gradient-to-b from-[#F1F0FA] to-[#EAE7F5] border-[1.5px] border-[#34385A]/20 p-3 h-[186px] flex flex-col justify-center relative overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.85)]">
-                  {/* Subtle pixel grid corner decoration */}
-                  <span className="absolute top-2 right-2 font-mono text-[9px] font-bold text-[#5358D6]/50">
-                    Q0{idx + 1} PREVIEW
-                  </span>
 
                   {/* Slide 1: Q1 Price Sorting Mockup */}
                   {idx === 0 && (
@@ -333,41 +323,21 @@ export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose, onSta
           </div>
         </div>
 
-        {/* Pagination Dots + Bottom CTA / Hint */}
-        <div className="px-4 pb-4 pt-1 flex flex-col items-center gap-3">
-          {/* 5 Clickable Pagination Dots */}
-          <div className="flex items-center justify-center gap-1.5">
-            {SLIDES.map((s, idx) => {
-              const active = idx === pageIndex;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => goToPage(idx)}
-                  aria-label={`第 ${idx + 1} 页`}
-                  className={`h-1.5 rounded-full transition-all duration-250 ${
-                    active ? 'w-5 bg-[#5358D6]' : 'w-1.5 bg-[#D4D6E4] hover:bg-[#AEB3CC]'
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          {/* Pages 1-4: swipe hint; Page 5: Solid Indigo Start Button */}
-          {pageIndex < SLIDES.length - 1 ? (
-            <div className="h-[42px] flex items-center justify-center text-[11.5px] font-medium text-[#7A8099]">
-              ← 左右滑动查看下一种玩法 →
-            </div>
-          ) : (
-            <button
-              onClick={() => {
-                onClose();
-                onStartGame();
-              }}
-              className="w-full h-[42px] rounded-full bg-[#5358D6] hover:bg-[#464BC4] text-white font-display text-[14px] font-extrabold tracking-[0.04em] shadow-[0_8px_18px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
-            >
-              懂了，开始验货
-            </button>
-          )}
+        {/* Pagination Dots */}
+        <div className="px-4 pb-5 pt-2 flex items-center justify-center gap-1.5">
+          {SLIDES.map((s, idx) => {
+            const active = idx === pageIndex;
+            return (
+              <button
+                key={s.id}
+                onClick={() => goToPage(idx)}
+                aria-label={`第 ${idx + 1} 页`}
+                className={`h-1.5 rounded-full transition-all duration-250 ${
+                  active ? 'w-5 bg-[#5358D6]' : 'w-1.5 bg-[#D4D6E4] hover:bg-[#AEB3CC]'
+                }`}
+              />
+            );
+          })}
         </div>
       </div>
     </div>

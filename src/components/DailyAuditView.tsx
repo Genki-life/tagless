@@ -1035,12 +1035,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       )}
 
       {/* 5-Page Swipeable Gameplay Guide Modal */}
-      {showGuide && (
-        <AuditGuideModal
-          onClose={() => setShowGuide(false)}
-          onStartGame={startNewGame}
-        />
-      )}
+      {showGuide && <AuditGuideModal onClose={() => setShowGuide(false)} />}
     </div>
   );
 };
