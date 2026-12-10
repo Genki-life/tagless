@@ -13,6 +13,7 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import { ChatThread, FeedCard, RadarCandidate } from '../types';
+import { UserAvatar } from './UserAvatar';
 
 interface MessagesViewProps {
   threads: ChatThread[];
@@ -92,18 +93,17 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
           <div className="flex flex-col items-center text-center px-12">
             <div className="flex items-center -space-x-2 mb-1">
-              <div
-                style={{ backgroundColor: activeThread.avatarBg }}
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold ring-2 ring-white ${
-                  activeThread.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'
-                }`}
-              >
-                {activeThread.avatarChar}
-              </div>
+              <UserAvatar
+                seed={activeThread.title || activeThread.avatarChar}
+                alt={activeThread.title}
+                className="w-9 h-9 ring-2 ring-white"
+              />
               {activeThread.kind !== 'group' && (
-                <div className="w-6 h-6 rounded-full bg-[#111318] text-white flex items-center justify-center text-[10px] font-semibold ring-2 ring-white self-end">
-                  晚
-                </div>
+                <UserAvatar
+                  seed="晚"
+                  alt="我"
+                  className="w-6 h-6 ring-2 ring-white self-end"
+                />
               )}
             </div>
             <div className="text-[14px] font-semibold text-[#111318] truncate max-w-full">
@@ -164,12 +164,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         activeThread.kind === 'group' &&
                         setSelectedMember({ name: msg.senderName, char: msg.senderChar, bg: msg.senderBg })
                       }
-                      style={{ backgroundColor: msg.senderBg }}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 ${
-                        msg.senderBg === '#111318' ? 'text-white' : 'text-[#111318]'
-                      }`}
+                      className="rounded-full shrink-0 active:scale-95 transition-transform"
                     >
-                      {msg.senderChar}
+                      <UserAvatar
+                        seed={msg.senderName || msg.senderChar}
+                        alt={msg.senderName}
+                        className="w-7 h-7 ring-1 ring-black/5"
+                      />
                     </button>
                   )}
 
@@ -393,14 +394,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               onClick={(e) => e.stopPropagation()}
               className="w-full bg-white rounded-[24px] p-5 space-y-3 shadow-xl text-center"
             >
-              <div
-                style={{ backgroundColor: selectedMember.bg }}
-                className={`w-12 h-12 rounded-full mx-auto flex items-center justify-center text-[16px] font-semibold ${
-                  selectedMember.bg === '#111318' ? 'text-white' : 'text-[#111318]'
-                }`}
-              >
-                {selectedMember.char}
-              </div>
+              <UserAvatar
+                seed={selectedMember.name || selectedMember.char}
+                alt={selectedMember.name}
+                className="w-12 h-12 mx-auto ring-2 ring-white shadow-sm"
+              />
               <div>
                 <div className="text-[16px] font-semibold text-[#111318]">{selectedMember.name}</div>
                 <div className="text-[12px] text-[#646A78] mt-0.5">与你历史审批立场一致率 88%</div>
@@ -453,14 +451,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               className="shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
             >
               <div className="relative">
-                <div
-                  style={{ backgroundColor: cand.bg }}
-                  className={`w-14 h-14 rounded-full flex items-center justify-center font-display text-[17px] font-extrabold shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white ${
-                    cand.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
-                  }`}
-                >
-                  {cand.char}
-                </div>
+                <UserAvatar
+                  seed={cand.name || cand.char}
+                  alt={cand.name}
+                  className="w-14 h-14 shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white"
+                />
                 <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#0D0E12] text-white font-display text-[10px] font-bold tabular-nums ring-2 ring-[#F5F5F7]">
                   {getMatchPctLabel(cand.matchLabel, idx)}
                 </span>
@@ -509,14 +504,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 className="w-full py-4 flex items-center gap-3.5 text-left active:opacity-75"
               >
                 <div className="relative shrink-0">
-                  <div
-                    style={{ backgroundColor: t.avatarBg }}
-                    className={`w-12 h-12 flex items-center justify-center font-display text-[15px] font-bold ${
-                      t.kind === 'group' ? 'rounded-[16px]' : 'rounded-full'
-                    } ${t.avatarBg === '#111318' ? 'text-white' : 'text-[#0D0E12]'}`}
-                  >
-                    {t.avatarChar}
-                  </div>
+                  <UserAvatar
+                    seed={t.kind === 'group' ? t.avatarChar : t.title || t.avatarChar}
+                    alt={t.title}
+                    className={`w-12 h-12 ring-1 ring-black/5 ${
+                      t.kind === 'group' ? '!rounded-[16px]' : 'rounded-full'
+                    }`}
+                  />
                   {t.unread > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
                       {t.unread}

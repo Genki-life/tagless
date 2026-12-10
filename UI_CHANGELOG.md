@@ -5,6 +5,18 @@
 
 ---
 
+## 增量批次 #9：全站用户头像升级为固定二次元插画头像（2026-12-10）
+
+- **对比基线 Commit**：`4468ac7`
+- **涉及文件**：
+  - **新增**：`public/avatars/avatar-1.jpg` ～ `public/avatars/avatar-9.jpg`（9 枚统一浅色调扁平赛璐璐风二次元静态固定头像）、`src/components/UserAvatar.tsx`（固定映射组件）
+  - **修改**：`src/components/MessagesView.tsx`、`src/components/ProfileView.tsx`、`src/components/DetailModal.tsx`、`src/components/DailyAuditView.tsx`、`src/components/AuditGuideModal.tsx`、`src/components/ScorecardModal.tsx`、`src/components/PanoramaView.tsx`、`src/App.tsx`
+- **改动摘要**：
+  1. **静态固定二次元头像素材**：生成并切片 9 枚风格一致的现代极简二次元角色头像（静态打包，无需每次进入重新生成）。
+  2. **全站替换文字型头像**：通过 `<UserAvatar />` 按用户昵称/标识稳定映射到对应固定头像，覆盖消息页搭子雷达、会话列表、聊天气泡、群成员弹窗、二级详情评论区、个人中心档案与搭子列表、验货「寻找同温层」单卡与玩法说明、旧账单同款踩坑浮层及全景视角。
+
+---
+
 ## 增量批次 #8：「今日验货小票」宽度比例、出纸层级与复古热敏纸质感微调（2026-12-10）
 
 - **对比基线 Commit**：`6153ba3`

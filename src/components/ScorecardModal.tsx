@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Copy, MessageCircle, PlusCircle, Check } from 'lucide-react';
 import { RarityResult } from '../types';
 import { BellCurveSvg } from './BellCurveSvg';
+import { UserAvatar } from './UserAvatar';
 
 interface ScorecardModalProps {
   result: RarityResult;
@@ -107,12 +108,11 @@ export const ScorecardModal: React.FC<ScorecardModalProps> = ({
                 className="flex items-center justify-between p-3 rounded-[18px] bg-[#F6F7FB]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    style={{ backgroundColor: m.bg, color: m.text || '#111318' }}
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold shrink-0"
-                  >
-                    {m.char}
-                  </div>
+                  <UserAvatar
+                    seed={m.name || m.char}
+                    alt={m.name}
+                    className="w-9 h-9 ring-1 ring-black/5"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[13px] font-semibold text-[#111318]">{m.name}</span>

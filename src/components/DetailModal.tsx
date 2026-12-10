@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { CommentItem, FeedCard } from '../types';
 import { getCardWaveTheme } from '../utils/cardTheme';
+import { UserAvatar } from './UserAvatar';
 import { StickerArt } from './StickerArt';
 
 interface DetailModalProps {
@@ -469,14 +470,11 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        style={{ backgroundColor: cm.avatarBg }}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${
-                          cm.avatarBg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
-                        }`}
-                      >
-                        {cm.avatarChar}
-                      </div>
+                      <UserAvatar
+                        seed={cm.author || cm.avatarChar}
+                        alt={cm.author}
+                        className="w-8 h-8 ring-1 ring-black/5"
+                      />
                       <span className="text-[14px] font-bold text-[#0D0E12]">{cm.author}</span>
                       <BadgeCheck className="w-3.5 h-3.5 text-[#0D0E12] shrink-0" />
                       <span className="px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[11px] font-bold text-[#0D0E12]">

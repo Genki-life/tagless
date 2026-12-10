@@ -4,6 +4,7 @@ import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
 import { getCardWaveTheme } from '../utils/cardTheme';
 import { StickerArt } from './StickerArt';
 import { BellCurveSvg } from './BellCurveSvg';
+import { UserAvatar } from './UserAvatar';
 
 interface PanoramaViewProps {
   cards: FeedCard[];
@@ -353,9 +354,11 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
                 className="rounded-[24px] ring-1 ring-white p-3.5 space-y-2.5 shadow-xs"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-[#0D0E12] text-white flex items-center justify-center font-display text-[14px] font-bold">
-                    {user.avatarChar}
-                  </div>
+                  <UserAvatar
+                    seed={user.name || user.avatarChar}
+                    alt={user.name}
+                    className="w-10 h-10 ring-2 ring-white"
+                  />
                   <div>
                     <div className="font-display text-[14px] font-extrabold text-[#0D0E12]">{user.name}</div>
                     <div className="text-[11px] font-medium text-[#4B50C9]">{user.rankTitle} · 3,420m</div>

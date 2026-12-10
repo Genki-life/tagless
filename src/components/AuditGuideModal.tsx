@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, GripVertical, X } from 'lucide-react';
+import { UserAvatar } from './UserAvatar';
 
 interface AuditGuideModalProps {
   onClose: () => void;
@@ -245,9 +246,7 @@ export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose }) => 
                       {/* Upper rival bar */}
                       <div className="rounded-[12px] bg-[#1D223B] text-white px-3 py-2 flex items-center justify-between shadow-xs">
                         <div className="flex items-center gap-1.5">
-                          <span className="w-5 h-5 rounded-full bg-[#3B4270] text-[9px] font-bold flex items-center justify-center">
-                            冰
-                          </span>
+                          <UserAvatar seed="可乐加冰" alt="可乐加冰" className="w-5 h-5 ring-1 ring-white/30" />
                           <span className="text-[10.5px] font-semibold text-[#C7D2FE]">@可乐加冰</span>
                         </div>
                         <span className="font-mono text-[11px] font-bold text-[#FDE68A]">耐克 · 1964</span>

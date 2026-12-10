@@ -11,6 +11,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { AuditGuideModal } from './AuditGuideModal';
+import { UserAvatar } from './UserAvatar';
 import {
   AuditMatchPeer,
   AuditQuestionResult,
@@ -1155,14 +1156,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 className="animate-in fade-in duration-200 rounded-[22px] bg-[#F7F8FC] border border-[#E8EBF5] p-4 space-y-3"
               >
                 <div className="flex items-center gap-3">
-                  <div
-                    style={{ backgroundColor: activePeer.bg }}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center font-display text-[15px] font-bold shrink-0 ${
-                      activePeer.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
-                    }`}
-                  >
-                    {activePeer.char}
-                  </div>
+                  <UserAvatar
+                    seed={activePeer.name || activePeer.char}
+                    alt={activePeer.name}
+                    className="w-11 h-11 ring-2 ring-white shadow-xs"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-[15px] font-extrabold text-[#0D0E12] truncate">

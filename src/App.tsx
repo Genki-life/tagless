@@ -31,6 +31,7 @@ import { MessagesView } from './components/MessagesView';
 import { BombPartyModal } from './components/BombPartyModal';
 import { ProfileView } from './components/ProfileView';
 import { PanoramaView } from './components/PanoramaView';
+import { UserAvatar } from './components/UserAvatar';
 
 const STORAGE_KEY = 'deepchoice_v4_local_state';
 
@@ -1122,12 +1123,11 @@ export const App: React.FC = () => {
                   ].map((v) => (
                     <div key={v.name} className="p-3 rounded-[18px] bg-[#F6F7FB] flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div
-                          style={{ backgroundColor: v.bg }}
-                          className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold text-[#111318]"
-                        >
-                          {v.char}
-                        </div>
+                        <UserAvatar
+                          seed={v.name || v.char}
+                          alt={v.name}
+                          className="w-9 h-9 ring-1 ring-black/5"
+                        />
                         <div>
                           <div className="text-[13px] font-semibold text-[#111318]">{v.name}</div>
                           <div className="text-[11px] text-[#646A78]">{v.note}</div>

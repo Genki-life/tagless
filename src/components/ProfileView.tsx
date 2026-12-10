@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Award, ShoppingBag, MessageCircle, X, GraduationCap, Check, Flame } from 'lucide-react';
 import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
 import { BellCurveSvg } from './BellCurveSvg';
+import { UserAvatar } from './UserAvatar';
 
 interface ProfileViewProps {
   user: UserProfile;
@@ -63,9 +64,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           <div className="flex items-center gap-5">
-            <div className="w-15 h-15 rounded-full bg-[#0D0E12] text-white flex items-center justify-center font-display text-[22px] font-extrabold shrink-0 shadow-[0_8px_20px_rgba(13,14,18,0.14)]">
-              {user.avatarChar}
-            </div>
+            <UserAvatar
+              seed={user.name || user.avatarChar}
+              alt={user.name}
+              className="w-15 h-15 ring-2 ring-white shadow-[0_8px_20px_rgba(13,14,18,0.12)]"
+            />
             <div className="flex-1 grid grid-cols-3 gap-2">
               <button onClick={() => setShowStore(true)} className="text-left">
                 <div className="text-[11px] text-[#646A78]">清醒值</div>
@@ -215,14 +218,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 className="rounded-[18px] bg-white border border-[#EAECEF] p-3.5 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    style={{ backgroundColor: b.avatarBg }}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-[14px] font-semibold shrink-0 ${
-                      b.avatarBg === '#111318' ? 'text-white' : 'text-[#111318]'
-                    }`}
-                  >
-                    {b.avatarChar}
-                  </div>
+                  <UserAvatar
+                    seed={b.title || b.avatarChar}
+                    alt={b.title}
+                    className="w-10 h-10 ring-1 ring-black/5"
+                  />
                   <div className="min-w-0">
                     <div className="text-[14px] font-semibold text-[#111318]">{b.title}</div>
                     <div className="text-[12px] text-[#646A78] tabular-nums">
