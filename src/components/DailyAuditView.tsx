@@ -504,72 +504,111 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             : 'bottom-[110px]'
         }`}
       >
-        {/* Persistent Compact 「今日验货小票」 Printed Directly Above CRT in Summary State */}
+        {/* Persistent Compact 「今日验货小票」 Emerging Behind CRT Top Slot (82% CRT Width = 232px) */}
         {stage === 'summary' && session && (
-          <div className="animate-receipt-print mb-[-10px] z-10 w-[290px] receipt-zig bg-white px-4 py-3.5 shadow-[0_14px_34px_rgba(24,28,68,0.18)] space-y-2.5">
-            {/* Top Header Row: Title + Lightweight Share Pill */}
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-[#E2E5F0]">
-              <span className="font-display text-[14px] font-black text-[#0D0E12] tracking-[0.02em]">
-                今日验货小票
-              </span>
-              <button
-                onClick={handleCopyReceipt}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F5FA] hover:bg-[#EAECEF] text-[#464B63] text-[11px] font-bold active:scale-95 transition-all"
-              >
-                <Share2 className="w-3 h-3" />
-                <span>晒小票</span>
-              </button>
-            </div>
+          <div className="animate-receipt-print relative z-0 mb-[-8px] w-[232px] drop-shadow-[0_4px_8px_rgba(32,36,78,0.1)]">
+            {/* Top-Only Retro Inked Sawtooth Tear Edge */}
+            <svg
+              viewBox="0 0 232 9"
+              preserveAspectRatio="none"
+              className="block w-full h-[9px] overflow-visible"
+              aria-hidden="true"
+            >
+              <path
+                d="M 0.75 9 L 0.75 7.5 L 8.5 1.5 L 16.5 7.5 L 24.5 1.5 L 32.5 7.5 L 40.5 1.5 L 48.5 7.5 L 56.5 1.5 L 64.5 7.5 L 72.5 1.5 L 80.5 7.5 L 88.5 1.5 L 96.5 7.5 L 104.5 1.5 L 112.5 7.5 L 120.5 1.5 L 128.5 7.5 L 136.5 1.5 L 144.5 7.5 L 152.5 1.5 L 160.5 7.5 L 168.5 1.5 L 176.5 7.5 L 184.5 1.5 L 192.5 7.5 L 200.5 1.5 L 208.5 7.5 L 216.5 1.5 L 224.5 7.5 L 231.25 2.5 L 231.25 9 Z"
+                fill="#FFFDF7"
+              />
+              <path
+                d="M 0.75 9 L 0.75 7.5 L 8.5 1.5 L 16.5 7.5 L 24.5 1.5 L 32.5 7.5 L 40.5 1.5 L 48.5 7.5 L 56.5 1.5 L 64.5 7.5 L 72.5 1.5 L 80.5 7.5 L 88.5 1.5 L 96.5 7.5 L 104.5 1.5 L 112.5 7.5 L 120.5 1.5 L 128.5 7.5 L 136.5 1.5 L 144.5 7.5 L 152.5 1.5 L 160.5 7.5 L 168.5 1.5 L 176.5 7.5 L 184.5 1.5 L 192.5 7.5 L 200.5 1.5 L 208.5 7.5 L 216.5 1.5 L 224.5 7.5 L 231.25 2.5 L 231.25 9"
+                fill="none"
+                stroke="#2D3154"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
 
-            {/* Core Score + Rank Badge */}
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="font-display text-[28px] font-black text-[#5358D6] tabular-nums leading-none">
-                {session.totalPoints}
-                <span className="text-[12px] font-bold text-[#8E94A4] ml-1">PTS</span>
+            {/* Warm Thermal Paper Body (Flat Bottom Tucked Behind Monitor Top Bezel) */}
+            <div className="relative bg-[#FFFDF7] border-x-[1.5px] border-[#2D3154] px-3.5 pt-2 pb-5 space-y-2 overflow-hidden">
+              {/* Top Header Row: Title + Lightweight Share Pill */}
+              <div className="flex items-center justify-between gap-1.5 pb-1.5 border-b border-dashed border-[#DCD7C9]">
+                <span className="font-display text-[13px] font-black text-[#1A1D33] tracking-[0.02em] whitespace-nowrap">
+                  今日验货小票
+                </span>
+                <button
+                  onClick={handleCopyReceipt}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3EFE4] hover:bg-[#EAE4D5] border border-[#2D3154]/12 text-[#3F4361] text-[10.5px] font-bold active:scale-95 transition-all shrink-0"
+                >
+                  <Share2 className="w-2.5 h-2.5" />
+                  <span>晒小票</span>
+                </button>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11.5px] font-extrabold shrink-0">
-                {getRankEmoji(session.rankTitle)} {session.rankTitle}
-              </span>
-            </div>
 
-            {/* 5-Question Zero-Spoiler Color Blocks */}
-            <div className="grid grid-cols-5 gap-1.5">
-              {session.results.map((r) => {
-                const blockBg =
-                  r.points >= 85
-                    ? 'bg-[#34A873] text-white'
-                    : r.points >= 45
-                    ? 'bg-[#5358D6] text-white'
-                    : r.points >= 15
-                    ? 'bg-[#F59E0B] text-white'
-                    : 'bg-[#ECEEF4] text-[#646A78]';
-                return (
-                  <div
-                    key={r.qIndex}
-                    className={`rounded-[8px] py-1.5 px-1 flex flex-col items-center justify-center leading-tight ${blockBg}`}
-                  >
-                    <span className="text-[11px]">{r.icon}</span>
-                    <span className="font-mono text-[9.5px] font-extrabold tabular-nums mt-0.5">+{r.points}</span>
-                  </div>
-                );
-              })}
-            </div>
+              {/* Core Score + Rank Badge */}
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="font-display text-[23px] font-black text-[#5358D6] tabular-nums leading-none whitespace-nowrap">
+                  {session.totalPoints}
+                  <span className="text-[10.5px] font-bold text-[#7C8099] ml-0.5">PTS</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-[#EEF0FF] border border-[#5358D6]/15 text-[#2E4DA7] text-[10.5px] font-extrabold whitespace-nowrap shrink-0">
+                  {getRankEmoji(session.rankTitle)} {session.rankTitle}
+                </span>
+              </div>
 
-            {/* Beat Percentage */}
-            <div className="text-center text-[11px] font-semibold text-[#646A78] tabular-nums">
-              击败今日 {session.beatPct}% 买手
+              {/* 5-Question Compact Zero-Spoiler Color Blocks */}
+              <div className="grid grid-cols-5 gap-1">
+                {session.results.map((r) => {
+                  const blockBg =
+                    r.points >= 85
+                      ? 'bg-[#34A873] text-white'
+                      : r.points >= 45
+                      ? 'bg-[#5358D6] text-white'
+                      : r.points >= 15
+                      ? 'bg-[#F59E0B] text-white'
+                      : 'bg-[#EBE8DF] text-[#5B5F75]';
+                  return (
+                    <div
+                      key={r.qIndex}
+                      className={`rounded-[6px] py-1 px-0.5 flex flex-col items-center justify-center leading-tight ${blockBg}`}
+                    >
+                      <span className="text-[10px] leading-none">{r.icon}</span>
+                      <span className="font-mono text-[8.5px] font-extrabold tabular-nums mt-0.5 whitespace-nowrap">
+                        +{r.points}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Beat Percentage */}
+              <div className="text-center text-[10.5px] font-semibold text-[#646880] tabular-nums">
+                击败今日 {session.beatPct}% 买手
+              </div>
+
+              {/* Subtle Upward Slot-Contact Shadow at Bottom Edge */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background: 'linear-gradient(0deg, rgba(45,49,84,0.16) 0%, rgba(45,49,84,0.04) 55%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-5"
+              />
             </div>
           </div>
         )}
 
-        {/* CRT Monitor Shell (Cream Bezel + Indigo Accent Frame + Dark Pixel Screen) */}
+        {/* CRT Monitor Shell (z-10 ABOVE Receipt Bottom Edge + Top Paper Slot Slit) */}
         <div
-          className={`w-[282px] transition-all duration-300 ${
+          className={`relative z-10 w-[282px] transition-all duration-300 ${
             stage === 'feedback' && lastResult?.shake ? 'animate-shake' : ''
           }`}
         >
           {/* Upper Monitor Housing */}
-          <div className="rounded-[18px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-3 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_10px_24px_rgba(32,36,78,0.22)]">
+          <div className="relative rounded-[18px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-3 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_10px_24px_rgba(32,36,78,0.22)]">
+            {/* Subtle Centered Paper-Output Slot Slit on Top Edge of CRT */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[2px] left-1/2 -translate-x-1/2 w-[236px] h-[3.5px] rounded-full bg-[#262A44] shadow-[inset_0_1px_1px_rgba(0,0,0,0.65)]"
+            />
             {/* Inner Indigo Bezel */}
             <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
               {/* Deep Blue-Black CRT Pixel Screen */}
