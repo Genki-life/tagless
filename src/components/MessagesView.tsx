@@ -429,7 +429,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[96px]">
+    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[calc(var(--dock-height)+40px)]">
       <div className="px-5 pt-4 pb-2 flex items-center justify-between">
         <h1 className="font-display text-[24px] font-black tracking-[-0.025em] text-[#0D0E12]">消息</h1>
         <button
@@ -454,13 +454,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 <UserAvatar
                   seed={cand.name || cand.char}
                   alt={cand.name}
-                  className="w-14 h-14 shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white"
+                  className="w-16 h-16 shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white"
                 />
                 <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#0D0E12] text-white font-display text-[10px] font-bold tabular-nums ring-2 ring-[#F5F5F7]">
                   {getMatchPctLabel(cand.matchLabel, idx)}
                 </span>
               </div>
-              <span className="text-[12px] font-semibold text-[#0D0E12] mt-1 max-w-[60px] truncate">
+              <span className="text-[13px] font-semibold text-[#0D0E12] mt-1 max-w-16 truncate">
                 {cand.name}
               </span>
             </button>
@@ -507,8 +507,8 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   <UserAvatar
                     seed={t.kind === 'group' ? t.avatarChar : t.title || t.avatarChar}
                     alt={t.title}
-                    className={`w-12 h-12 ring-1 ring-black/5 ${
-                      t.kind === 'group' ? '!rounded-[16px]' : 'rounded-full'
+                    className={`w-14 h-14 ring-1 ring-black/5 ${
+                      t.kind === 'group' ? '!rounded-[19px]' : 'rounded-full'
                     }`}
                   />
                   {t.unread > 0 && (
@@ -520,10 +520,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-[15px] font-bold text-[#0D0E12] truncate">{t.title}</span>
+                    <span className="font-display text-[17px] font-bold text-[#0D0E12] truncate">{t.title}</span>
                     <span className="text-[11px] text-[#9AA0AE] shrink-0">{t.lastTime}</span>
                   </div>
-                  <div className="text-[13px] text-[#646A78] truncate mt-1">{t.subtitle}</div>
+                  <div className="text-[14px] text-[#646A78] truncate mt-1">{t.subtitle}</div>
                 </div>
               </button>
             ))

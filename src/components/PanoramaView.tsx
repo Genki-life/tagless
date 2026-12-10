@@ -133,26 +133,28 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
               </div>
             </div>
 
-            {/* Liquid-Glass Dock (Active-only label + icon-only inactive tabs) */}
+            {/* Liquid-Glass Dock */}
             <div className="flex items-center gap-2 pt-2.5">
-              <div className="lumo-dock-glass flex-1 h-10 rounded-full p-1 flex items-center font-display text-[11px]">
-                <span className="w-[44%] h-full rounded-full bg-white/95 shadow-xs text-[#0D0E12] font-bold inline-flex items-center justify-center gap-1">
+              <div className="lumo-dock-glass flex-1 h-11 rounded-full p-1 flex items-center font-display text-[10px] leading-tight">
+                <span className="flex-1 h-full rounded-full bg-white/95 shadow-xs text-[#0D0E12] font-bold inline-flex flex-col items-center justify-center gap-0.5">
                   <Compass className="w-3.5 h-3.5" strokeWidth={2.3} />
                   <span>探索</span>
                 </span>
-                <span className="w-[28%] h-full inline-flex items-center justify-center text-[#1D2029]/80">
+                <span className="flex-1 h-full inline-flex flex-col items-center justify-center gap-0.5 text-[#1D2029]/80">
                   <span className="relative inline-flex">
                     <MessageCircle className="w-3.5 h-3.5" strokeWidth={2} />
                     <span className="absolute -top-1 -right-1.5 w-3 h-3 rounded-full bg-[#E35B87] text-white text-[7px] font-bold flex items-center justify-center">
                       5
                     </span>
                   </span>
+                  <span>消息</span>
                 </span>
-                <span className="w-[28%] h-full inline-flex items-center justify-center text-[#1D2029]/80">
+                <span className="flex-1 h-full inline-flex flex-col items-center justify-center gap-0.5 text-[#1D2029]/80">
                   <User className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>我的</span>
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-md font-bold flex items-center justify-center">
+              <div className="w-11 h-11 rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-md font-bold flex items-center justify-center">
                 +
               </div>
             </div>

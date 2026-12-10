@@ -501,8 +501,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               ? 'bottom-[-170px] opacity-40 scale-95 pointer-events-none'
               : 'bottom-[18px]'
             : stage === 'summary'
-            ? 'bottom-[94px]'
-            : 'bottom-[110px]'
+            ? 'bottom-[calc(var(--dock-height)+38px)]'
+            : 'bottom-[calc(var(--dock-height)+54px)]'
         }`}
       >
         {/* Persistent Compact 「今日验货小票」 Emerging Behind CRT Top Slot (82% CRT Width = 232px) */}
