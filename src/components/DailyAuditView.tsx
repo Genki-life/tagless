@@ -4,14 +4,13 @@ import {
   GripVertical,
   RotateCcw,
   Share2,
-  BookOpen,
   Users,
   X,
-  Check,
-  Sparkles,
   CornerDownLeft,
   ChevronUp,
   HelpCircle,
+  RefreshCw,
+  MessageCircle,
 } from 'lucide-react';
 import { AuditGuideModal } from './AuditGuideModal';
 import {
@@ -46,6 +45,46 @@ type Stage = 'idle' | 'playing' | 'feedback' | 'summary' | 'closed_idle';
 const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
 
 const AUDIT_PROGRESS_STORAGE_KEY = 'tagless_audit_progress_v1';
+const AUDIT_PEER_MATCH_STORAGE_KEY = 'tagless_audit_peer_match_v1';
+const MAX_DAILY_PEER_REFRESHES = 3;
+
+interface SavedPeerMatchState {
+  dateKey: string;
+  peerIndex: number;
+  remainingRefreshes: number;
+}
+
+function loadPeerMatchState(todayDate: string): SavedPeerMatchState {
+  try {
+    const raw = localStorage.getItem(AUDIT_PEER_MATCH_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SavedPeerMatchState;
+      if (
+        parsed &&
+        parsed.dateKey === todayDate &&
+        typeof parsed.peerIndex === 'number' &&
+        typeof parsed.remainingRefreshes === 'number'
+      ) {
+        return {
+          dateKey: todayDate,
+          peerIndex: Math.max(0, parsed.peerIndex),
+          remainingRefreshes: Math.max(0, Math.min(MAX_DAILY_PEER_REFRESHES, parsed.remainingRefreshes)),
+        };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { dateKey: todayDate, peerIndex: 0, remainingRefreshes: MAX_DAILY_PEER_REFRESHES };
+}
+
+function persistPeerMatchState(state: SavedPeerMatchState) {
+  try {
+    localStorage.setItem(AUDIT_PEER_MATCH_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface SavedAuditProgress {
   dateKey: string;
@@ -96,7 +135,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   savedSession,
   onCompleteSession,
   onResetSession,
-  onNominateAnswer,
+  onNominateAnswer: _onNominateAnswer,
   onGameActiveChange,
   onSwitchToCommunity: _onSwitchToCommunity,
   onChatWithPeer,
@@ -133,7 +172,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   // Summary & guide drawers/modals
   const [showPeerDrawer, setShowPeerDrawer] = useState(false);
-  const [showReviewDrawer, setShowReviewDrawer] = useState(false);
+  const [peerMatch, setPeerMatch] = useState<SavedPeerMatchState>(() => loadPeerMatchState(todayDate));
   const [showGuide, setShowGuide] = useState(false);
 
   const feedbackTimerRef = useRef<number | null>(null);
@@ -295,7 +334,6 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     setQ5Matches([]);
     setQ5Feedback(null);
     setShowPeerDrawer(false);
-    setShowReviewDrawer(false);
     setStage('playing');
   };
 
@@ -551,9 +589,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   </div>
                 )}
 
-                {/* Stage: CLOSED_IDLE (Returned after completing) */}
+                {/* Stage: CLOSED_IDLE (Returned after completing — clickable to re-open receipt) */}
                 {stage === 'closed_idle' && session && (
-                  <div className="relative z-10 space-y-1.5">
+                  <div
+                    onClick={() => setStage('summary')}
+                    className="relative z-10 space-y-1.5 cursor-pointer"
+                  >
                     <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#86EFAC] tabular-nums">
                       {todayDate} · CLOSED
                     </div>
@@ -676,12 +717,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         )}
       </div>
 
-      {/* Top-Left Exit Pill + Compact Progress/Timer Strip during Playing */}
+      {/* Top-Left Exit Pill + Compact Progress/Timer Strip during Playing (Cleanly below iOS Status Bar) */}
       {stage === 'playing' && (
-        <div className="absolute top-[14px] left-4 right-4 z-40 flex items-center justify-between gap-2 pointer-events-none">
+        <div className="absolute top-[48px] left-4 right-4 z-40 flex items-center justify-between gap-2 pointer-events-none">
           <button
             onClick={handleExitMidway}
-            className="pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-sm text-[12px] font-bold text-[#1E2235] hover:bg-white active:scale-95 transition-all"
+            className="pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-white/95 shadow-sm text-[12px] font-bold text-[#1E2235] hover:bg-white active:scale-95 transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.4} />
             <span>退出</span>
@@ -702,7 +743,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       {/* L3 (z-30): Dynamic Question Card (Springs up cleanly above CRT during playing!) */}
       {stage === 'playing' && (
         <div
-          className="absolute inset-x-4 top-[58px] z-30 transition-all duration-250"
+          className="absolute inset-x-4 top-[90px] z-30 transition-all duration-250"
         >
           <div
             key={`q-card-${qIndex}`}
@@ -966,13 +1007,22 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       {/* L3 (z-30): Printed Jagged Thermal Settlement Receipt (Stage 4: Summary) */}
       {stage === 'summary' && session && (
         <div className="absolute inset-x-5 top-[92px] bottom-[88px] z-30 flex flex-col items-center justify-center overflow-y-auto no-scrollbar">
-          <div className="animate-receipt-print w-full max-w-[330px] receipt-zig bg-white px-5 py-5 shadow-[0_22px_50px_rgba(24,28,68,0.22)] space-y-4">
+          <div className="relative animate-receipt-print w-full max-w-[330px] receipt-zig bg-white px-5 py-5 shadow-[0_22px_50px_rgba(24,28,68,0.22)] space-y-4">
+            {/* Top-Right Close Button (>=32x32px hit target) */}
+            <button
+              onClick={() => setStage('closed_idle')}
+              aria-label="收起今日验货小票"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#F5F6FA] hover:bg-[#ECEEF6] text-[#646A78] hover:text-[#0D0E12] flex items-center justify-center active:scale-90 transition-all"
+            >
+              <X className="w-4 h-4" strokeWidth={2.3} />
+            </button>
+
             {/* Receipt Header */}
             <div className="text-center pb-3 border-b border-dashed border-[#DCDFE8] space-y-1">
-              <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#646A78]">
-                TAGLESS AUDIT RECEIPT · #{session.issueNo}
+              <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#646A78] tabular-nums">
+                {todayDate}
               </div>
-              <div className="font-display text-[17px] font-black text-[#0D0E12]">拆签今日验货小票</div>
+              <div className="font-display text-[17px] font-black text-[#0D0E12]">今日验货小票</div>
               <div className="pt-1 font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
                 {session.totalPoints}
                 <span className="text-[15px] font-bold text-[#8E94A4]"> PTS</span>
@@ -1017,35 +1067,33 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               ))}
             </div>
 
-            {/* 3 Bottom Exits */}
+            {/* Clean 2-Button Footer */}
             <div className="space-y-2 pt-1">
               <button
                 onClick={() => setShowPeerDrawer(true)}
                 className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_20px_rgba(83,88,214,0.32)] active:scale-98"
               >
                 <Users className="w-4 h-4" />
-                <span>匹配同温层 1v1</span>
+                <span>寻找同温层</span>
               </button>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={handleCopyReceipt}
-                  className="h-10 rounded-full bg-[#F5F5F7] text-[#0D0E12] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1 active:scale-95"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>晒今日小票</span>
-                </button>
-                <button
-                  onClick={() => setShowReviewDrawer(true)}
-                  className="h-10 rounded-full bg-[#F5F5F7] text-[#0D0E12] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1 active:scale-95"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>复盘答案</span>
-                </button>
-              </div>
+              <button
+                onClick={handleCopyReceipt}
+                className="w-full h-10 rounded-full bg-[#F7F8FC] border border-[#E2E5F2] text-[#0D0E12] font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-97"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>晒今日小票</span>
+              </button>
 
               <button
                 onClick={() => {
+                  const freshPeer = {
+                    dateKey: todayDate,
+                    peerIndex: 0,
+                    remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
+                  };
+                  setPeerMatch(freshPeer);
+                  persistPeerMatchState(freshPeer);
                   onResetSession();
                   startNewGame();
                 }}
@@ -1059,137 +1107,126 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         </div>
       )}
 
-      {/* Half-Screen Drawer 1: Match Same-Tier 1v1 Peers */}
-      {showPeerDrawer && session && (
-        <div
-          onClick={() => setShowPeerDrawer(false)}
-          className="absolute inset-0 z-50 bg-[#0D0E12]/45 backdrop-blur-xs flex flex-col justify-end"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-t-[28px] p-5 space-y-3.5 max-h-[76%] overflow-y-auto no-scrollbar shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">同温层买手 · 1v1 破冰</div>
-                <div className="text-[12px] text-[#646A78]">基于 #42 验货局单题撞答案与估价重合匹配</div>
-              </div>
-              <button
-                onClick={() => setShowPeerDrawer(false)}
-                aria-label="关闭"
-                className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {/* Half-Screen Drawer: 「寻找同温层」Single-Card Match + 3 Daily Refreshes */}
+      {showPeerDrawer && session && peers.length > 0 && (() => {
+        const activePeer = peers[peerMatch.peerIndex % peers.length];
+        const canRefresh = peerMatch.remainingRefreshes > 0;
+        const handleRefreshPeer = () => {
+          if (!canRefresh) return;
+          const nextState: SavedPeerMatchState = {
+            dateKey: todayDate,
+            peerIndex: (peerMatch.peerIndex + 1) % peers.length,
+            remainingRefreshes: peerMatch.remainingRefreshes - 1,
+          };
+          setPeerMatch(nextState);
+          persistPeerMatchState(nextState);
+        };
 
-            {peers.map((peer) => (
-              <div key={peer.id} className="rounded-[20px] bg-[#F7F8FC] p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      style={{ backgroundColor: peer.bg }}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-display text-[14px] font-bold ${
-                        peer.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
-                      }`}
-                    >
-                      {peer.char}
+        return (
+          <div
+            onClick={() => setShowPeerDrawer(false)}
+            className="absolute inset-0 z-50 bg-[#0D0E12]/45 backdrop-blur-xs flex flex-col justify-end"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-t-[28px] p-5 pb-6 space-y-4 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">寻找同温层</div>
+                  <div className="text-[12px] text-[#646A78]">为你挑出 1 位同分段、单题直觉重合的买手</div>
+                </div>
+                <button
+                  onClick={() => setShowPeerDrawer(false)}
+                  aria-label="关闭"
+                  className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center text-[#0D0E12]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Single Peer Card with smooth switch animation */}
+              <div
+                key={activePeer.id}
+                className="animate-in fade-in duration-200 rounded-[22px] bg-[#F7F8FC] border border-[#E8EBF5] p-4 space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    style={{ backgroundColor: activePeer.bg }}
+                    className={`w-11 h-11 rounded-full flex items-center justify-center font-display text-[15px] font-bold shrink-0 ${
+                      activePeer.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
+                    }`}
+                  >
+                    {activePeer.char}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-[15px] font-extrabold text-[#0D0E12] truncate">
+                        {activePeer.name}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#EEF0FF] text-[#5358D6] text-[10.5px] font-bold shrink-0">
+                        {activePeer.rankTitle}
+                      </span>
                     </div>
-                    <div>
-                      <div className="font-display text-[14px] font-extrabold text-[#0D0E12]">{peer.name}</div>
-                      <div className="text-[11px] font-semibold text-[#5358D6]">
-                        {peer.score} PTS · {peer.anchorTag}
-                      </div>
+                    <div className="text-[11.5px] font-semibold text-[#5358D6] mt-0.5 tabular-nums">
+                      {activePeer.score} PTS · {activePeer.anchorTag}
                     </div>
                   </div>
                 </div>
-                <p className="text-[12px] text-[#4B505E] leading-relaxed">{peer.anchorDetail}</p>
+
+                <p className="text-[12.5px] text-[#4B505E] leading-relaxed">{activePeer.anchorDetail}</p>
+
+                {/* Quick Icebreakers */}
                 <div className="space-y-1.5">
-                  {peer.icebreakers.map((line) => (
+                  {activePeer.icebreakers.map((line) => (
                     <button
                       key={line}
                       onClick={() => {
                         setShowPeerDrawer(false);
-                        onChatWithPeer(peer, line);
+                        onChatWithPeer(activePeer, line);
                       }}
                       className="w-full text-left px-3 py-2 rounded-[12px] bg-white border border-[#E6E8F2] text-[12px] font-medium text-[#0D0E12] hover:border-[#5358D6] active:scale-[0.99] transition-all flex items-center justify-between gap-2"
                     >
                       <span className="truncate">{line}</span>
-                      <span className="shrink-0 text-[11px] font-bold text-[#5358D6]">开聊 ›</span>
+                      <span className="shrink-0 text-[11px] font-bold text-[#5358D6]">选用 ›</span>
                     </button>
                   ))}
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* Half-Screen Drawer 2: Review 5 Answers & One-Tap Nominate */}
-      {showReviewDrawer && session && (
-        <div
-          onClick={() => setShowReviewDrawer(false)}
-          className="absolute inset-0 z-50 bg-[#0D0E12]/45 backdrop-blur-xs flex flex-col justify-end"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-t-[28px] p-5 space-y-3.5 max-h-[78%] overflow-y-auto no-scrollbar shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">#42 验货局复盘</div>
+                {/* Primary CTA: 打招呼 */}
+                <button
+                  onClick={() => {
+                    setShowPeerDrawer(false);
+                    onChatWithPeer(activePeer, activePeer.icebreakers[0]);
+                  }}
+                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_18px_rgba(83,88,214,0.28)] active:scale-98"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>打招呼</span>
+                </button>
+              </div>
+
+              {/* Secondary Action: 换一个 (3 daily refreshes, persisted) */}
               <button
-                onClick={() => setShowReviewDrawer(false)}
-                aria-label="关闭"
-                className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center"
+                onClick={handleRefreshPeer}
+                disabled={!canRefresh}
+                className={`w-full h-10 rounded-full font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
+                  canRefresh
+                    ? 'bg-[#F5F6FA] border border-[#E2E5F2] text-[#3C415C] hover:bg-[#ECEEF6] active:scale-97'
+                    : 'bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
+                }`}
               >
-                <X className="w-4 h-4" />
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>
+                  {canRefresh
+                    ? `换一个（剩余 ${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
+                    : `今日刷新次数已用完（0/${MAX_DAILY_PEER_REFRESHES}）`}
+                </span>
               </button>
             </div>
-
-            {session.results.map((r) => (
-              <div key={r.qIndex} className="rounded-[18px] bg-[#F7F8FC] p-3.5 space-y-1.5">
-                <div className="flex items-center justify-between text-[13px]">
-                  <span className="font-display font-extrabold text-[#0D0E12]">
-                    {r.icon} Q{r.qIndex + 1} · {r.typeLabel}
-                  </span>
-                  <span className="font-mono font-bold text-[#5358D6] tabular-nums">+{r.points} PTS</span>
-                </div>
-                <div className="text-[12px] text-[#0D0E12]">
-                  <span className="text-[#646A78]">你的作答：</span>
-                  {r.userAnswerSummary}
-                </div>
-                <div className="text-[12px] text-[#4B505E]">
-                  <span className="text-[#646A78]">标准参考：</span>
-                  {r.standardAnswerSummary}
-                </div>
-                {r.canNominate && (
-                  <button
-                    onClick={() => {
-                      if (r.nominated) return;
-                      onNominateAnswer(r.qIndex, r.userAnswerSummary);
-                      setSession((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              results: prev.results.map((item) =>
-                                item.qIndex === r.qIndex ? { ...item, nominated: true } : item
-                              ),
-                            }
-                          : prev
-                      );
-                    }}
-                    disabled={r.nominated}
-                    className="mt-1 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#5358D6] disabled:bg-[#34A873] text-white text-[11px] font-bold"
-                  >
-                    {r.nominated ? <Check className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
-                    <span>{r.nominated ? '已提名入库 (+50 清醒值)' : '一键提名入库'}</span>
-                  </button>
-                )}
-              </div>
-            ))}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 5-Page Swipeable Gameplay Guide Modal */}
       {showGuide && <AuditGuideModal onClose={() => setShowGuide(false)} />}

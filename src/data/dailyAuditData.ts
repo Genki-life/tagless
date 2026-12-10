@@ -504,7 +504,18 @@ export function getAuditPeers(session: AuditSessionResult): AuditMatchPeer[] {
       rankTitle: '价格屠夫',
       anchorTag: 'Q3 同频硬核鞋控',
       anchorDetail: '同样拒绝品牌溢价，偏好硬核实战跑鞋与高保值二手数码',
-      icebreakers: ['刚打完 #42 验货局，求推荐 500 内脚感最稳的慢跑鞋！', '你 Q5 30 秒敲了几个鞋牌？'],
+      icebreakers: ['刚打完今日验货，求推荐 500 内脚感最稳的慢跑鞋！', '你 Q5 30 秒敲了几个鞋牌？'],
+    },
+    {
+      id: 'peer-luye',
+      name: '陆野',
+      char: '野',
+      bg: '#BFE8D4',
+      score: Math.max(220, session.totalPoints - 5),
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q1 价格排序全中同好',
+      anchorDetail: '对小家电品牌溢价极其敏感，擅长 3 秒拆穿网红小家电智商税',
+      icebreakers: ['今天 Q1 小家电排价咱俩思路一模一样！', '最近有没有买过最不后悔的小家电？'],
     },
   ];
 }
