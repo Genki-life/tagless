@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUp,
-  ArrowDown,
+  ArrowLeft,
+  GripVertical,
   RotateCcw,
   Share2,
   BookOpen,
@@ -45,12 +45,51 @@ type Stage = 'idle' | 'playing' | 'feedback' | 'summary' | 'closed_idle';
 
 const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
 
+const AUDIT_PROGRESS_STORAGE_KEY = 'tagless_audit_progress_v1';
+
+interface SavedAuditProgress {
+  dateKey: string;
+  qIndex: number;
+  timeLeft: number;
+  results: AuditQuestionResult[];
+  accScore: number;
+  q1Order: Q1Item[];
+  q2Guess: number;
+  textAnswer: string;
+  q5Matches: { canonical: string; points: 10 | 20 }[];
+}
+
 function formatTodayDate(): string {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}.${m}.${d}`;
+}
+
+function loadSavedProgress(todayDate: string): SavedAuditProgress | null {
+  try {
+    const raw = localStorage.getItem(AUDIT_PROGRESS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedAuditProgress;
+    if (!parsed || parsed.dateKey !== todayDate) return null;
+    if (typeof parsed.qIndex !== 'number' || parsed.qIndex < 0 || parsed.qIndex > 4) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function persistProgress(progress: SavedAuditProgress | null) {
+  try {
+    if (!progress) {
+      localStorage.removeItem(AUDIT_PROGRESS_STORAGE_KEY);
+    } else {
+      localStorage.setItem(AUDIT_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    }
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
@@ -65,6 +104,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 }) => {
   const todayDate = formatTodayDate();
   const [stage, setStage] = useState<Stage>(() => (savedSession ? 'closed_idle' : 'idle'));
+  const [savedProgress, setSavedProgress] = useState<SavedAuditProgress | null>(() =>
+    savedSession ? null : loadSavedProgress(todayDate)
+  );
   const [qIndex, setQIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(Q_TIME_LIMITS[0]);
   const [results, setResults] = useState<AuditQuestionResult[]>([]);
@@ -75,7 +117,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   // Per-question interactive states
   const [q1Order, setQ1Order] = useState<Q1Item[]>(Q1_INITIAL_SHUFFLED);
-  const [q1SelectedIdx, setQ1SelectedIdx] = useState<number | null>(null);
+  const [draggingId, setDraggingId] = useState<Q1Item['id'] | null>(null);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const q1ListRef = useRef<HTMLDivElement | null>(null);
+  const dragStartYRef = useRef(0);
+  const dragCurrentIdxRef = useRef(-1);
   const [q2Guess, setQ2Guess] = useState(1150);
   const [textAnswer, setTextAnswer] = useState('');
   const [inputFocused, setInputFocused] = useState(false);
@@ -165,6 +211,19 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       setQ5Matches([]);
       setQ5Feedback(null);
       setStage('playing');
+      const checkpoint: SavedAuditProgress = {
+        dateKey: todayDate,
+        qIndex: nextQ,
+        timeLeft: Q_TIME_LIMITS[nextQ],
+        results: currResults,
+        accScore: currAcc,
+        q1Order: Q1_INITIAL_SHUFFLED,
+        q2Guess: 1150,
+        textAnswer: '',
+        q5Matches: [],
+      };
+      setSavedProgress(checkpoint);
+      persistProgress(checkpoint);
     } else {
       const { rankTitle, beatPct } = getAuditRank(currAcc);
       const finalSession: AuditSessionResult = {
@@ -175,6 +234,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         results: currResults,
         completedAt: '今日已入账',
       };
+      setSavedProgress(null);
+      persistProgress(null);
       setSession(finalSession);
       setStage('summary');
       onCompleteSession(finalSession);
@@ -191,16 +252,16 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       else if (qIndex === 2) finishQuestion(scoreQ3(textAnswer));
       else if (qIndex === 3) finishQuestion(scoreQ4(textAnswer));
       else {
-        const pts = Math.min(100, q5Matches.reduce((a, b) => a + b.points, 0));
+        const pts = q5Matches.reduce((a, b) => a + b.points, 0);
         finishQuestion({
           qIndex: 4,
           typeLabel: '限时狂飙',
           icon: '🔥',
           points: pts,
-          badge: pts >= 80 ? '人形鞋库' : pts >= 40 ? '稳健输出' : '手速热身',
+          badge: pts >= 120 ? '人形鞋库' : pts >= 60 ? '稳健输出' : '手速热身',
           quip:
-            pts >= 80
-              ? `30 秒狂敲 ${q5Matches.length} 个鞋牌，货架全在你脑子里！`
+            pts >= 100
+              ? `30 秒狂敲 ${q5Matches.length} 个鞋牌砍下 ${pts} PTS，货架全在你脑子里！`
               : `共入账 ${q5Matches.length} 个鞋牌，下次试试多敲小众跑鞋 (+20)`,
           userAnswerSummary: q5Matches.length > 0 ? q5Matches.map((m) => m.canonical).join('、') : '未命中',
           standardAnswerSummary: '大众牌 +10/个（耐克/阿迪/安踏…）｜小众牌 +20/个（索康尼/HOKA/昂跑/萨洛蒙…）',
@@ -217,6 +278,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   const startNewGame = () => {
     submittedForQRef.current = -1;
+    setSavedProgress(null);
+    persistProgress(null);
     setQIndex(0);
     setTimeLeft(Q_TIME_LIMITS[0]);
     setResults([]);
@@ -224,7 +287,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     setDisplayScore(0);
     setLastResult(null);
     setQ1Order(Q1_INITIAL_SHUFFLED);
-    setQ1SelectedIdx(null);
+    setDraggingId(null);
+    setDragOffsetY(0);
     setQ2Guess(1150);
     setTextAnswer('');
     setQ5Input('');
@@ -235,30 +299,104 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     setStage('playing');
   };
 
-  // Q1 reorder helpers (tap-to-swap + up/down arrows)
-  const swapQ1 = (i: number, j: number) => {
-    if (i < 0 || j < 0 || i >= q1Order.length || j >= q1Order.length) return;
-    setQ1Order((prev) => {
-      const next = [...prev];
-      const tmp = next[i];
-      next[i] = next[j];
-      next[j] = tmp;
-      return next;
-    });
+  const resumeFromCheckpoint = () => {
+    if (!savedProgress) {
+      startNewGame();
+      return;
+    }
+    submittedForQRef.current = savedProgress.qIndex - 1;
+    setQIndex(savedProgress.qIndex);
+    setTimeLeft(Math.max(3, savedProgress.timeLeft));
+    setResults(savedProgress.results);
+    setAccScore(savedProgress.accScore);
+    setDisplayScore(savedProgress.accScore);
+    setLastResult(null);
+    setQ1Order(savedProgress.q1Order.length === 4 ? savedProgress.q1Order : Q1_INITIAL_SHUFFLED);
+    setDraggingId(null);
+    setDragOffsetY(0);
+    setQ2Guess(savedProgress.q2Guess);
+    setTextAnswer(savedProgress.textAnswer);
+    setQ5Input('');
+    setQ5Matches(savedProgress.q5Matches);
+    setQ5Feedback(null);
+    setStage('playing');
   };
 
-  const handleQ1Tap = (idx: number) => {
-    if (q1SelectedIdx === null) {
-      setQ1SelectedIdx(idx);
-    } else if (q1SelectedIdx === idx) {
-      setQ1SelectedIdx(null);
+  const handleExitMidway = () => {
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setInputFocused(false);
+    setDraggingId(null);
+    setDragOffsetY(0);
+    const checkpoint: SavedAuditProgress = {
+      dateKey: todayDate,
+      qIndex,
+      timeLeft: Math.max(1, timeLeft),
+      results,
+      accScore,
+      q1Order,
+      q2Guess,
+      textAnswer,
+      q5Matches,
+    };
+    setSavedProgress(checkpoint);
+    persistProgress(checkpoint);
+    setStage('idle');
+    onToast('已暂存当前验货进度，可随时回来继续');
+  };
+
+  // Q1 Pointer-Event pure drag-to-reorder handlers
+  const handleQ1PointerDown = (e: React.PointerEvent<HTMLDivElement>, id: Q1Item['id'], idx: number) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDraggingId(id);
+    setDragOffsetY(0);
+    dragStartYRef.current = e.clientY;
+    dragCurrentIdxRef.current = idx;
+  };
+
+  const handleQ1PointerMove = (e: React.PointerEvent<HTMLDivElement>, id: Q1Item['id']) => {
+    if (draggingId !== id) return;
+    const dy = e.clientY - dragStartYRef.current;
+    const firstRow = q1ListRef.current?.children[0] as HTMLElement | undefined;
+    const rowPitch = firstRow ? firstRow.getBoundingClientRect().height + 8 : 54;
+    const curIdx = dragCurrentIdxRef.current;
+
+    if (dy > rowPitch * 0.55 && curIdx < q1Order.length - 1) {
+      const targetIdx = curIdx + 1;
+      setQ1Order((prev) => {
+        const next = [...prev];
+        const [moved] = next.splice(curIdx, 1);
+        next.splice(targetIdx, 0, moved);
+        return next;
+      });
+      dragCurrentIdxRef.current = targetIdx;
+      dragStartYRef.current += rowPitch;
+      setDragOffsetY(e.clientY - dragStartYRef.current);
+    } else if (dy < -rowPitch * 0.55 && curIdx > 0) {
+      const targetIdx = curIdx - 1;
+      setQ1Order((prev) => {
+        const next = [...prev];
+        const [moved] = next.splice(curIdx, 1);
+        next.splice(targetIdx, 0, moved);
+        return next;
+      });
+      dragCurrentIdxRef.current = targetIdx;
+      dragStartYRef.current -= rowPitch;
+      setDragOffsetY(e.clientY - dragStartYRef.current);
     } else {
-      swapQ1(q1SelectedIdx, idx);
-      setQ1SelectedIdx(null);
+      setDragOffsetY(dy);
     }
   };
 
-  // Q5 blitz submit one brand
+  const handleQ1PointerEnd = () => {
+    setDraggingId(null);
+    setDragOffsetY(0);
+    dragCurrentIdxRef.current = -1;
+  };
+
+  // Q5 blitz submit one brand (uncapped!)
   const handleQ5AddBrand = () => {
     const raw = q5Input.trim();
     if (!raw) return;
@@ -274,24 +412,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       return;
     }
     const nextList = [{ canonical: hit.canonical, points: hit.points }, ...q5Matches];
-    const nextTotal = Math.min(100, nextList.reduce((a, b) => a + b.points, 0));
     setQ5Matches(nextList);
     setQ5Feedback(`+${hit.points} PTS · ${hit.canonical}`);
     setQ5Input('');
-
-    if (nextTotal >= 100) {
-      finishQuestion({
-        qIndex: 4,
-        typeLabel: '限时狂飙',
-        icon: '🔥',
-        points: 100,
-        badge: '满分爆仓',
-        quip: `仅用 ${30 - timeLeft} 秒狂敲 ${nextList.length} 个鞋牌直接打满 100 PTS！`,
-        userAnswerSummary: nextList.map((m) => m.canonical).join('、'),
-        standardAnswerSummary: '大众牌 +10/个（耐克/阿迪/安踏…）｜小众牌 +20/个（索康尼/HOKA/昂跑/萨洛蒙…）',
-        tierColor: 'green',
-      });
-    }
   };
 
   const handleCopyReceipt = () => {
@@ -301,7 +424,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     onToast('已复制零剧透今日小票战绩');
   };
 
-  const q5CurrentPts = Math.min(100, q5Matches.reduce((a, b) => a + b.points, 0));
+  const q5CurrentPts = q5Matches.reduce((a, b) => a + b.points, 0);
   const timerPct = Math.round((timeLeft / Q_TIME_LIMITS[qIndex]) * 100);
   const isUrgent = stage === 'playing' && timeLeft <= 5;
   const peers = session ? getAuditPeers(session) : [];
@@ -346,7 +469,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             <div className="text-left">
               <div className="text-[10px] font-bold text-[#5358D6] tracking-wider">今日已打烊 · 点击重看小票</div>
               <div className="font-display text-[14px] font-black text-[#0D0E12] tabular-nums">
-                {session.totalPoints} / 500 PTS · {session.rankTitle}
+                {session.totalPoints} PTS · {session.rankTitle}
               </div>
             </div>
             <ChevronUp className="w-4 h-4 text-[#5358D6]" />
@@ -374,26 +497,57 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   className="pointer-events-none absolute inset-0"
                 />
 
-                {/* Stage: IDLE */}
+                {/* Stage: IDLE (Fresh OR Checkpoint Resume) */}
                 {stage === 'idle' && (
                   <div className="relative z-10 space-y-1.5">
                     <div className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#9AC8FF] tabular-nums">
                       {todayDate}
                     </div>
-                    <div className="font-display text-[26px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                      今日验货
-                    </div>
-                    <div className="text-[12px] font-medium text-[#D6E6FF] tabular-nums">
-                      🏷️ 14,208人已入账
-                    </div>
-                    <div className="flex items-center justify-center gap-1.5 pt-1">
-                      {[0, 1, 2, 3, 4].map((dot) => (
-                        <span
-                          key={dot}
-                          className={`w-1.5 h-1.5 rounded-full ${dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'}`}
-                        />
-                      ))}
-                    </div>
+                    {savedProgress ? (
+                      <>
+                        <div className="font-display text-[18px] font-black tracking-[0.02em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-snug">
+                          验货进行中 · 第 {savedProgress.qIndex + 1} / 5 题
+                        </div>
+                        <div className="text-[12.5px] font-bold text-[#86EFAC] tabular-nums">
+                          已入账 {savedProgress.accScore} PTS
+                        </div>
+                        <div className="flex items-center justify-center gap-1.5 pt-1">
+                          {[0, 1, 2, 3, 4].map((dot) => {
+                            const done = dot < savedProgress.results.length;
+                            const current = dot === savedProgress.qIndex;
+                            return (
+                              <span
+                                key={dot}
+                                className={`h-1.5 rounded-full transition-all ${
+                                  done
+                                    ? 'w-2 bg-[#86EFAC]'
+                                    : current
+                                    ? 'w-3 bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'
+                                    : 'w-1.5 bg-[#7DD3FC]/35'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-display text-[26px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
+                          今日验货
+                        </div>
+                        <div className="text-[12px] font-medium text-[#D6E6FF] tabular-nums">
+                          🏷️ 14,208人已入账
+                        </div>
+                        <div className="flex items-center justify-center gap-1.5 pt-1">
+                          {[0, 1, 2, 3, 4].map((dot) => (
+                            <span
+                              key={dot}
+                              className={`w-1.5 h-1.5 rounded-full ${dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'}`}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -404,7 +558,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                       {todayDate} · CLOSED
                     </div>
                     <div className="font-display text-[24px] font-black text-white tabular-nums leading-tight">
-                      {session.totalPoints} / 500 PTS
+                      {session.totalPoints} PTS
                     </div>
                     <div className="text-[12px] font-bold text-[#93C5FD]">{session.rankTitle}</div>
                   </div>
@@ -497,10 +651,16 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         {(stage === 'idle' || stage === 'closed_idle') && (
           <div className="mt-5 flex flex-col items-center">
             <button
-              onClick={stage === 'closed_idle' ? () => setStage('summary') : startNewGame}
+              onClick={
+                stage === 'closed_idle'
+                  ? () => setStage('summary')
+                  : savedProgress
+                  ? resumeFromCheckpoint
+                  : startNewGame
+              }
               className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
             >
-              {stage === 'closed_idle' ? '查看今日小票' : '开始验货'}
+              {stage === 'closed_idle' ? '查看今日小票' : savedProgress ? '继续验货' : '开始验货'}
             </button>
 
             {stage === 'idle' && (
@@ -516,24 +676,34 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         )}
       </div>
 
-      {/* L3 (z-30): Dynamic Question Card (Springs up cleanly above CRT during playing!) */}
+      {/* Top-Left Exit Pill + Compact Progress/Timer Strip during Playing */}
       {stage === 'playing' && (
-        <div
-          className={`absolute inset-x-4 z-30 transition-all duration-250 ${
-            inputFocused ? 'top-[54px]' : 'top-[56px]'
-          }`}
-        >
-          {/* Compact Top Timer Strip when keyboard / input is focused */}
+        <div className="absolute top-[14px] left-4 right-4 z-40 flex items-center justify-between gap-2 pointer-events-none">
+          <button
+            onClick={handleExitMidway}
+            className="pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-sm text-[12px] font-bold text-[#1E2235] hover:bg-white active:scale-95 transition-all"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.4} />
+            <span>退出</span>
+          </button>
+
           {inputFocused && (
-            <div className="mb-2.5 rounded-full bg-[#141A2E]/92 backdrop-blur-md px-4 py-1.5 flex items-center justify-between text-white font-mono text-[11px] shadow-md">
-              <span className="text-[#93C5FD]">ITEM 0{qIndex + 1} / 05</span>
+            <div className="pointer-events-auto rounded-full bg-[#141A2E]/92 backdrop-blur-md px-3.5 py-1.5 flex items-center gap-2.5 text-white font-mono text-[11px] shadow-md">
+              <span className="text-[#93C5FD]">0{qIndex + 1}/05</span>
               <span className={isUrgent ? 'text-[#FF6B9A] font-bold animate-pulse' : 'text-white font-bold'}>
                 ⏱ {timeLeft}s
               </span>
-              <span className="text-[#86EFAC]">ACC {accScore}</span>
+              <span className="text-[#86EFAC]">{accScore} PTS</span>
             </div>
           )}
+        </div>
+      )}
 
+      {/* L3 (z-30): Dynamic Question Card (Springs up cleanly above CRT during playing!) */}
+      {stage === 'playing' && (
+        <div
+          className="absolute inset-x-4 top-[58px] z-30 transition-all duration-250"
+        >
           <div
             key={`q-card-${qIndex}`}
             className="animate-audit-card-pop rounded-[26px] bg-white/96 backdrop-blur-xl border border-white shadow-[0_20px_48px_rgba(24,28,68,0.18)] p-5 space-y-4"
@@ -552,30 +722,55 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   ? '接力极值鉴宝'
                   : '30秒限时狂飙'}
               </span>
-              <span className="font-display text-[11px] font-bold text-[#646A78] tabular-nums">满分 100 PTS</span>
+              <span
+                className={`font-display text-[11px] font-bold tabular-nums ${
+                  qIndex === 4 ? 'text-[#5358D6]' : 'text-[#646A78]'
+                }`}
+              >
+                {qIndex === 4 ? '上不封顶' : '满分 100 PTS'}
+              </span>
             </div>
 
-            {/* Q1: Appliance Price Sorting */}
+            {/* Q1: Appliance Price Sorting (Pure Pointer Drag-to-Reorder) */}
             {qIndex === 0 && (
               <div className="space-y-3">
-                <h3 className="font-display text-[16px] font-extrabold text-[#0D0E12] leading-snug">
-                  按「官方标准零售价」从高到低排序
-                </h3>
-                <div className="space-y-2">
+                <div className="space-y-1">
+                  <h3 className="font-display text-[16px] font-extrabold text-[#0D0E12] leading-snug">
+                    按「官方标准零售价」从高到低排序
+                  </h3>
+                  <div className="text-[11.5px] font-medium text-[#7A8099]">
+                    长按或按住卡片上下拖拽排序
+                  </div>
+                </div>
+                <div ref={q1ListRef} className="space-y-2 relative">
                   {q1Order.map((item, idx) => {
-                    const selected = q1SelectedIdx === idx;
+                    const isDragging = draggingId === item.id;
                     return (
                       <div
                         key={item.id}
-                        onClick={() => handleQ1Tap(idx)}
-                        className={`rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all border ${
-                          selected
-                            ? 'bg-[#F0F4FF] border-[#5358D6] shadow-xs'
-                            : 'bg-[#F7F8FC] border-transparent hover:border-[#D9DDFB]'
+                        onPointerDown={(e) => handleQ1PointerDown(e, item.id, idx)}
+                        onPointerMove={(e) => handleQ1PointerMove(e, item.id)}
+                        onPointerUp={handleQ1PointerEnd}
+                        onPointerCancel={handleQ1PointerEnd}
+                        style={{
+                          touchAction: 'none',
+                          transform: isDragging ? `translateY(${dragOffsetY}px) scale(1.03)` : 'translateY(0) scale(1)',
+                          transition: isDragging
+                            ? 'box-shadow 140ms ease, border-color 140ms ease'
+                            : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease',
+                        }}
+                        className={`relative rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2 select-none border ${
+                          isDragging
+                            ? 'z-20 bg-white border-[#5358D6] shadow-[0_12px_26px_rgba(83,88,214,0.22)] cursor-grabbing'
+                            : 'z-10 bg-[#F7F8FC] border-transparent hover:border-[#D9DDFB] cursor-grab'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-full bg-[#0D0E12] text-white font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                          <span
+                            className={`w-6 h-6 rounded-full font-display text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                              isDragging ? 'bg-[#5358D6] text-white' : 'bg-[#0D0E12] text-white'
+                            }`}
+                          >
                             {idx + 1}
                           </span>
                           <div className="min-w-0">
@@ -584,24 +779,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            onClick={() => swapQ1(idx, idx - 1)}
-                            disabled={idx === 0}
-                            aria-label="上移"
-                            className="w-7 h-7 rounded-full bg-white text-[#0D0E12] disabled:opacity-30 flex items-center justify-center shadow-xs active:scale-90"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => swapQ1(idx, idx + 1)}
-                            disabled={idx === q1Order.length - 1}
-                            aria-label="下移"
-                            className="w-7 h-7 rounded-full bg-white text-[#0D0E12] disabled:opacity-30 flex items-center justify-center shadow-xs active:scale-90"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                        <GripVertical
+                          className={`w-4 h-4 shrink-0 ${isDragging ? 'text-[#5358D6]' : 'text-[#9CA3AF]'}`}
+                        />
                       </div>
                     );
                   })}
@@ -657,27 +837,15 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 <h3 className="font-display text-[16px] font-extrabold text-[#0D0E12] leading-snug">
                   说出一个 ¥500 以内、口碑公认好穿的通勤 / 慢跑鞋品牌
                 </h3>
-                <div className="text-[12px] text-[#646A78]">答案越硬核小众，逆向稀有度得分越高（小心撞梗）</div>
                 <input
                   value={textAnswer}
                   onFocus={() => setInputFocused(true)}
                   onBlur={() => setInputFocused(false)}
                   onChange={(e) => setTextAnswer(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && finishQuestion(scoreQ3(textAnswer))}
-                  placeholder="输入 1 个鞋品牌（支持中英文）"
+                  placeholder="示例：必迈"
                   className="w-full h-12 px-4 rounded-[16px] bg-[#F5F6FA] border border-[#DDE1F5] text-[15px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
                 />
-                <div className="flex flex-wrap gap-1.5">
-                  {['索康尼', '必迈', '美津浓', '足力健'].map((hint) => (
-                    <button
-                      key={hint}
-                      onClick={() => setTextAnswer(hint)}
-                      className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11px] font-semibold"
-                    >
-                      {hint}
-                    </button>
-                  ))}
-                </div>
                 <button
                   onClick={() => finishQuestion(scoreQ3(textAnswer))}
                   className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
@@ -703,20 +871,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   onBlur={() => setInputFocused(false)}
                   onChange={(e) => setTextAnswer(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && finishQuestion(scoreQ4(textAnswer))}
-                  placeholder="输入比 1964 年更早的品牌"
+                  placeholder="示例：李维斯"
                   className="w-full h-12 px-4 rounded-[16px] bg-[#F5F6FA] border border-[#DDE1F5] text-[15px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
                 />
-                <div className="flex flex-wrap gap-1.5">
-                  {['李维斯', 'New Balance', '匡威', '始祖鸟'].map((hint) => (
-                    <button
-                      key={hint}
-                      onClick={() => setTextAnswer(hint)}
-                      className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11px] font-semibold"
-                    >
-                      {hint}
-                    </button>
-                  ))}
-                </div>
                 <button
                   onClick={() => finishQuestion(scoreQ4(textAnswer))}
                   className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
@@ -726,7 +883,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </div>
             )}
 
-            {/* Q5: 30s Shoe Brand Blitz */}
+            {/* Q5: 30s Shoe Brand Blitz (Uncapped!) */}
             {qIndex === 4 && (
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
@@ -734,14 +891,14 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     30 秒狂敲「鞋类品牌」
                   </h3>
                   <span className="font-display text-[14px] font-black text-[#5358D6] tabular-nums shrink-0">
-                    {q5CurrentPts} / 100 PTS
+                    {q5CurrentPts} PTS
                   </span>
                 </div>
 
                 {/* Live Tag Pool */}
                 <div className="min-h-[68px] max-h-[110px] overflow-y-auto no-scrollbar rounded-[16px] bg-[#F5F6FA] p-2.5 flex flex-wrap gap-1.5 content-start">
                   {q5Matches.length === 0 ? (
-                    <span className="text-[12px] text-[#8E94A4] m-auto">大众牌 +10 · 小众牌 +20，敲完按回车连续入账</span>
+                    <span className="text-[12px] text-[#8E94A4] m-auto">大众牌 +10 · 小众牌 +20 · 上不封顶</span>
                   ) : (
                     q5Matches.map((m) => (
                       <span
@@ -769,7 +926,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     onBlur={() => setInputFocused(false)}
                     onChange={(e) => setQ5Input(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleQ5AddBrand()}
-                    placeholder="敲一个鞋牌按回车…"
+                    placeholder="示例：萨洛蒙（敲完按回车）"
                     className="flex-1 h-11 px-4 rounded-full bg-[#F5F6FA] border border-[#DDE1F5] text-[14px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
                   />
                   <button
@@ -788,7 +945,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                       typeLabel: '限时狂飙',
                       icon: '🔥',
                       points: q5CurrentPts,
-                      badge: q5CurrentPts >= 80 ? '人形鞋库' : q5CurrentPts >= 40 ? '稳健输出' : '提前收官',
+                      badge: q5CurrentPts >= 120 ? '人形鞋库' : q5CurrentPts >= 60 ? '稳健输出' : '提前收官',
                       quip: `共入账 ${q5Matches.length} 个鞋牌，拿到 ${q5CurrentPts} PTS！`,
                       userAnswerSummary:
                         q5Matches.length > 0 ? q5Matches.map((m) => m.canonical).join('、') : '未命中',
@@ -818,7 +975,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               <div className="font-display text-[17px] font-black text-[#0D0E12]">拆签今日验货小票</div>
               <div className="pt-1 font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
                 {session.totalPoints}
-                <span className="text-[15px] font-bold text-[#8E94A4]"> / 500 PTS</span>
+                <span className="text-[15px] font-bold text-[#8E94A4]"> PTS</span>
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[12px] font-bold mt-1">
                 <span>{session.rankTitle}</span>
