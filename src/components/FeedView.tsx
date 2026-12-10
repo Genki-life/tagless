@@ -100,34 +100,48 @@ export const FeedView: React.FC<FeedViewProps> = ({
     onVote(cardId, vote);
   };
 
-  // Restore exact scroll position synchronously before first paint when switching back to Explore (zero auto-slide!)
+  const isAuditTab = filter === 'audit';
+  const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
+  const prevFilterRef = useRef<FeedFilter>(filter);
+
+  // Synchronously set exact scroll position before first paint on mount or filter change (zero flash / zero auto-slide!)
   useLayoutEffect(() => {
     const el = scrollerRef.current;
-    if (!el) return;
-    const clampedIdx = Math.max(0, Math.min(activeIndex, Math.max(0, cards.length - 1)));
-    const targetTop = clampedIdx * el.clientHeight;
-    ignoringScrollRef.current = true;
-    el.scrollTop = targetTop;
-    const tid = window.setTimeout(() => {
-      ignoringScrollRef.current = false;
+    if (!el || isAuditTab) {
+      prevFilterRef.current = filter;
       mountedRef.current = true;
-    }, 60);
-    return () => window.clearTimeout(tid);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      return;
+    }
+    const filterChanged = prevFilterRef.current !== filter;
+    prevFilterRef.current = filter;
 
+    if (!mountedRef.current || filterChanged) {
+      const clampedIdx = Math.max(0, Math.min(activeIndex, Math.max(0, cards.length - 1)));
+      const targetTop = clampedIdx * el.clientHeight;
+      ignoringScrollRef.current = true;
+      el.scrollTop = targetTop;
+      const tid = window.setTimeout(() => {
+        ignoringScrollRef.current = false;
+        mountedRef.current = true;
+      }, 60);
+      return () => window.clearTimeout(tid);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, isAuditTab]);
+
+  // Smooth scroll ONLY for intentional same-tab programmatic navigation (e.g. 下一条 / 回到今日深潜)
   useEffect(() => {
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || isAuditTab || ignoringScrollRef.current) return;
     const el = scrollerRef.current;
     if (!el) return;
     const targetTop = activeIndex * el.clientHeight;
     if (Math.abs(el.scrollTop - targetTop) > 12) {
       el.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
-  }, [activeIndex, cards.length, filter]);
+  }, [activeIndex, isAuditTab]);
 
   const handleScroll = () => {
-    if (ignoringScrollRef.current) return;
+    if (ignoringScrollRef.current || isAuditTab) return;
     const el = scrollerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
@@ -135,9 +149,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
       onIndexChange(idx);
     }
   };
-
-  const isAuditTab = filter === 'audit';
-  const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
 
   if (!isAuditTab && cards.length === 0) {
     return (
@@ -196,27 +207,33 @@ export const FeedView: React.FC<FeedViewProps> = ({
         )}
       </div>
 
-      {/* Mode 1: Full-Bleed Immersive 「每日入账」 Retro Boutique Game */}
-      {isAuditTab ? (
-        <DailyAuditView
-          savedSession={auditSession}
-          onCompleteSession={onCompleteAuditSession}
-          onResetSession={onResetAuditSession}
-          onNominateAnswer={onNominateAuditAnswer}
-          onGameActiveChange={onAuditGameActiveChange}
-          onSwitchToCommunity={() => {
-            onFilterChange('all');
-            onIndexChange(0);
-          }}
-          onChatWithPeer={onChatWithAuditPeer}
-          onToast={onToast}
-        />
-      ) : (
-      /* Mode 2: Original Bright White Full-Screen Vertical Snap Feed */
+      {/* Mode 1: Full-Bleed Immersive 「验货」 Retro Boutique Game */}
+      {isAuditTab && (
+        <div className="absolute inset-0 z-20">
+          <DailyAuditView
+            savedSession={auditSession}
+            onCompleteSession={onCompleteAuditSession}
+            onResetSession={onResetAuditSession}
+            onNominateAnswer={onNominateAuditAnswer}
+            onGameActiveChange={onAuditGameActiveChange}
+            onSwitchToCommunity={() => {
+              onFilterChange('all');
+              onIndexChange(0);
+            }}
+            onChatWithPeer={onChatWithAuditPeer}
+            onToast={onToast}
+          />
+        </div>
+      )}
+
+      {/* Mode 2: Persistently Mounted Bright White Full-Screen Vertical Snap Feed (Never unmounted across sub-tabs!) */}
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
-        className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
+        aria-hidden={isAuditTab}
+        className={`h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar ${
+          isAuditTab ? 'invisible pointer-events-none' : 'visible pointer-events-auto'
+        }`}
       >
         {cards.map((card, idx) => {
           const theme = getCardWaveTheme(card);
@@ -562,7 +579,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
           );
         })}
       </div>
-      )}
     </div>
   );
 };
