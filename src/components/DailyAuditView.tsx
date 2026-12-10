@@ -183,12 +183,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
 
-  // Notify parent to hide/show top & bottom floating navbars
+  // Notify parent to hide/show top & bottom floating navbars (also slide out when peer drawer is open so bottom dock never overlaps)
   useEffect(() => {
-    const active = stage === 'playing' || stage === 'feedback';
+    const active = stage === 'playing' || stage === 'feedback' || showPeerDrawer;
     onGameActiveChange(active);
     return () => onGameActiveChange(false);
-  }, [stage, onGameActiveChange]);
+  }, [stage, showPeerDrawer, onGameActiveChange]);
 
   // Sync savedSession if reset externally
   useEffect(() => {
@@ -1094,7 +1094,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-t-[28px] p-5 pb-6 space-y-4 shadow-2xl"
+              className="bg-white rounded-t-[28px] p-5 pb-8 space-y-4 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <div>
