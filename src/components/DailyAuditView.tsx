@@ -11,7 +11,9 @@ import {
   Sparkles,
   CornerDownLeft,
   ChevronUp,
+  HelpCircle,
 } from 'lucide-react';
+import { AuditGuideModal } from './AuditGuideModal';
 import {
   AuditMatchPeer,
   AuditQuestionResult,
@@ -43,16 +45,25 @@ type Stage = 'idle' | 'playing' | 'feedback' | 'summary' | 'closed_idle';
 
 const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
 
+function formatTodayDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}.${m}.${d}`;
+}
+
 export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   savedSession,
   onCompleteSession,
   onResetSession,
   onNominateAnswer,
   onGameActiveChange,
-  onSwitchToCommunity,
+  onSwitchToCommunity: _onSwitchToCommunity,
   onChatWithPeer,
   onToast,
 }) => {
+  const todayDate = formatTodayDate();
   const [stage, setStage] = useState<Stage>(() => (savedSession ? 'closed_idle' : 'idle'));
   const [qIndex, setQIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(Q_TIME_LIMITS[0]);
@@ -74,9 +85,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   const [q5Matches, setQ5Matches] = useState<{ canonical: string; points: 10 | 20 }[]>([]);
   const [q5Feedback, setQ5Feedback] = useState<string | null>(null);
 
-  // Summary drawers
+  // Summary & guide drawers/modals
   const [showPeerDrawer, setShowPeerDrawer] = useState(false);
   const [showReviewDrawer, setShowReviewDrawer] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
@@ -365,11 +377,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 {/* Stage: IDLE */}
                 {stage === 'idle' && (
                   <div className="relative z-10 space-y-1.5">
-                    <div className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#9AC8FF]">
-                      TAGLESS #42
+                    <div className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#9AC8FF] tabular-nums">
+                      {todayDate}
                     </div>
                     <div className="font-display text-[26px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                      今日验货局
+                      今日验货
                     </div>
                     <div className="text-[12px] font-medium text-[#D6E6FF] tabular-nums">
                       🏷️ 14,208人已入账
@@ -388,8 +400,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 {/* Stage: CLOSED_IDLE (Returned after completing) */}
                 {stage === 'closed_idle' && session && (
                   <div className="relative z-10 space-y-1.5">
-                    <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#86EFAC]">
-                      TAGLESS #42 · CLOSED
+                    <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#86EFAC] tabular-nums">
+                      {todayDate} · CLOSED
                     </div>
                     <div className="font-display text-[24px] font-black text-white tabular-nums leading-tight">
                       {session.totalPoints} / 500 PTS
@@ -483,7 +495,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
         {/* Main Pixel 3D Tactile Button Below CRT (Visible in idle & closed_idle) */}
         {(stage === 'idle' || stage === 'closed_idle') && (
-          <div className="mt-5 flex flex-col items-center gap-2.5">
+          <div className="mt-5 flex flex-col items-center">
             <button
               onClick={stage === 'closed_idle' ? () => setStage('summary') : startNewGame}
               className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
@@ -491,12 +503,15 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               {stage === 'closed_idle' ? '查看今日小票' : '开始验货'}
             </button>
 
-            <button
-              onClick={onSwitchToCommunity}
-              className="text-[12px] font-semibold text-[#3C415C]/80 bg-white/60 backdrop-blur-sm px-3 py-1 rounded-full active:scale-95"
-            >
-              点击上方「推荐 / 心愿单」随时逛社区
-            </button>
+            {stage === 'idle' && (
+              <button
+                onClick={() => setShowGuide(true)}
+                className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm border border-[#34385A]/15 text-[12.5px] font-semibold text-[#464259] hover:bg-white/75 active:scale-95 transition-all"
+              >
+                <HelpCircle className="w-[14px] h-[14px] text-[#5B5675]" strokeWidth={2.2} />
+                <span>玩法说明</span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -1017,6 +1032,14 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             ))}
           </div>
         </div>
+      )}
+
+      {/* 5-Page Swipeable Gameplay Guide Modal */}
+      {showGuide && (
+        <AuditGuideModal
+          onClose={() => setShowGuide(false)}
+          onStartGame={startNewGame}
+        />
       )}
     </div>
   );

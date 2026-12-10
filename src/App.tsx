@@ -707,7 +707,7 @@ export const App: React.FC = () => {
       ...u,
       clarityPoints: u.clarityPoints + Math.round(sess.totalPoints / 5),
     }));
-    showToast(`今日验货局入账 ${sess.totalPoints} PTS · ${sess.rankTitle}`);
+    showToast(`今日验货入账 ${sess.totalPoints} PTS · ${sess.rankTitle}`);
   };
 
   const handleNominateAuditAnswer = (_qIndex: number, answerText: string) => {

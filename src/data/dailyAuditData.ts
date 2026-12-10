@@ -446,7 +446,7 @@ export function buildZeroSpoilerReceiptEmoji(session: AuditSessionResult): strin
       return '⬜';
     })
     .join('');
-  return `拆签 #${session.issueNo} 🏷️ ${session.totalPoints} PTS｜${blocks}🔥｜${session.rankTitle}\n来每日入账验货局比比谁更清醒 👉 https://genki-life.github.io/tagless/`;
+  return `拆签 #${session.issueNo} 🏷️ ${session.totalPoints} PTS｜${blocks}🔥｜${session.rankTitle}\n来「验货」比比谁更清醒 👉 https://genki-life.github.io/tagless/`;
 }
 
 export interface AuditMatchPeer {

@@ -41,7 +41,7 @@ interface FeedViewProps {
 }
 
 const TABS: { key: FeedFilter; label: string }[] = [
-  { key: 'audit', label: '每日入账' },
+  { key: 'audit', label: '验货' },
   { key: 'all', label: '推荐' },
   { key: 'wish', label: '心愿单' },
   { key: 'pk', label: '选哪个' },
