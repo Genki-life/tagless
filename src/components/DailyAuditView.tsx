@@ -782,7 +782,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   className="pixel-btn-indigo w-[236px] h-[52px] rounded-[12px] text-white font-display text-[16px] font-extrabold tracking-[0.04em] flex items-center justify-center tabular-nums"
                 >
                   {peerMatch.remainingRefreshes > 0
-                    ? `寻找同温层（剩 ${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
+                    ? `寻找同温层（${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
                     : '查看今日同温层'}
                 </button>
                 <button
