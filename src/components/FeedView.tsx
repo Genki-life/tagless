@@ -7,9 +7,11 @@ import {
   Bookmark,
 } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
+import { AuditMatchPeer, AuditSessionResult } from '../data/dailyAuditData';
 import { getCardWaveTheme } from '../utils/cardTheme';
 import { StickerArt } from './StickerArt';
 import { DecisionButtonGroup } from './DecisionButtonGroup';
+import { DailyAuditView } from './DailyAuditView';
 
 interface FeedViewProps {
   cards: FeedCard[];
@@ -18,6 +20,14 @@ interface FeedViewProps {
   activeIndex: number;
   onIndexChange: (idx: number) => void;
   diveResult: RarityResult | null;
+  auditSession: AuditSessionResult | null;
+  isAuditPlaying: boolean;
+  onCompleteAuditSession: (session: AuditSessionResult) => void;
+  onResetAuditSession: () => void;
+  onNominateAuditAnswer: (qIndex: number, answerText: string) => void;
+  onAuditGameActiveChange: (active: boolean) => void;
+  onChatWithAuditPeer: (peer: AuditMatchPeer, icebreaker: string) => void;
+  onToast: (msg: string) => void;
   onOpenDiveDrawer: () => void;
   onOpenScorecard: () => void;
   onOpenDiveMatches: () => void;
@@ -31,6 +41,7 @@ interface FeedViewProps {
 }
 
 const TABS: { key: FeedFilter; label: string }[] = [
+  { key: 'audit', label: '每日入账' },
   { key: 'all', label: '推荐' },
   { key: 'wish', label: '心愿单' },
   { key: 'pk', label: '选哪个' },
@@ -60,6 +71,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
   activeIndex,
   onIndexChange,
   diveResult,
+  auditSession,
+  isAuditPlaying,
+  onCompleteAuditSession,
+  onResetAuditSession,
+  onNominateAuditAnswer,
+  onAuditGameActiveChange,
+  onChatWithAuditPeer,
+  onToast,
   onOpenDiveDrawer,
   onOpenScorecard,
   onOpenDiveMatches,
@@ -117,11 +136,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
     }
   };
 
+  const isAuditTab = filter === 'audit';
   const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
 
-  if (cards.length === 0) {
+  if (!isAuditTab && cards.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#F5F5F7] text-[#0D0E12]">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-[#FAFAFC] text-[#0D0E12]">
         <p className="text-[14px] text-[#646A78]">暂无内容</p>
         <button
           onClick={() => onFilterChange('all')}
@@ -134,10 +154,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }
 
   return (
-    <div className="flex-1 relative overflow-hidden select-none bg-[#FAFAFC]">
-      {/* Top Floating Lumo Category Pills — Zero overflow clipping so shadows breathe cleanly */}
-      <div className="absolute top-[40px] sm:top-[44px] left-0 right-0 z-30 px-4 flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5">
+    <div className={`flex-1 relative overflow-hidden select-none ${isAuditTab ? 'bg-[#E6E3F0]' : 'bg-[#FAFAFC]'}`}>
+      {/* Top Floating 5-Tab Bar (z-50; smoothly slides up & hides during active audit gameplay) */}
+      <div
+        className={`absolute top-[40px] sm:top-[44px] left-0 right-0 z-50 px-3.5 flex items-center justify-between gap-1.5 transition-all duration-300 ${
+          isAuditTab && isAuditPlaying ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
+        <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -my-1 px-0.5">
           {TABS.map((t) => {
             const active = filter === t.key;
             return (
@@ -147,9 +171,11 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   onFilterChange(t.key);
                   onIndexChange(0);
                 }}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-display font-semibold transition-all active:scale-95 ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[12.5px] font-display font-semibold transition-all active:scale-95 ${
                   active
-                    ? 'bg-[#0D0E12] text-white shadow-[0_4px_12px_rgba(13,14,18,0.14)]'
+                    ? 'bg-[#0D0E12] text-white shadow-[0_4px_12px_rgba(13,14,18,0.16)]'
+                    : isAuditTab
+                    ? 'bg-white/78 backdrop-blur-xl text-[#0D0E12]/85 shadow-sm hover:text-[#0D0E12]'
                     : 'bg-white text-[#0D0E12]/80 shadow-[0_2px_8px_rgba(17,19,24,0.04)] hover:text-[#0D0E12]'
                 }`}
               >
@@ -170,7 +196,23 @@ export const FeedView: React.FC<FeedViewProps> = ({
         )}
       </div>
 
-      {/* Full-Screen Vertical Snap Feed */}
+      {/* Mode 1: Full-Bleed Immersive 「每日入账」 Retro Boutique Game */}
+      {isAuditTab ? (
+        <DailyAuditView
+          savedSession={auditSession}
+          onCompleteSession={onCompleteAuditSession}
+          onResetSession={onResetAuditSession}
+          onNominateAnswer={onNominateAuditAnswer}
+          onGameActiveChange={onAuditGameActiveChange}
+          onSwitchToCommunity={() => {
+            onFilterChange('all');
+            onIndexChange(0);
+          }}
+          onChatWithPeer={onChatWithAuditPeer}
+          onToast={onToast}
+        />
+      ) : (
+      /* Mode 2: Original Bright White Full-Screen Vertical Snap Feed */
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
@@ -520,6 +562,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
           );
         })}
       </div>
+      )}
     </div>
   );
 };

@@ -1,0 +1,1023 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUp,
+  ArrowDown,
+  RotateCcw,
+  Share2,
+  BookOpen,
+  Users,
+  X,
+  Check,
+  Sparkles,
+  CornerDownLeft,
+  ChevronUp,
+} from 'lucide-react';
+import {
+  AuditMatchPeer,
+  AuditQuestionResult,
+  AuditSessionResult,
+  buildZeroSpoilerReceiptEmoji,
+  getAuditPeers,
+  getAuditRank,
+  matchQ5ShoeBrand,
+  Q1_INITIAL_SHUFFLED,
+  Q1Item,
+  scoreQ1,
+  scoreQ2,
+  scoreQ3,
+  scoreQ4,
+} from '../data/dailyAuditData';
+
+interface DailyAuditViewProps {
+  savedSession: AuditSessionResult | null;
+  onCompleteSession: (session: AuditSessionResult) => void;
+  onResetSession: () => void;
+  onNominateAnswer: (qIndex: number, answerText: string) => void;
+  onGameActiveChange: (isFullscreenPlaying: boolean) => void;
+  onSwitchToCommunity: () => void;
+  onChatWithPeer: (peer: AuditMatchPeer, icebreaker: string) => void;
+  onToast: (msg: string) => void;
+}
+
+type Stage = 'idle' | 'playing' | 'feedback' | 'summary' | 'closed_idle';
+
+const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
+
+export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
+  savedSession,
+  onCompleteSession,
+  onResetSession,
+  onNominateAnswer,
+  onGameActiveChange,
+  onSwitchToCommunity,
+  onChatWithPeer,
+  onToast,
+}) => {
+  const [stage, setStage] = useState<Stage>(() => (savedSession ? 'closed_idle' : 'idle'));
+  const [qIndex, setQIndex] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(Q_TIME_LIMITS[0]);
+  const [results, setResults] = useState<AuditQuestionResult[]>([]);
+  const [accScore, setAccScore] = useState(0);
+  const [displayScore, setDisplayScore] = useState(0);
+  const [lastResult, setLastResult] = useState<AuditQuestionResult | null>(null);
+  const [session, setSession] = useState<AuditSessionResult | null>(savedSession);
+
+  // Per-question interactive states
+  const [q1Order, setQ1Order] = useState<Q1Item[]>(Q1_INITIAL_SHUFFLED);
+  const [q1SelectedIdx, setQ1SelectedIdx] = useState<number | null>(null);
+  const [q2Guess, setQ2Guess] = useState(1150);
+  const [textAnswer, setTextAnswer] = useState('');
+  const [inputFocused, setInputFocused] = useState(false);
+
+  // Q5 blitz states
+  const [q5Input, setQ5Input] = useState('');
+  const [q5Matches, setQ5Matches] = useState<{ canonical: string; points: 10 | 20 }[]>([]);
+  const [q5Feedback, setQ5Feedback] = useState<string | null>(null);
+
+  // Summary drawers
+  const [showPeerDrawer, setShowPeerDrawer] = useState(false);
+  const [showReviewDrawer, setShowReviewDrawer] = useState(false);
+
+  const feedbackTimerRef = useRef<number | null>(null);
+  const submittedForQRef = useRef<number>(-1);
+
+  // Notify parent to hide/show top & bottom floating navbars
+  useEffect(() => {
+    const active = stage === 'playing' || stage === 'feedback';
+    onGameActiveChange(active);
+    return () => onGameActiveChange(false);
+  }, [stage, onGameActiveChange]);
+
+  // Sync savedSession if reset externally
+  useEffect(() => {
+    if (!savedSession && (stage === 'closed_idle' || stage === 'summary')) {
+      setSession(null);
+      setStage('idle');
+    } else if (savedSession && !session) {
+      setSession(savedSession);
+    }
+  }, [savedSession, session, stage]);
+
+  // Rolling cash-register score counter animation during feedback
+  useEffect(() => {
+    if (stage !== 'feedback') {
+      setDisplayScore(accScore);
+      return;
+    }
+    const startVal = displayScore;
+    const endVal = accScore;
+    if (startVal === endVal) return;
+    const startTime = performance.now();
+    const duration = 520;
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayScore(Math.round(startVal + (endVal - startVal) * eased));
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accScore, stage]);
+
+  const finishQuestion = (res: AuditQuestionResult) => {
+    if (submittedForQRef.current === qIndex) return;
+    submittedForQRef.current = qIndex;
+    setInputFocused(false);
+
+    const nextResults = [...results, res];
+    const nextAcc = accScore + res.points;
+    setResults(nextResults);
+    setLastResult(res);
+    setAccScore(nextAcc);
+    setStage('feedback');
+
+    if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      advanceAfterFeedback(nextResults, nextAcc);
+    }, 1850);
+  };
+
+  const advanceAfterFeedback = (currResults: AuditQuestionResult[], currAcc: number) => {
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    if (qIndex < 4) {
+      const nextQ = qIndex + 1;
+      setQIndex(nextQ);
+      setTimeLeft(Q_TIME_LIMITS[nextQ]);
+      setTextAnswer('');
+      setQ5Input('');
+      setQ5Matches([]);
+      setQ5Feedback(null);
+      setStage('playing');
+    } else {
+      const { rankTitle, beatPct } = getAuditRank(currAcc);
+      const finalSession: AuditSessionResult = {
+        issueNo: 42,
+        totalPoints: currAcc,
+        beatPct,
+        rankTitle,
+        results: currResults,
+        completedAt: '今日已入账',
+      };
+      setSession(finalSession);
+      setStage('summary');
+      onCompleteSession(finalSession);
+    }
+  };
+
+  // Countdown timer during playing stage
+  useEffect(() => {
+    if (stage !== 'playing') return;
+    if (timeLeft <= 0) {
+      // Auto-submit current question on timeout
+      if (qIndex === 0) finishQuestion(scoreQ1(q1Order.map((i) => i.id)));
+      else if (qIndex === 1) finishQuestion(scoreQ2(q2Guess));
+      else if (qIndex === 2) finishQuestion(scoreQ3(textAnswer));
+      else if (qIndex === 3) finishQuestion(scoreQ4(textAnswer));
+      else {
+        const pts = Math.min(100, q5Matches.reduce((a, b) => a + b.points, 0));
+        finishQuestion({
+          qIndex: 4,
+          typeLabel: '限时狂飙',
+          icon: '🔥',
+          points: pts,
+          badge: pts >= 80 ? '人形鞋库' : pts >= 40 ? '稳健输出' : '手速热身',
+          quip:
+            pts >= 80
+              ? `30 秒狂敲 ${q5Matches.length} 个鞋牌，货架全在你脑子里！`
+              : `共入账 ${q5Matches.length} 个鞋牌，下次试试多敲小众跑鞋 (+20)`,
+          userAnswerSummary: q5Matches.length > 0 ? q5Matches.map((m) => m.canonical).join('、') : '未命中',
+          standardAnswerSummary: '大众牌 +10/个（耐克/阿迪/安踏…）｜小众牌 +20/个（索康尼/HOKA/昂跑/萨洛蒙…）',
+          tierColor: pts >= 80 ? 'green' : pts >= 40 ? 'blue' : pts > 0 ? 'amber' : 'gray',
+          shake: pts === 0,
+        });
+      }
+      return;
+    }
+    const tid = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
+    return () => window.clearTimeout(tid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, timeLeft, qIndex]);
+
+  const startNewGame = () => {
+    submittedForQRef.current = -1;
+    setQIndex(0);
+    setTimeLeft(Q_TIME_LIMITS[0]);
+    setResults([]);
+    setAccScore(0);
+    setDisplayScore(0);
+    setLastResult(null);
+    setQ1Order(Q1_INITIAL_SHUFFLED);
+    setQ1SelectedIdx(null);
+    setQ2Guess(1150);
+    setTextAnswer('');
+    setQ5Input('');
+    setQ5Matches([]);
+    setQ5Feedback(null);
+    setShowPeerDrawer(false);
+    setShowReviewDrawer(false);
+    setStage('playing');
+  };
+
+  // Q1 reorder helpers (tap-to-swap + up/down arrows)
+  const swapQ1 = (i: number, j: number) => {
+    if (i < 0 || j < 0 || i >= q1Order.length || j >= q1Order.length) return;
+    setQ1Order((prev) => {
+      const next = [...prev];
+      const tmp = next[i];
+      next[i] = next[j];
+      next[j] = tmp;
+      return next;
+    });
+  };
+
+  const handleQ1Tap = (idx: number) => {
+    if (q1SelectedIdx === null) {
+      setQ1SelectedIdx(idx);
+    } else if (q1SelectedIdx === idx) {
+      setQ1SelectedIdx(null);
+    } else {
+      swapQ1(q1SelectedIdx, idx);
+      setQ1SelectedIdx(null);
+    }
+  };
+
+  // Q5 blitz submit one brand
+  const handleQ5AddBrand = () => {
+    const raw = q5Input.trim();
+    if (!raw) return;
+    const hit = matchQ5ShoeBrand(raw);
+    if (!hit) {
+      setQ5Feedback(`「${raw}」未命中词库，换个鞋牌试试`);
+      setQ5Input('');
+      return;
+    }
+    if (q5Matches.some((m) => m.canonical === hit.canonical)) {
+      setQ5Feedback(`「${hit.canonical}」已入账，不重复计分`);
+      setQ5Input('');
+      return;
+    }
+    const nextList = [{ canonical: hit.canonical, points: hit.points }, ...q5Matches];
+    const nextTotal = Math.min(100, nextList.reduce((a, b) => a + b.points, 0));
+    setQ5Matches(nextList);
+    setQ5Feedback(`+${hit.points} PTS · ${hit.canonical}`);
+    setQ5Input('');
+
+    if (nextTotal >= 100) {
+      finishQuestion({
+        qIndex: 4,
+        typeLabel: '限时狂飙',
+        icon: '🔥',
+        points: 100,
+        badge: '满分爆仓',
+        quip: `仅用 ${30 - timeLeft} 秒狂敲 ${nextList.length} 个鞋牌直接打满 100 PTS！`,
+        userAnswerSummary: nextList.map((m) => m.canonical).join('、'),
+        standardAnswerSummary: '大众牌 +10/个（耐克/阿迪/安踏…）｜小众牌 +20/个（索康尼/HOKA/昂跑/萨洛蒙…）',
+        tierColor: 'green',
+      });
+    }
+  };
+
+  const handleCopyReceipt = () => {
+    if (!session) return;
+    const str = buildZeroSpoilerReceiptEmoji(session);
+    navigator.clipboard?.writeText(str).catch(() => {});
+    onToast('已复制零剧透今日小票战绩');
+  };
+
+  const q5CurrentPts = Math.min(100, q5Matches.reduce((a, b) => a + b.points, 0));
+  const timerPct = Math.round((timeLeft / Q_TIME_LIMITS[qIndex]) * 100);
+  const isUrgent = stage === 'playing' && timeLeft <= 5;
+  const peers = session ? getAuditPeers(session) : [];
+
+  return (
+    <div className="relative w-full h-full overflow-hidden select-none bg-[#E6E3F0]">
+      {/* L1 (z-0): Full-Bleed Pastel Pixel Boutique Scene Background */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <img
+          src="./stickers/boutique-bg.jpg"
+          alt="复古像素精品店"
+          className="w-full h-full object-cover"
+        />
+        {/* Subtle top/bottom vignette for floating frosted pill legibility */}
+        <div
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(240,238,248,0.28) 0%, rgba(255,255,255,0) 20%, rgba(255,255,255,0) 80%, rgba(236,232,244,0.34) 100%)',
+          }}
+          className="absolute inset-0"
+        />
+      </div>
+
+      {/* L2 (z-20): Retro Cream & Indigo CRT Computer Terminal on Counter */}
+      <div
+        className={`absolute inset-x-0 z-20 flex flex-col items-center px-5 transition-all duration-300 ${
+          stage === 'playing'
+            ? inputFocused
+              ? 'bottom-[-170px] opacity-40 scale-95 pointer-events-none'
+              : 'bottom-[18px]'
+            : stage === 'summary'
+            ? 'bottom-[96px]'
+            : 'bottom-[110px]'
+        }`}
+      >
+        {/* Half-peeked thermal receipt in closed_idle state */}
+        {stage === 'closed_idle' && session && (
+          <button
+            onClick={() => setStage('summary')}
+            className="mb-[-14px] z-10 w-[236px] bg-white receipt-zig px-4 py-2.5 shadow-[0_8px_20px_rgba(24,26,56,0.16)] flex items-center justify-between active:scale-98 transition-transform"
+          >
+            <div className="text-left">
+              <div className="text-[10px] font-bold text-[#5358D6] tracking-wider">今日已打烊 · 点击重看小票</div>
+              <div className="font-display text-[14px] font-black text-[#0D0E12] tabular-nums">
+                {session.totalPoints} / 500 PTS · {session.rankTitle}
+              </div>
+            </div>
+            <ChevronUp className="w-4 h-4 text-[#5358D6]" />
+          </button>
+        )}
+
+        {/* CRT Monitor Shell (Cream Bezel + Indigo Accent Frame + Dark Pixel Screen) */}
+        <div
+          className={`w-[282px] transition-all duration-300 ${
+            stage === 'feedback' && lastResult?.shake ? 'animate-shake' : ''
+          }`}
+        >
+          {/* Upper Monitor Housing */}
+          <div className="rounded-[18px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-3 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_10px_24px_rgba(32,36,78,0.22)]">
+            {/* Inner Indigo Bezel */}
+            <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+              {/* Deep Blue-Black CRT Pixel Screen */}
+              <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] min-h-[144px] px-3.5 py-3 flex flex-col justify-center items-center text-center overflow-hidden crt-scanlines">
+                {/* Subtle screen glow */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: 'radial-gradient(circle at 50% 40%, rgba(114, 214, 255, 0.16) 0%, transparent 72%)',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+
+                {/* Stage: IDLE */}
+                {stage === 'idle' && (
+                  <div className="relative z-10 space-y-1.5">
+                    <div className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#9AC8FF]">
+                      TAGLESS #42
+                    </div>
+                    <div className="font-display text-[26px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
+                      今日验货局
+                    </div>
+                    <div className="text-[12px] font-medium text-[#D6E6FF] tabular-nums">
+                      🏷️ 14,208人已入账
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 pt-1">
+                      {[0, 1, 2, 3, 4].map((dot) => (
+                        <span
+                          key={dot}
+                          className={`w-1.5 h-1.5 rounded-full ${dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Stage: CLOSED_IDLE (Returned after completing) */}
+                {stage === 'closed_idle' && session && (
+                  <div className="relative z-10 space-y-1.5">
+                    <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#86EFAC]">
+                      TAGLESS #42 · CLOSED
+                    </div>
+                    <div className="font-display text-[24px] font-black text-white tabular-nums leading-tight">
+                      {session.totalPoints} / 500 PTS
+                    </div>
+                    <div className="text-[12px] font-bold text-[#93C5FD]">{session.rankTitle}</div>
+                  </div>
+                )}
+
+                {/* Stage: PLAYING (Compact Live HUD!) */}
+                {stage === 'playing' && (
+                  <div className="relative z-10 w-full space-y-2.5 text-left">
+                    <div className="flex items-center justify-between font-mono text-[11px] font-bold">
+                      <span className="text-[#93C5FD]">ITEM 0{qIndex + 1} / 05</span>
+                      <span className="text-[#86EFAC] tabular-nums">ACC: {accScore} PTS</span>
+                    </div>
+                    {/* Pixel Countdown Bar */}
+                    <div className="space-y-1">
+                      <div className="h-3 w-full rounded-[4px] bg-[#0B0F1D] border border-[#32406E] p-0.5 overflow-hidden">
+                        <div
+                          style={{ width: `${timerPct}%` }}
+                          className={`h-full rounded-[2px] transition-all duration-500 ${
+                            isUrgent ? 'bg-[#E53E70] animate-pulse' : 'bg-[#60A5FA]'
+                          }`}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between font-mono text-[10px]">
+                        <span className="text-[#9AC8FF]/80">验货终端运行中</span>
+                        <span className={`font-bold tabular-nums ${isUrgent ? 'text-[#FF6B9A]' : 'text-white'}`}>
+                          {timeLeft}s
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Stage: FEEDBACK (Cash-register score rollup + Quip!) */}
+                {stage === 'feedback' && lastResult && (
+                  <div
+                    onClick={() => advanceAfterFeedback(results, accScore)}
+                    className="relative z-10 w-full space-y-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between font-mono text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-[#5358D6] text-white font-bold">
+                        {lastResult.badge}
+                      </span>
+                      <span
+                        className={`font-black text-[13px] tabular-nums ${
+                          lastResult.points > 0 ? 'text-[#86EFAC]' : 'text-[#FDA4AF]'
+                        }`}
+                      >
+                        +{lastResult.points} PTS
+                      </span>
+                    </div>
+                    <div className="font-mono text-[22px] font-black text-white tabular-nums tracking-tight">
+                      ACC: {displayScore} PTS
+                    </div>
+                    <p className="text-[11px] leading-[1.45] text-[#D6E6FF] line-clamp-2">
+                      {lastResult.quip}
+                    </p>
+                    <div className="text-[9px] font-mono text-[#93C5FD]/65 pt-0.5">轻点屏幕立即下一题 ›</div>
+                  </div>
+                )}
+
+                {/* Stage: SUMMARY */}
+                {stage === 'summary' && session && (
+                  <div className="relative z-10 space-y-1">
+                    <div className="font-mono text-[10px] text-[#86EFAC] tracking-widest">PRINTING RECEIPT…</div>
+                    <div className="font-mono text-[20px] font-black text-white tabular-nums">
+                      TOTAL {session.totalPoints} PTS
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Lower Retro Floppy Drive Base */}
+          <div className="mx-1 -mt-1 rounded-b-[12px] rounded-t-[4px] bg-[#E8E0D2] border-[2.5px] border-[#34385A] px-3.5 py-2.5 flex items-center justify-between shadow-[inset_0_2px_0_#FAF6EE,0_8px_16px_rgba(32,36,78,0.18)]">
+            <div className="flex items-center gap-2">
+              <span className="w-4 h-4 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
+              <span className="w-3.5 h-3.5 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
+              <span className="w-2.5 h-2.5 rounded-[3px] bg-[#646AE2] border border-[#2A2E6E]" />
+            </div>
+            {/* Floppy Drive Slot */}
+            <div className="w-[106px] h-4 rounded-[3px] bg-[#D8CEBE] border-[1.5px] border-[#34385A] flex items-center px-1.5 gap-1.5">
+              <div className="flex-1 h-1 bg-[#262A44] rounded-full" />
+              <span className="w-2 h-2 rounded-full bg-[#34A873]" />
+            </div>
+          </div>
+        </div>
+
+        {/* Main Pixel 3D Tactile Button Below CRT (Visible in idle & closed_idle) */}
+        {(stage === 'idle' || stage === 'closed_idle') && (
+          <div className="mt-5 flex flex-col items-center gap-2.5">
+            <button
+              onClick={stage === 'closed_idle' ? () => setStage('summary') : startNewGame}
+              className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
+            >
+              {stage === 'closed_idle' ? '查看今日小票' : '开始验货'}
+            </button>
+
+            <button
+              onClick={onSwitchToCommunity}
+              className="text-[12px] font-semibold text-[#3C415C]/80 bg-white/60 backdrop-blur-sm px-3 py-1 rounded-full active:scale-95"
+            >
+              点击上方「推荐 / 心愿单」随时逛社区
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* L3 (z-30): Dynamic Question Card (Springs up cleanly above CRT during playing!) */}
+      {stage === 'playing' && (
+        <div
+          className={`absolute inset-x-4 z-30 transition-all duration-250 ${
+            inputFocused ? 'top-[54px]' : 'top-[56px]'
+          }`}
+        >
+          {/* Compact Top Timer Strip when keyboard / input is focused */}
+          {inputFocused && (
+            <div className="mb-2.5 rounded-full bg-[#141A2E]/92 backdrop-blur-md px-4 py-1.5 flex items-center justify-between text-white font-mono text-[11px] shadow-md">
+              <span className="text-[#93C5FD]">ITEM 0{qIndex + 1} / 05</span>
+              <span className={isUrgent ? 'text-[#FF6B9A] font-bold animate-pulse' : 'text-white font-bold'}>
+                ⏱ {timeLeft}s
+              </span>
+              <span className="text-[#86EFAC]">ACC {accScore}</span>
+            </div>
+          )}
+
+          <div
+            key={`q-card-${qIndex}`}
+            className="animate-audit-card-pop rounded-[26px] bg-white/96 backdrop-blur-xl border border-white shadow-[0_20px_48px_rgba(24,28,68,0.18)] p-5 space-y-4"
+          >
+            {/* Question Header */}
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] font-display text-[11px] font-bold">
+                Q{qIndex + 1} ·{' '}
+                {qIndex === 0
+                  ? '价格排序'
+                  : qIndex === 1
+                  ? '精准拆溢价'
+                  : qIndex === 2
+                  ? '逆向稀有度'
+                  : qIndex === 3
+                  ? '接力极值鉴宝'
+                  : '30秒限时狂飙'}
+              </span>
+              <span className="font-display text-[11px] font-bold text-[#646A78] tabular-nums">满分 100 PTS</span>
+            </div>
+
+            {/* Q1: Appliance Price Sorting */}
+            {qIndex === 0 && (
+              <div className="space-y-3">
+                <h3 className="font-display text-[16px] font-extrabold text-[#0D0E12] leading-snug">
+                  按「官方标准零售价」从高到低排序
+                </h3>
+                <div className="space-y-2">
+                  {q1Order.map((item, idx) => {
+                    const selected = q1SelectedIdx === idx;
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => handleQ1Tap(idx)}
+                        className={`rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all border ${
+                          selected
+                            ? 'bg-[#F0F4FF] border-[#5358D6] shadow-xs'
+                            : 'bg-[#F7F8FC] border-transparent hover:border-[#D9DDFB]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-6 h-6 rounded-full bg-[#0D0E12] text-white font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[13.5px] font-bold text-[#0D0E12] truncate">
+                              {item.id}. {item.name}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => swapQ1(idx, idx - 1)}
+                            disabled={idx === 0}
+                            aria-label="上移"
+                            className="w-7 h-7 rounded-full bg-white text-[#0D0E12] disabled:opacity-30 flex items-center justify-center shadow-xs active:scale-90"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => swapQ1(idx, idx + 1)}
+                            disabled={idx === q1Order.length - 1}
+                            aria-label="下移"
+                            className="w-7 h-7 rounded-full bg-white text-[#0D0E12] disabled:opacity-30 flex items-center justify-center shadow-xs active:scale-90"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <button
+                  onClick={() => finishQuestion(scoreQ1(q1Order.map((i) => i.id)))}
+                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
+                >
+                  确认排序入账
+                </button>
+              </div>
+            )}
+
+            {/* Q2: Resale Price Slider */}
+            {qIndex === 1 && (
+              <div className="space-y-4">
+                <h3 className="font-display text-[15px] font-extrabold text-[#0D0E12] leading-snug">
+                  官方 ¥1,899 头戴降噪耳机（半年 95 新箱说全），二手平台真实平均成交价是多少？
+                </h3>
+
+                <div className="rounded-[20px] bg-[#F5F6FC] py-4 px-4 text-center space-y-3">
+                  <div className="font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
+                    ¥{q2Guess.toLocaleString()}
+                  </div>
+                  <input
+                    type="range"
+                    min={200}
+                    max={1800}
+                    step={10}
+                    value={q2Guess}
+                    onChange={(e) => setQ2Guess(Number(e.target.value))}
+                    className="w-full accent-[#5358D6] cursor-pointer h-2"
+                  />
+                  <div className="flex justify-between font-mono text-[11px] text-[#646A78] tabular-nums">
+                    <span>¥200</span>
+                    <span>¥1,000</span>
+                    <span>¥1,800</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => finishQuestion(scoreQ2(q2Guess))}
+                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
+                >
+                  锁定估价
+                </button>
+              </div>
+            )}
+
+            {/* Q3: Reverse Rarity Enumeration */}
+            {qIndex === 2 && (
+              <div className="space-y-3.5">
+                <h3 className="font-display text-[16px] font-extrabold text-[#0D0E12] leading-snug">
+                  说出一个 ¥500 以内、口碑公认好穿的通勤 / 慢跑鞋品牌
+                </h3>
+                <div className="text-[12px] text-[#646A78]">答案越硬核小众，逆向稀有度得分越高（小心撞梗）</div>
+                <input
+                  value={textAnswer}
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
+                  onChange={(e) => setTextAnswer(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && finishQuestion(scoreQ3(textAnswer))}
+                  placeholder="输入 1 个鞋品牌（支持中英文）"
+                  className="w-full h-12 px-4 rounded-[16px] bg-[#F5F6FA] border border-[#DDE1F5] text-[15px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {['索康尼', '必迈', '美津浓', '足力健'].map((hint) => (
+                    <button
+                      key={hint}
+                      onClick={() => setTextAnswer(hint)}
+                      className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11px] font-semibold"
+                    >
+                      {hint}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => finishQuestion(scoreQ3(textAnswer))}
+                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
+                >
+                  提交验货
+                </button>
+              </div>
+            )}
+
+            {/* Q4: Relay Vintage Brand Duel */}
+            {qIndex === 3 && (
+              <div className="space-y-3.5">
+                <div className="rounded-[14px] bg-[#FDF2F5] px-3 py-2 flex items-center justify-between text-[12px]">
+                  <span className="font-bold text-[#B82E58]">擂主 @可乐加冰</span>
+                  <span className="font-display font-extrabold text-[#E53E70] tabular-nums">耐克 Nike · 1964</span>
+                </div>
+                <h3 className="font-display text-[15.5px] font-extrabold text-[#0D0E12] leading-snug">
+                  说出一个创立年份更早的服饰 / 运动 / 鞋包品牌，越早得分越高！
+                </h3>
+                <input
+                  value={textAnswer}
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
+                  onChange={(e) => setTextAnswer(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && finishQuestion(scoreQ4(textAnswer))}
+                  placeholder="输入比 1964 年更早的品牌"
+                  className="w-full h-12 px-4 rounded-[16px] bg-[#F5F6FA] border border-[#DDE1F5] text-[15px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {['李维斯', 'New Balance', '匡威', '始祖鸟'].map((hint) => (
+                    <button
+                      key={hint}
+                      onClick={() => setTextAnswer(hint)}
+                      className="px-2.5 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[11px] font-semibold"
+                    >
+                      {hint}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => finishQuestion(scoreQ4(textAnswer))}
+                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold shadow-[0_8px_18px_rgba(83,88,214,0.3)] active:scale-98"
+                >
+                  出招反杀
+                </button>
+              </div>
+            )}
+
+            {/* Q5: 30s Shoe Brand Blitz */}
+            {qIndex === 4 && (
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-display text-[15.5px] font-extrabold text-[#0D0E12] leading-snug">
+                    30 秒狂敲「鞋类品牌」
+                  </h3>
+                  <span className="font-display text-[14px] font-black text-[#5358D6] tabular-nums shrink-0">
+                    {q5CurrentPts} / 100 PTS
+                  </span>
+                </div>
+
+                {/* Live Tag Pool */}
+                <div className="min-h-[68px] max-h-[110px] overflow-y-auto no-scrollbar rounded-[16px] bg-[#F5F6FA] p-2.5 flex flex-wrap gap-1.5 content-start">
+                  {q5Matches.length === 0 ? (
+                    <span className="text-[12px] text-[#8E94A4] m-auto">大众牌 +10 · 小众牌 +20，敲完按回车连续入账</span>
+                  ) : (
+                    q5Matches.map((m) => (
+                      <span
+                        key={m.canonical}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums animate-fly-in ${
+                          m.points === 20
+                            ? 'bg-[#5358D6] text-white'
+                            : 'bg-[#DCF3E6] text-[#1E7A50]'
+                        }`}
+                      >
+                        {m.canonical} +{m.points}
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {q5Feedback && (
+                  <div className="text-[11px] font-semibold text-[#5358D6] text-center">{q5Feedback}</div>
+                )}
+
+                <div className="flex gap-2">
+                  <input
+                    value={q5Input}
+                    onFocus={() => setInputFocused(true)}
+                    onBlur={() => setInputFocused(false)}
+                    onChange={(e) => setQ5Input(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleQ5AddBrand()}
+                    placeholder="敲一个鞋牌按回车…"
+                    className="flex-1 h-11 px-4 rounded-full bg-[#F5F6FA] border border-[#DDE1F5] text-[14px] font-semibold text-[#0D0E12] focus:outline-none focus:border-[#5358D6]"
+                  />
+                  <button
+                    onClick={handleQ5AddBrand}
+                    className="px-4 h-11 rounded-full bg-[#5358D6] text-white font-display text-[13px] font-bold inline-flex items-center gap-1 active:scale-95"
+                  >
+                    <CornerDownLeft className="w-3.5 h-3.5" />
+                    <span>入账</span>
+                  </button>
+                </div>
+
+                <button
+                  onClick={() =>
+                    finishQuestion({
+                      qIndex: 4,
+                      typeLabel: '限时狂飙',
+                      icon: '🔥',
+                      points: q5CurrentPts,
+                      badge: q5CurrentPts >= 80 ? '人形鞋库' : q5CurrentPts >= 40 ? '稳健输出' : '提前收官',
+                      quip: `共入账 ${q5Matches.length} 个鞋牌，拿到 ${q5CurrentPts} PTS！`,
+                      userAnswerSummary:
+                        q5Matches.length > 0 ? q5Matches.map((m) => m.canonical).join('、') : '未命中',
+                      standardAnswerSummary: '大众牌 +10/个（耐克/阿迪/安踏…）｜小众牌 +20/个（索康尼/HOKA/昂跑/萨洛蒙…）',
+                      tierColor: q5CurrentPts >= 80 ? 'green' : q5CurrentPts >= 40 ? 'blue' : q5CurrentPts > 0 ? 'amber' : 'gray',
+                    })
+                  }
+                  className="w-full py-1.5 text-[12px] font-semibold text-[#646A78]"
+                >
+                  提前交卷结算
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* L3 (z-30): Printed Jagged Thermal Settlement Receipt (Stage 4: Summary) */}
+      {stage === 'summary' && session && (
+        <div className="absolute inset-x-5 top-[92px] bottom-[88px] z-30 flex flex-col items-center justify-center overflow-y-auto no-scrollbar">
+          <div className="animate-receipt-print w-full max-w-[330px] receipt-zig bg-white px-5 py-5 shadow-[0_22px_50px_rgba(24,28,68,0.22)] space-y-4">
+            {/* Receipt Header */}
+            <div className="text-center pb-3 border-b border-dashed border-[#DCDFE8] space-y-1">
+              <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#646A78]">
+                TAGLESS AUDIT RECEIPT · #{session.issueNo}
+              </div>
+              <div className="font-display text-[17px] font-black text-[#0D0E12]">拆签今日验货小票</div>
+              <div className="pt-1 font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
+                {session.totalPoints}
+                <span className="text-[15px] font-bold text-[#8E94A4]"> / 500 PTS</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0F4FF] text-[#2E4DA7] text-[12px] font-bold mt-1">
+                <span>{session.rankTitle}</span>
+                <span>·</span>
+                <span className="tabular-nums">击败 {session.beatPct}% 买手</span>
+              </div>
+            </div>
+
+            {/* 5 Zero-Spoiler Color Block Rows */}
+            <div className="space-y-2 py-1">
+              {session.results.map((r) => {
+                const blockBg =
+                  r.points >= 85
+                    ? 'bg-[#34A873] text-white'
+                    : r.points >= 45
+                    ? 'bg-[#5358D6] text-white'
+                    : r.points >= 15
+                    ? 'bg-[#F59E0B] text-white'
+                    : 'bg-[#E5E7EB] text-[#646A78]';
+                return (
+                  <div key={r.qIndex} className="flex items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center gap-2">
+                      <span>{r.icon}</span>
+                      <span className="font-mono font-bold text-[#4B505E]">Q{r.qIndex + 1}</span>
+                      <span className="font-semibold text-[#0D0E12]">{r.typeLabel}</span>
+                    </div>
+                    <span className={`px-2.5 py-0.5 rounded-[6px] font-mono text-[11px] font-bold tabular-nums ${blockBg}`}>
+                      +{r.points} PTS
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Barcode Decoration */}
+            <div className="h-5 w-full flex items-stretch justify-between gap-[1.5px] opacity-70 pt-1">
+              {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1, 2].map((w, i) => (
+                <div key={i} className="bg-[#0D0E12]" style={{ flex: w }} />
+              ))}
+            </div>
+
+            {/* 3 Bottom Exits */}
+            <div className="space-y-2 pt-1">
+              <button
+                onClick={() => setShowPeerDrawer(true)}
+                className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_20px_rgba(83,88,214,0.32)] active:scale-98"
+              >
+                <Users className="w-4 h-4" />
+                <span>匹配同温层 1v1</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={handleCopyReceipt}
+                  className="h-10 rounded-full bg-[#F5F5F7] text-[#0D0E12] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1 active:scale-95"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>晒今日小票</span>
+                </button>
+                <button
+                  onClick={() => setShowReviewDrawer(true)}
+                  className="h-10 rounded-full bg-[#F5F5F7] text-[#0D0E12] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1 active:scale-95"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>复盘答案</span>
+                </button>
+              </div>
+
+              <button
+                onClick={() => {
+                  onResetSession();
+                  startNewGame();
+                }}
+                className="w-full pt-1 text-[11px] font-medium text-[#8E94A4] inline-flex items-center justify-center gap-1 hover:text-[#0D0E12]"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>再玩一次（演示用）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Half-Screen Drawer 1: Match Same-Tier 1v1 Peers */}
+      {showPeerDrawer && session && (
+        <div
+          onClick={() => setShowPeerDrawer(false)}
+          className="absolute inset-0 z-50 bg-[#0D0E12]/45 backdrop-blur-xs flex flex-col justify-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-[28px] p-5 space-y-3.5 max-h-[76%] overflow-y-auto no-scrollbar shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">同温层买手 · 1v1 破冰</div>
+                <div className="text-[12px] text-[#646A78]">基于 #42 验货局单题撞答案与估价重合匹配</div>
+              </div>
+              <button
+                onClick={() => setShowPeerDrawer(false)}
+                aria-label="关闭"
+                className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {peers.map((peer) => (
+              <div key={peer.id} className="rounded-[20px] bg-[#F7F8FC] p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      style={{ backgroundColor: peer.bg }}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-display text-[14px] font-bold ${
+                        peer.bg === '#111318' ? 'text-white' : 'text-[#0D0E12]'
+                      }`}
+                    >
+                      {peer.char}
+                    </div>
+                    <div>
+                      <div className="font-display text-[14px] font-extrabold text-[#0D0E12]">{peer.name}</div>
+                      <div className="text-[11px] font-semibold text-[#5358D6]">
+                        {peer.score} PTS · {peer.anchorTag}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[12px] text-[#4B505E] leading-relaxed">{peer.anchorDetail}</p>
+                <div className="space-y-1.5">
+                  {peer.icebreakers.map((line) => (
+                    <button
+                      key={line}
+                      onClick={() => {
+                        setShowPeerDrawer(false);
+                        onChatWithPeer(peer, line);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-[12px] bg-white border border-[#E6E8F2] text-[12px] font-medium text-[#0D0E12] hover:border-[#5358D6] active:scale-[0.99] transition-all flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate">{line}</span>
+                      <span className="shrink-0 text-[11px] font-bold text-[#5358D6]">开聊 ›</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Half-Screen Drawer 2: Review 5 Answers & One-Tap Nominate */}
+      {showReviewDrawer && session && (
+        <div
+          onClick={() => setShowReviewDrawer(false)}
+          className="absolute inset-0 z-50 bg-[#0D0E12]/45 backdrop-blur-xs flex flex-col justify-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-[28px] p-5 space-y-3.5 max-h-[78%] overflow-y-auto no-scrollbar shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">#42 验货局复盘</div>
+              <button
+                onClick={() => setShowReviewDrawer(false)}
+                aria-label="关闭"
+                className="w-8 h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {session.results.map((r) => (
+              <div key={r.qIndex} className="rounded-[18px] bg-[#F7F8FC] p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="font-display font-extrabold text-[#0D0E12]">
+                    {r.icon} Q{r.qIndex + 1} · {r.typeLabel}
+                  </span>
+                  <span className="font-mono font-bold text-[#5358D6] tabular-nums">+{r.points} PTS</span>
+                </div>
+                <div className="text-[12px] text-[#0D0E12]">
+                  <span className="text-[#646A78]">你的作答：</span>
+                  {r.userAnswerSummary}
+                </div>
+                <div className="text-[12px] text-[#4B505E]">
+                  <span className="text-[#646A78]">标准参考：</span>
+                  {r.standardAnswerSummary}
+                </div>
+                {r.canNominate && (
+                  <button
+                    onClick={() => {
+                      if (r.nominated) return;
+                      onNominateAnswer(r.qIndex, r.userAnswerSummary);
+                      setSession((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              results: prev.results.map((item) =>
+                                item.qIndex === r.qIndex ? { ...item, nominated: true } : item
+                              ),
+                            }
+                          : prev
+                      );
+                    }}
+                    disabled={r.nominated}
+                    className="mt-1 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#5358D6] disabled:bg-[#34A873] text-white text-[11px] font-bold"
+                  >
+                    {r.nominated ? <Check className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
+                    <span>{r.nominated ? '已提名入库 (+50 清醒值)' : '一键提名入库'}</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

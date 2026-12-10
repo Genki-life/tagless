@@ -1,6 +1,6 @@
 export type MainTab = 'explore' | 'messages' | 'profile';
 export type ViewMode = 'single' | 'panorama';
-export type FeedFilter = 'all' | 'wish' | 'pk' | 'receipt';
+export type FeedFilter = 'audit' | 'all' | 'wish' | 'pk' | 'receipt';
 
 export type DiveMode = 'enum' | 'blind' | 'price';
 export type RarityTierId = 'plankton' | 'too_clever' | 'schooler' | 'rare' | 'deep_cut' | 'krillion';

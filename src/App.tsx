@@ -20,6 +20,7 @@ import {
   INITIAL_USER,
 } from './data/seedData';
 import { generateSimulatedReply } from './utils/scoring';
+import { AuditMatchPeer, AuditSessionResult } from './data/dailyAuditData';
 import { FeedView } from './components/FeedView';
 import { DailyDiveDrawer } from './components/DailyDiveDrawer';
 import { ScorecardModal } from './components/ScorecardModal';
@@ -40,6 +41,7 @@ interface PersistedState {
   historyDives: HistoryDiveCard[];
   user: UserProfile;
   diveResult: RarityResult | null;
+  auditSession?: AuditSessionResult | null;
 }
 
 function loadState(): PersistedState {
@@ -73,13 +75,15 @@ export const App: React.FC = () => {
       : 'explore'
   );
   const [feedFilter, setFeedFilter] = useState<FeedFilter>(
-    urlScreen === 'wish'
+    urlScreen === 'dive' || urlScreen === 'party'
+      ? 'all'
+      : urlScreen === 'wish'
       ? 'wish'
       : urlScreen === 'pk'
       ? 'pk'
       : urlScreen === 'receipt'
       ? 'receipt'
-      : 'all'
+      : 'audit'
   );
   const [activeCardIdx, setActiveCardIdx] = useState(urlScreen === 'party' ? 4 : 0);
 
@@ -89,6 +93,8 @@ export const App: React.FC = () => {
   const [historyDives, setHistoryDives] = useState<HistoryDiveCard[]>(initial.historyDives);
   const [user, setUser] = useState<UserProfile>(initial.user);
   const [diveResult, setDiveResult] = useState<RarityResult | null>(initial.diveResult);
+  const [auditSession, setAuditSession] = useState<AuditSessionResult | null>(initial.auditSession || null);
+  const [isAuditPlaying, setIsAuditPlaying] = useState(false);
 
   // Overlays & Active selections
   const [showDiveDrawer, setShowDiveDrawer] = useState(urlScreen === 'dive_drawer');
@@ -126,12 +132,12 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     try {
-      const payload: PersistedState = { cards, threads, radar, historyDives, user, diveResult };
+      const payload: PersistedState = { cards, threads, radar, historyDives, user, diveResult, auditSession };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore quota errors
     }
-  }, [cards, threads, radar, historyDives, user, diveResult]);
+  }, [cards, threads, radar, historyDives, user, diveResult, auditSession]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -148,8 +154,10 @@ export const App: React.FC = () => {
     setHistoryDives(INITIAL_HISTORY_DIVES);
     setUser(INITIAL_USER);
     setDiveResult(null);
+    setAuditSession(null);
+    setIsAuditPlaying(false);
     setActiveCardIdx(0);
-    setFeedFilter('all');
+    setFeedFilter('audit');
     setDetailCardId(null);
     setActiveThreadId(null);
     setShowDiveDrawer(false);
@@ -162,7 +170,7 @@ export const App: React.FC = () => {
   };
 
   const filteredCards = cards.filter((c) => {
-    if (feedFilter === 'all') return true;
+    if (feedFilter === 'all' || feedFilter === 'audit') return true;
     return c.type === feedFilter;
   });
 
@@ -693,6 +701,32 @@ export const App: React.FC = () => {
     showToast(`兑换成功 · 消耗 ${cost} 清醒值`);
   };
 
+  const handleCompleteAuditSession = (sess: AuditSessionResult) => {
+    setAuditSession(sess);
+    setUser((u) => ({
+      ...u,
+      clarityPoints: u.clarityPoints + Math.round(sess.totalPoints / 5),
+    }));
+    showToast(`今日验货局入账 ${sess.totalPoints} PTS · ${sess.rankTitle}`);
+  };
+
+  const handleNominateAuditAnswer = (_qIndex: number, answerText: string) => {
+    setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 50 }));
+    showToast(`已提名「${answerText}」入库 · +50 清醒值`);
+  };
+
+  const handleChatWithAuditPeer = (peer: AuditMatchPeer, icebreaker: string) => {
+    openOrCreateDm({
+      name: peer.name,
+      char: peer.char,
+      bg: peer.bg,
+      relationTag: peer.anchorTag,
+      aiContext: `#42 每日验货局同温层匹配：${peer.anchorDetail}`,
+      icebreakers: peer.icebreakers,
+    });
+    showToast(`已开启与 ${peer.name} 的 1v1 破冰：${icebreaker.slice(0, 14)}…`);
+  };
+
   const hideBottomNav = Boolean(activeThreadId || detailCard || showPublishPicker || publishShell || showBombParty);
 
   return (
@@ -797,6 +831,14 @@ export const App: React.FC = () => {
                 activeIndex={activeCardIdx}
                 onIndexChange={setActiveCardIdx}
                 diveResult={diveResult}
+                auditSession={auditSession}
+                isAuditPlaying={isAuditPlaying}
+                onCompleteAuditSession={handleCompleteAuditSession}
+                onResetAuditSession={() => setAuditSession(null)}
+                onNominateAuditAnswer={handleNominateAuditAnswer}
+                onAuditGameActiveChange={setIsAuditPlaying}
+                onChatWithAuditPeer={handleChatWithAuditPeer}
+                onToast={showToast}
                 onOpenDiveDrawer={() => setShowDiveDrawer(true)}
                 onOpenScorecard={() => setShowScorecard(true)}
                 onOpenDiveMatches={() => setShowScorecard(true)}
@@ -881,10 +923,26 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Floating Lumo Liquid-Glass Bottom Navigation — Active-only label + smooth sliding pill + icon-corner badge */}
+            {/* Floating Lumo Liquid-Glass Bottom Navigation — z-50, smoothly slides down & hides during active audit gameplay */}
             {!hideBottomNav && (
-              <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-3 pointer-events-none">
-                <nav className="lumo-dock-glass flex-1 h-[56px] rounded-full p-1.5 pointer-events-auto">
+              <div
+                className={`absolute bottom-4 left-4 right-4 z-50 flex items-center gap-3 pointer-events-none transition-all duration-300 ${
+                  mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                    ? 'translate-y-28 opacity-0'
+                    : 'translate-y-0 opacity-100'
+                }`}
+              >
+                <nav
+                  className={`flex-1 h-[56px] rounded-full p-1.5 ${
+                    mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                      ? 'pointer-events-none'
+                      : 'pointer-events-auto'
+                  } ${
+                    mainTab === 'explore' && feedFilter === 'audit'
+                      ? 'bg-white/78 backdrop-blur-xl border border-white/90 shadow-sm'
+                      : 'lumo-dock-glass'
+                  }`}
+                >
                   <div className="relative w-full h-full flex items-center">
                     {/* Smooth Sliding Glass Pill Indicator (glides cleanly from active tab to target tab!) */}
                     <div
@@ -949,7 +1007,11 @@ export const App: React.FC = () => {
                 <button
                   onClick={() => setShowPublishPicker(true)}
                   aria-label="发起消费纠结"
-                  className="w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 pointer-events-auto active:scale-95 transition-transform"
+                  className={`w-[56px] h-[56px] rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
+                    mainTab === 'explore' && feedFilter === 'audit' && isAuditPlaying
+                      ? 'pointer-events-none'
+                      : 'pointer-events-auto'
+                  }`}
                 >
                   <Plus className="w-6 h-6" strokeWidth={2.4} />
                 </button>
