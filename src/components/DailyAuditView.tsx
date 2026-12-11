@@ -520,6 +520,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
       }`}
     >
+      {/* Preload boutique background so entering quiz state has zero flicker */}
+      <img src="./stickers/boutique-bg.jpg" alt="" aria-hidden="true" className="hidden" />
+
       {/* ==================== CARD MODE (IDLE & SUMMARY — Exact Same Snap Container & Smooth Scroll as 推荐!) ==================== */}
       {isCardMode && (
         <div
@@ -974,16 +977,24 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         </div>
       )}
 
-      {/* ==================== ACTIVE GAMEPLAY MODE (PLAYING & FEEDBACK — Full-Screen Focused Quiz + CRT HUD) ==================== */}
+      {/* ==================== ACTIVE GAMEPLAY MODE (PLAYING & FEEDBACK — Full-Screen Pixel Boutique + CRT HUD) ==================== */}
       {!isCardMode && (
         <>
-          <div
-            aria-hidden="true"
-            style={{
-              background: 'radial-gradient(circle at 50% 24%, #F8F9FF 0%, #E8ECFD 58%, #D8DFFA 100%)',
-            }}
-            className="absolute inset-0 z-0 pointer-events-none"
-          />
+          {/* L1 (z-0): Full-Bleed Light Pastel Pixel Boutique Shop Background */}
+          <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none">
+            <img
+              src="./stickers/boutique-bg.jpg"
+              alt="拆签像素精品店"
+              className="w-full h-full object-cover"
+            />
+            <div
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,0) 78%, rgba(24,26,56,0.16) 100%)',
+              }}
+              className="absolute inset-0"
+            />
+          </div>
 
           {/* Lower CRT HUD / Cash-Register Feedback Terminal */}
           <div
