@@ -1,34 +1,46 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 
 export interface BillTopicItem {
   id: string;
-  title: string;
-  subtitle: string;
+  topicTitle: string;
   participantsText: string;
   topicTag: string;
+  itemName: string;
+  itemPrice: string;
+  itemRoast: string;
+  itemImage: string;
 }
 
 const EDITOR_BILL_TOPICS: BillTopicItem[] = [
   {
     id: 'topic-upcycle-tax',
-    title: '晒出你在经济上行期购买的智商税宝贝',
-    subtitle: '聊聊当年冲动下单、如今闲置吃灰的老物件',
+    topicTitle: '晒出你在经济上行期购买的智商税宝贝',
     participantsText: '3,842人已参与',
     topicTag: '#晒出你在经济上行期购买的智商税宝贝',
-  },
-  {
-    id: 'topic-dusty-appliance',
-    title: '哪件小家电买完三天就彻底吃灰',
-    subtitle: '晒晒你最离谱的“精致生活前置装备”账单',
-    participantsText: '2,619人已参与',
-    topicTag: '#哪件小家电买完三天就彻底吃灰',
+    itemName: '家用射频美容仪',
+    itemPrice: '¥2,999',
+    itemRoast: '当年咬牙分期，如今吃灰两年',
+    itemImage: './stickers/bill-beauty-device.png',
   },
   {
     id: 'topic-promo-addon',
-    title: '翻出你买过最后悔的一笔大促凑单',
-    subtitle: '满 300 减 50 到底省了钱还是多交了学费',
+    topicTitle: '翻出你买过最后悔的一笔大促凑单',
     participantsText: '1,954人已参与',
     topicTag: '#翻出你买过最后悔的一笔大促凑单',
+    itemName: '凑单冷门香薰礼盒',
+    itemPrice: '¥328',
+    itemRoast: '为了满300减50硬凑，至今没拆封',
+    itemImage: './stickers/bill-candle-gift.png',
+  },
+  {
+    id: 'topic-dusty-appliance',
+    topicTitle: '哪件小家电买完三天就彻底吃灰',
+    participantsText: '2,619人已参与',
+    topicTag: '#哪件小家电买完三天就彻底吃灰',
+    itemName: '多功能三明治早餐机',
+    itemPrice: '¥459',
+    itemRoast: '用了两次嫌洗烤盘太麻烦',
+    itemImage: './stickers/bill-breakfast-maker.png',
   },
 ];
 
@@ -39,46 +51,22 @@ interface OldBillsTopicViewProps {
 }
 
 export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenReceiptPublisher }) => {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  const handleScroll = () => {
-    const el = scrollerRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    const clamped = Math.max(0, Math.min(EDITOR_BILL_TOPICS.length - 1, idx));
-    if (clamped !== activeIdx) {
-      setActiveIdx(clamped);
-    }
-  };
-
-  const scrollToTopic = (idx: number) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    setActiveIdx(idx);
-    el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
-  };
-
-  const activeTopic = EDITOR_BILL_TOPICS[activeIdx] || EDITOR_BILL_TOPICS[0];
-
   return (
-    <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
-      {/* Horizontal Snap Carousel for Editor-Initiated Bill Topics */}
-      <div
-        ref={scrollerRef}
-        onScroll={handleScroll}
-        className="flex-1 flex overflow-x-scroll snap-x snap-mandatory no-scrollbar rounded-[32px] shadow-[0_20px_48px_rgba(148,96,24,0.10)] ring-1 ring-white/90"
-      >
-        {EDITOR_BILL_TOPICS.map((topic) => (
+    <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+      {EDITOR_BILL_TOPICS.map((topic) => (
+        <section
+          key={topic.id}
+          className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+        >
+          {/* Rounded Big Card with Warm Honey-Amber Radial Sky */}
           <div
-            key={topic.id}
             style={{
               background: 'radial-gradient(circle at 50% 34%, #FFFDF7 0%, #FFF4D9 52%, #FBE4B0 100%)',
             }}
-            className="w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden relative"
+            className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(148,96,24,0.10)] flex flex-col overflow-hidden"
           >
-            {/* Upper Stage: z-0 Giant 'Bills' Watermark -> z-10 Tilted Ticket Card Overlapping Lower Half */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-6 pb-2">
+            {/* Upper Stage: z-0 Giant 'Bills' Watermark -> z-10 Tilted Ticket with Transparent Product Cutout */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-5 pb-2">
               {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Bills' */}
               <div
                 aria-hidden="true"
@@ -90,14 +78,14 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
                   color: 'transparent',
                   fontSize: '104px',
                 }}
-                className="pointer-events-none absolute top-[17%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                className="pointer-events-none absolute top-[15%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
               >
                 Bills
               </div>
 
-              {/* Layer 2 (z-10): Tilted Paper Topic Ticket Card Overlapping Lower Half of 'Bills' */}
-              <div className="relative z-10 w-full max-w-[306px] mt-10 animate-sticker-float">
-                <div className="relative -rotate-[2.5deg] rounded-[16px] bg-[#FCF9F1] border border-white/95 shadow-[0_16px_32px_rgba(145,94,24,0.14)] px-5 pt-5 pb-3.5 text-center overflow-hidden">
+              {/* Layer 2 (z-10): Tilted Paper Bill Ticket (No Editor Pill, Concrete Item + Transparent PNG) */}
+              <div className="relative z-10 w-full max-w-[306px] mt-9 animate-sticker-float">
+                <div className="relative -rotate-[2.5deg] rounded-[18px] bg-[#FCF9F1] border border-white/95 shadow-[0_16px_32px_rgba(145,94,24,0.14)] px-5 pt-4 pb-3.5 text-center overflow-hidden">
                   {/* Left & Right Ticket Punch Notches */}
                   <span
                     aria-hidden="true"
@@ -108,27 +96,30 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
                     className="pointer-events-none absolute -right-2.5 bottom-[34px] w-5 h-5 rounded-full bg-[#FCEAC0] shadow-inner"
                   />
 
-                  {/* Top Editor Topic Pill */}
-                  <span className="inline-block px-3.5 py-1 rounded-full bg-[#D89236] text-white font-display text-[11.5px] font-bold tracking-wide shadow-xs">
-                    小编话题
-                  </span>
+                  {/* Transparent-Background Product PNG Seamlessly Embedded on Ticket Paper */}
+                  <div className="h-[92px] flex items-center justify-center">
+                    <img
+                      src={topic.itemImage}
+                      alt={topic.itemName}
+                      className="max-h-[88px] max-w-[136px] w-auto h-auto object-contain select-none pointer-events-none drop-shadow-[0_6px_12px_rgba(120,82,30,0.16)]"
+                    />
+                  </div>
 
-                  {/* Main Topic Headline */}
-                  <h3 className="mt-3 font-display text-[20px] font-black text-[#1B1814] leading-[1.35] tracking-[-0.015em]">
-                    {topic.title}
+                  {/* Concrete Product Name + Price */}
+                  <h3 className="mt-2.5 font-display text-[17.5px] font-black text-[#1B1814] leading-snug tracking-[-0.015em] tabular-nums">
+                    {topic.itemName} · <span className="text-[#C97C1E]">{topic.itemPrice}</span>
                   </h3>
 
-                  {/* Topic Guidance Subtitle */}
-                  <p className="mt-2 text-[12px] font-medium text-[#7A7062] leading-snug">
-                    {topic.subtitle}
+                  {/* Short Candid Post-Purchase Roast */}
+                  <p className="mt-1 text-[12px] font-medium text-[#7A7062] leading-snug">
+                    {topic.itemRoast}
                   </p>
 
-                  {/* Dashed Perforation Divider */}
-                  <div className="mt-4 pt-3 border-t border-dashed border-[#D8CBB8]">
-                    {/* Minimal Warm Barcode Strip */}
+                  {/* Dashed Perforation Divider + Warm Barcode Strip */}
+                  <div className="mt-3.5 pt-3 border-t border-dashed border-[#D8CBB8]">
                     <div
                       aria-hidden="true"
-                      className="mx-auto w-[62%] h-[18px] flex items-stretch justify-between gap-[1.5px] opacity-40"
+                      className="mx-auto w-[62%] h-[17px] flex items-stretch justify-between gap-[1.5px] opacity-40"
                     >
                       {BARCODE_WIDTHS.map((w, i) => (
                         <span key={i} className="bg-[#7D6B55] rounded-[0.5px]" style={{ flex: w }} />
@@ -137,24 +128,9 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
                   </div>
                 </div>
               </div>
-
-              {/* Minimal Horizontal Swipe Indicator Dots */}
-              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-                {EDITOR_BILL_TOPICS.map((t, i) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-label={`切换到话题 ${i + 1}`}
-                    onClick={() => scrollToTopic(i)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      i === activeIdx ? 'w-4 bg-[#D48A2D]' : 'w-1.5 bg-[#D48A2D]/30'
-                    }`}
-                  />
-                ))}
-              </div>
             </div>
 
-            {/* Bottom Warm Amber-Caramel Wave Banner (Title + Participants Only, ZERO Arrow Icon!) */}
+            {/* Bottom Warm Amber-Caramel Wave Banner (Topic Headline + Participants Only) */}
             <div className="relative shrink-0">
               <svg
                 viewBox="0 0 360 32"
@@ -184,7 +160,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
                 className="px-5 pt-2.5 pb-5"
               >
                 <h2 className="font-display text-[17.5px] font-black text-white tracking-[-0.015em] leading-snug truncate">
-                  {topic.title}
+                  {topic.topicTitle}
                 </h2>
                 <p className="mt-1 text-[13px] font-medium text-white/88 tabular-nums truncate">
                   {topic.participantsText}
@@ -192,18 +168,18 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
               </div>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Strictly 1 Full-Width Primary Pill Button Below Card: 晒账单 */}
-      <div className="mt-3 shrink-0">
-        <button
-          onClick={() => onOpenReceiptPublisher(activeTopic.topicTag)}
-          className="w-full h-[50px] rounded-full bg-[#D98D32] hover:bg-[#CB8026] text-white font-display text-[15.5px] font-extrabold shadow-[0_10px_22px_rgba(217,141,50,0.3)] active:scale-97 transition-all"
-        >
-          晒账单
-        </button>
-      </div>
-    </section>
+          {/* Strictly 1 Full-Width Primary Pill Button Below Card: 晒账单 */}
+          <div className="mt-3 shrink-0">
+            <button
+              onClick={() => onOpenReceiptPublisher(topic.topicTag)}
+              className="w-full h-[50px] rounded-full bg-[#D98D32] hover:bg-[#CB8026] text-white font-display text-[15.5px] font-extrabold shadow-[0_10px_22px_rgba(217,141,50,0.3)] active:scale-97 transition-all"
+            >
+              晒账单
+            </button>
+          </div>
+        </section>
+      ))}
+    </div>
   );
 };
