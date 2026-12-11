@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ChevronLeft, Sparkles, Upload, Wand2, Palette, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, Sparkles, Upload, Wand2, Shuffle, Check, AlertTriangle } from 'lucide-react';
 import { FeedCard } from '../types';
 import { polishStoryDeterministic } from '../utils/scoring';
 
@@ -16,7 +16,15 @@ const SURFACES = [
   { name: '柔雾薰衣草', hex: '#F2EEFA' },
   { name: '柔雾暖米', hex: '#F6F4EF' },
   { name: '柔雾暖杏', hex: '#FCEFE4' },
+  { name: '玫瑰雾粉', hex: '#F6E8EB' },
+  { name: '暖雾蜜桃', hex: '#F7E7DF' },
+  { name: '燕麦奶茶', hex: '#F1E6D8' },
+  { name: '奶油麦黄', hex: '#F5EDD6' },
+  { name: '暖雾橄榄', hex: '#EDF0DF' },
+  { name: '雾面陶粉', hex: '#ECE1DF' },
 ];
+
+const PREVIEW_LABEL_CLASS = 'text-[11px] font-semibold text-[#646A78]';
 
 const SHELL_TITLE: Record<'wish' | 'pk' | 'receipt', string> = {
   wish: '求拆 / 准',
@@ -37,8 +45,19 @@ export const PublishModal: React.FC<PublishModalProps> = ({
   onPublish,
   onAbortedWithClarity,
 }) => {
-  const defaultSurface = initialShell === 'pk' ? 2 : initialShell === 'receipt' ? 3 : 1;
-  const [surfaceIdx, setSurfaceIdx] = useState(defaultSurface);
+  const [theme, setTheme] = useState(() => ({
+    index: Math.floor(Math.random() * SURFACES.length),
+    random: true,
+  }));
+  const surfaceIdx = theme.index;
+
+  const chooseRandomTheme = () => {
+    const advance = 1 + Math.floor(Math.random() * (SURFACES.length - 1));
+    setTheme((selected) => ({
+      index: (selected.index + advance) % SURFACES.length,
+      random: true,
+    }));
+  };
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState(initialShell === 'receipt' ? '1200' : '1680');
   const [category, setCategory] = useState('数码3C');
@@ -165,37 +184,19 @@ export const PublishModal: React.FC<PublishModalProps> = ({
       style={{ backgroundColor: SURFACES[surfaceIdx].hex }}
       className="absolute inset-0 z-50 flex flex-col overflow-hidden transition-colors duration-300"
     >
-      {/* Top Bar: Back to Step 1 Arc Picker | Dedicated Shell Title | Publish */}
-      <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
+      <header className="relative flex h-[64px] shrink-0 items-center justify-center px-4">
         <button
           onClick={onBackToPicker}
           aria-label="返回类型选择"
-          className="w-10 h-10 rounded-full bg-white/85 flex items-center justify-center text-[#111318] active:scale-95"
+          className="absolute left-4 grid size-10 place-items-center rounded-full bg-white/85 text-[#111318] active:scale-95"
         >
-          <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
+          <ChevronLeft className="size-5" strokeWidth={2.2} />
         </button>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[15px] font-semibold text-[#111318]">{SHELL_TITLE[initialShell]}</span>
-          <button
-            onClick={() => setSurfaceIdx((i) => (i + 1) % SURFACES.length)}
-            aria-label="切换底色"
-            className="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center text-[#111318]"
-          >
-            <Palette className="w-3.5 h-3.5" strokeWidth={2} />
-          </button>
-        </div>
-
-        <button
-          onClick={handlePublishClick}
-          className="px-5 h-10 rounded-full bg-[#111318] text-white text-[13px] font-semibold active:scale-95"
-        >
-          发布
-        </button>
-      </div>
+        <h1 className="text-[15px] font-semibold text-[#111318]">{SHELL_TITLE[initialShell]}</h1>
+      </header>
 
       {/* Scrollable Dedicated Publisher Body */}
-      <div className="flex-1 overflow-y-auto no-scrollbar px-5 pb-6 space-y-3.5">
+      <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar px-5 pb-[calc(76px+env(safe-area-inset-bottom))] space-y-3.5">
         {/* Bespoke Top Visual Preview per Type */}
         {initialShell === 'wish' && (
           <div className="rounded-[24px] bg-white/65 backdrop-blur-sm p-4 flex flex-col items-center justify-center border border-white/80 relative overflow-hidden">
@@ -268,7 +269,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
 
         {initialShell === 'pk' && (
           <div className="rounded-[24px] bg-white/75 backdrop-blur-sm p-4 border border-white/80">
-            <div className="text-[11px] font-semibold text-[#646A78] mb-2">实时对比预览</div>
+            <div className={`mb-2 ${PREVIEW_LABEL_CLASS}`}>实时对比预览</div>
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-[18px] bg-[#111318] text-white p-3.5 text-left">
                 <span className="text-[10px] font-bold text-[#FFD21E]">选项 A</span>
@@ -421,7 +422,70 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             className="w-full text-[14px] leading-[1.55] text-[#111318] placeholder:text-[#9AA0AE] bg-transparent focus:outline-none resize-none"
           />
         </div>
+
+        <section
+          aria-labelledby="theme-title"
+          className="rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(17,19,24,0.04)]"
+        >
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="theme-title" className={PREVIEW_LABEL_CLASS}>主题色</h2>
+            <p role="status" className="text-[11px] text-[#646A78]">
+              {SURFACES[surfaceIdx].name}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label="选择主题色"
+            className="no-scrollbar -mx-1 mt-1.5 flex snap-x snap-proximity gap-2.5 overflow-x-auto overscroll-x-contain scroll-pl-1 px-1 py-1.5"
+          >
+            <button
+              type="button"
+              onClick={chooseRandomTheme}
+              aria-label="随机主题色"
+              aria-pressed={theme.random}
+              className="group/color grid size-12 shrink-0 snap-start place-items-center rounded-full outline-offset-2"
+            >
+              <span className={`grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#111318] transition-transform group-active/color:scale-95 sm:size-10 ${
+                theme.random ? 'ring-2 ring-[#111318] ring-offset-2 ring-offset-white' : 'border border-black/10'
+              }`}>
+                <Shuffle className="size-[17px]" aria-hidden="true" />
+              </span>
+            </button>
+            {SURFACES.map((surface, index) => {
+              const selected = !theme.random && index === surfaceIdx;
+              return (
+                <button
+                  key={surface.hex}
+                  type="button"
+                  aria-label={surface.name}
+                  aria-pressed={selected}
+                  onClick={() => setTheme({ index, random: false })}
+                  className="group/color grid size-12 shrink-0 snap-start place-items-center rounded-full outline-offset-2"
+                >
+                  <span
+                    style={{ backgroundColor: surface.hex }}
+                    className={`grid size-9 shrink-0 place-items-center rounded-full transition-transform group-active/color:scale-95 sm:size-10 ${
+                      selected ? 'ring-2 ring-[#111318] ring-offset-2 ring-offset-white' : 'border border-black/12 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.7)]'
+                    }`}
+                  >
+                    {selected && <Check aria-hidden="true" className="size-4 text-[#111318]" strokeWidth={2.5} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </div>
+
+      <footer className="pointer-events-none absolute inset-x-8 bottom-[calc(14px+env(safe-area-inset-bottom))] z-10">
+        <button
+          type="button"
+          onClick={handlePublishClick}
+          className="pointer-events-auto h-[50px] w-full rounded-full bg-[#111318] text-[15px] font-semibold text-white shadow-[0_3px_0_#333640] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-[0_1px_0_#333640] motion-reduce:transition-none"
+        >
+          发布拆签
+        </button>
+      </footer>
 
       {/* Optional 15s Impulse Thermometer (Only on 'wish') */}
       {showThermo && (
