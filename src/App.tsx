@@ -26,7 +26,7 @@ import { DailyDiveDrawer } from './components/DailyDiveDrawer';
 import { ScorecardModal } from './components/ScorecardModal';
 import { DetailModal } from './components/DetailModal';
 import { PublishModal } from './components/PublishModal';
-import { PublishArcPicker } from './components/PublishArcPicker';
+import { PublishArcPicker, type PublishChoice } from './components/PublishArcPicker';
 import { MessagesView } from './components/MessagesView';
 import { BombPartyModal } from './components/BombPartyModal';
 import { ProfileView } from './components/ProfileView';
@@ -108,7 +108,9 @@ export const App: React.FC = () => {
   const [detailCardId, setDetailCardId] = useState<string | null>(
     urlScreen === 'detail' ? 'card-wish-headphones' : null
   );
-  const [showPublishPicker, setShowPublishPicker] = useState(urlScreen === 'picker');
+  const [publishPicker, setPublishPicker] = useState<{ choice: PublishChoice; animateOnOpen: boolean } | null>(
+    urlScreen === 'picker' ? { choice: 'wish', animateOnOpen: true } : null
+  );
   const [publishShell, setPublishShell] = useState<'wish' | 'pk' | 'receipt' | null>(
     urlScreen === 'publish' ? 'wish' : null
   );
@@ -168,7 +170,7 @@ export const App: React.FC = () => {
     setActiveThreadId(null);
     setShowDiveDrawer(false);
     setShowScorecard(false);
-    setShowPublishPicker(false);
+    setPublishPicker(null);
     setPublishShell(null);
     setShowBombParty(false);
     setMainTab('explore');
@@ -477,7 +479,7 @@ export const App: React.FC = () => {
   const handlePublishCard = (newCard: FeedCard) => {
     setCards((prev) => [prev[0], newCard, ...prev.slice(1)]);
     setPublishShell(null);
-    setShowPublishPicker(false);
+    setPublishPicker(null);
     setFeedFilter('all');
     setMainTab('explore');
     setActiveCardIdx(1);
@@ -486,7 +488,7 @@ export const App: React.FC = () => {
 
   const handleAbortWithClarity = (savedAmount: number) => {
     setPublishShell(null);
-    setShowPublishPicker(false);
+    setPublishPicker(null);
     setUser((u) => ({
       ...u,
       clarityPoints: u.clarityPoints + 30,
@@ -755,7 +757,7 @@ export const App: React.FC = () => {
   };
 
   const isImmersiveExploreTab = feedFilter === 'audit' || feedFilter === 'party';
-  const hideBottomNav = Boolean(activeThreadId || detailCard || showPublishPicker || publishShell || showBombParty);
+  const hideBottomNav = Boolean(activeThreadId || detailCard || publishPicker || publishShell || showBombParty);
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col">
@@ -1016,7 +1018,7 @@ export const App: React.FC = () => {
                 </nav>
 
                 <button
-                  onClick={() => setShowPublishPicker(true)}
+                  onClick={() => setPublishPicker({ choice: 'wish', animateOnOpen: true })}
                   aria-label="发起消费纠结"
                   className={`size-(--dock-height) rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
                     mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying
@@ -1079,11 +1081,13 @@ export const App: React.FC = () => {
               />
             )}
 
-            {showPublishPicker && (
+            {publishPicker && (
               <PublishArcPicker
-                onClose={() => setShowPublishPicker(false)}
+                initialChoice={publishPicker.choice}
+                animateOnOpen={publishPicker.animateOnOpen}
+                onClose={() => setPublishPicker(null)}
                 onSelect={(choice) => {
-                  setShowPublishPicker(false);
+                  setPublishPicker(null);
                   if (choice === 'party') {
                     setShowBombParty(true);
                   } else {
@@ -1098,7 +1102,7 @@ export const App: React.FC = () => {
                 initialShell={publishShell}
                 onBackToPicker={() => {
                   setPublishShell(null);
-                  setShowPublishPicker(true);
+                  setPublishPicker({ choice: publishShell, animateOnOpen: false });
                 }}
                 onClose={() => setPublishShell(null)}
                 onPublish={handlePublishCard}

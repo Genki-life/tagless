@@ -4,6 +4,8 @@ import { Plus, ArrowRight } from 'lucide-react';
 export type PublishChoice = 'wish' | 'pk' | 'receipt' | 'party';
 
 interface PublishArcPickerProps {
+  initialChoice: PublishChoice;
+  animateOnOpen: boolean;
   onClose: () => void;
   onSelect: (choice: PublishChoice) => void;
 }
@@ -65,12 +67,12 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onSelect }) => {
-  const [scrollPos, setScrollPos] = useState(0);
-  const [entered, setEntered] = useState(false);
+export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ initialChoice, animateOnOpen, onClose, onSelect }) => {
+  const [scrollPos, setScrollPos] = useState(() => OPTIONS.findIndex((option) => option.id === initialChoice));
+  const [entered, setEntered] = useState(!animateOnOpen);
   const [pressedId, setPressedId] = useState<PublishChoice | null>(null);
 
-  const posRef = useRef(0);
+  const posRef = useRef(scrollPos);
   const snapRef = useRef<{ frame: number; target: number } | null>(null);
   const dragVelocityRef = useRef(0);
   const draggingRef = useRef(false);
@@ -80,22 +82,24 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const lastYRef = useRef(0);
   const lastTimeRef = useRef(0);
   const snapTimerRef = useRef<number | null>(null);
+  const selectTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!animateOnOpen) return;
     const id = requestAnimationFrame(() => setEntered(true));
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [animateOnOpen]);
 
   useEffect(() => () => {
     if (snapRef.current) cancelAnimationFrame(snapRef.current.frame);
     if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
+    if (selectTimerRef.current !== null) window.clearTimeout(selectTimerRef.current);
   }, []);
 
   // Monumental full-screen sweeping arc matching reference proportions:
   // Larger R=455 with tighter 15.8° step => ~125px center-to-center for 104px circles (~20px tight rhythmic gap!)
   const R = 455;
   const cx = 477;
-  const cy = 422;
   const angleStepDeg = 15.8;
 
   const maxIdx = OPTIONS.length - 1;
@@ -194,7 +198,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
     if (pressedId) return;
     setPressedId(id);
-    window.setTimeout(() => {
+    selectTimerRef.current = window.setTimeout(() => {
       onSelect(id);
     }, 160);
   };
@@ -217,7 +221,6 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
       {/* Full-Height Hairline Sweeping Arc Track SVG */}
       <svg
-        viewBox="0 0 390 844"
         className="absolute inset-0 w-full h-full pointer-events-none"
         style={{ opacity: entered ? 1 : 0, transition: 'opacity 320ms ease' }}
         aria-hidden="true"
@@ -231,7 +234,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
             <stop offset="100%" stopColor="#0D0E12" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="url(#fullArcFade)" strokeWidth="1.2" />
+        <circle cx={cx} cy="50%" r={R} fill="none" stroke="url(#fullArcFade)" strokeWidth="1.2" />
       </svg>
 
       {/* Bounded 4-Item Sweeping Arc (Active item centered vertically at y = 50%, zero duplicates!) */}
@@ -251,9 +254,9 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
           if (absDelta > 3.6) return null;
 
-          // Point on the convex-left arc (angle=0 is at x = cx - R = 22, y = cy = 422)
+          // Use the same vertical midpoint as the arc and the close button.
           const dotX = cx - R * Math.cos(angleRad);
-          const dotY = cy + R * Math.sin(angleRad);
+          const top = `calc(50% + ${(R * Math.sin(angleRad)).toFixed(1)}px)`;
 
           const rawFocus = clamp(1 - absDelta / 0.7, 0, 1);
           const focus = rawFocus * rawFocus * (3 - 2 * rawFocus);
@@ -269,7 +272,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
               <span
                 style={{
                   left: `${dotX.toFixed(1)}px`,
-                  top: `${dotY.toFixed(1)}px`,
+                  top,
                   transform: `translate(-50%, -50%) scale(${lerp(0.55, 1.3, focus).toFixed(3)})`,
                   backgroundColor: focus > 0.5 ? opt.accentText : 'rgba(13, 14, 18, 0.28)',
                   boxShadow: focus > 0.4 ? `0 0 0 ${(focus * 5).toFixed(1)}px ${opt.accentBg}` : 'none',
@@ -283,7 +286,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
                 onClick={(e) => handleItemClick(e, slotIdx, opt.id)}
                 style={{
                   left: `${(dotX + 12).toFixed(1)}px`,
-                  top: `${dotY.toFixed(1)}px`,
+                  top,
                   transformOrigin: 'left center',
                   transform: `translateY(-50%) rotate(${itemTiltDeg.toFixed(2)}deg) scale(${(
                     isThisPressed ? 0.95 : lerp(0.92, 1, focus)
