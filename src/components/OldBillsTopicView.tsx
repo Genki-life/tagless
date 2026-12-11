@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Flame } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, Flame, Users } from 'lucide-react';
 import { UserAvatar } from './UserAvatar';
 
 export interface BillEntryComment {
@@ -160,21 +160,33 @@ const BARCODE_WIDTHS = [2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1,
 
 interface OldBillsTopicViewProps {
   onOpenReceiptPublisher: (topicTag: string) => void;
+  onDetailOpenChange?: (open: boolean) => void;
 }
 
-export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenReceiptPublisher }) => {
+export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
+  onOpenReceiptPublisher,
+  onDetailOpenChange,
+}) => {
   const [activeDetail, setActiveDetail] = useState<BillTopicItem | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [resonatedIds, setResonatedIds] = useState<Record<string, boolean>>({});
 
+  useEffect(() => {
+    return () => {
+      onDetailOpenChange?.(false);
+    };
+  }, [onDetailOpenChange]);
+
   const openDetail = (topic: BillTopicItem) => {
     setIsClosing(false);
     setActiveDetail(topic);
+    onDetailOpenChange?.(true);
   };
 
   const closeDetail = () => {
     if (isClosing) return;
     setIsClosing(true);
+    onDetailOpenChange?.(false);
     window.setTimeout(() => {
       setActiveDetail(null);
       setIsClosing(false);
@@ -334,97 +346,113 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
         ))}
       </div>
 
-      {/* ==================== LEVEL-2 DETAIL PAGE: OLD BILLS TOPIC & CONFESSIONS ==================== */}
+      {/* ==================== LEVEL-2 DETAIL PAGE: OLD BILLS TOPIC & CONFESSIONS (Exact DetailModal Header Style!) ==================== */}
       {activeDetail && (
         <div
-          className={`absolute inset-0 z-[60] flex flex-col bg-white overflow-hidden ${
-            isClosing ? 'animate-lumo-backdrop-out' : 'animate-lumo-backdrop'
+          style={{
+            background: 'radial-gradient(circle at 50% 34%, #FFFDF7 0%, #FFF4D9 52%, #FBE4B0 100%)',
+          }}
+          className={`absolute inset-0 z-[70] flex flex-col overflow-hidden ${
+            isClosing ? 'animate-lumo-backdrop-out pointer-events-none' : 'animate-lumo-backdrop'
           }`}
         >
-          {/* Sticky Top Bar (Safely Below iOS Status Bar) */}
-          <div
-            style={{ background: 'linear-gradient(180deg, #FFFDF7 0%, #FFF7E4 100%)' }}
-            className="shrink-0 pt-[48px] pb-3 px-4 flex items-center justify-between gap-2 z-20"
-          >
+          {/* Top Floating Nav Bar (Exact Match to DetailModal: Glass Back + Centered 拆签. + Right Pill) */}
+          <div className="relative z-30 pt-[44px] sm:pt-[48px] px-5 flex items-center justify-between shrink-0">
             <button
               onClick={closeDetail}
               aria-label="返回"
-              className="w-9 h-9 rounded-full bg-white/90 border border-[#EED9B4] shadow-xs flex items-center justify-center text-[#2E251A] active:scale-95"
+              className="lumo-glass-pill w-10 h-10 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
             >
-              <ArrowLeft className="w-4.5 h-4.5" strokeWidth={2.3} />
+              <ChevronLeft className="w-5 h-5" strokeWidth={2.4} />
             </button>
-            <span className="font-display text-[14px] font-extrabold text-[#2E251A] truncate">
-              旧账单话题详情
+
+            <span className="font-watermark text-[17px] font-extrabold tracking-[-0.03em] text-[#0D0E12]">
+              拆签.
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-[#D98D32]/14 text-[#A96514] text-[11px] font-bold tabular-nums shrink-0">
-              {activeDetail.participantsText}
-            </span>
+
+            <button
+              onClick={() => {
+                const tag = activeDetail.topicTag;
+                setActiveDetail(null);
+                onDetailOpenChange?.(false);
+                onOpenReceiptPublisher(tag);
+              }}
+              aria-label="晒账单参与"
+              className="lumo-glass-pill w-10 h-10 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform relative"
+            >
+              <Users className="w-4 h-4" strokeWidth={2.1} />
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0D0E12] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                {activeDetail.entries.length}
+              </span>
+            </button>
           </div>
 
           {/* Scrollable Two-Stage Body: Light Amber Hero -> Full-Bleed Wave -> Pure White Discussion Feed */}
           <div className="flex-1 overflow-y-auto no-scrollbar pb-[92px]">
-            {/* Stage 1: Open Translucent Amber Hero (Representative Bill Showcase, Zero White Box) */}
-            <div
-              style={{
-                background: 'radial-gradient(circle at 50% 42%, #FFFDF7 0%, #FFF3D4 56%, #FBE2AA 100%)',
-              }}
-              className="relative px-5 pt-3 pb-7 overflow-hidden"
-            >
+            {/* Top Title Row — Directly on Light Gradient, Exact DetailModal Typography */}
+            <div className="px-5 pt-4 pb-1 space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-display font-bold tracking-[0.08em] uppercase text-[#646A78]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D98D32]" />
+                  <span>晒账单</span>
+                </span>
+                <span>入手价</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <h1 className="font-display text-[23px] font-black tracking-[-0.025em] text-[#0D0E12] leading-tight truncate">
+                  {activeDetail.itemName}
+                </h1>
+                <span className="shrink-0 font-display text-[24px] font-black tracking-[-0.02em] text-[#0D0E12] tabular-nums">
+                  {activeDetail.itemPrice}
+                </span>
+              </div>
+            </div>
+
+            {/* Middle Hero Visual + Floating Left Specs + Floating Right Stat (ZERO white box!) */}
+            <div className="relative h-[200px] px-5 flex items-center justify-between overflow-visible">
               <div
                 aria-hidden="true"
                 style={{
                   backgroundImage:
-                    'linear-gradient(180deg, rgba(206, 142, 54, 0.32) 0%, rgba(206, 142, 54, 0.04) 100%)',
+                    'linear-gradient(180deg, rgba(206, 142, 54, 0.34) 0%, rgba(206, 142, 54, 0.04) 100%)',
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   color: 'transparent',
-                  fontSize: '88px',
+                  fontSize: '94px',
                 }}
-                className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                className="pointer-events-none absolute inset-x-0 px-3 top-[42%] -translate-y-1/2 text-center font-display font-extrabold tracking-[-0.035em] leading-none select-none whitespace-nowrap z-[5]"
               >
                 Bills
               </div>
 
-              {/* Representative Item Title + Large Price (Borderless, Aligned with Level-2 Detail Spec) */}
-              <div className="relative z-10 flex items-baseline justify-between gap-2">
-                <h1 className="font-display text-[20px] font-black text-[#1E1914] leading-tight">
-                  {activeDetail.itemName}
-                </h1>
-                <span className="font-display text-[24px] font-black text-[#C97C1E] tabular-nums shrink-0">
-                  {activeDetail.itemPrice}
-                </span>
+              <div className="relative z-10 space-y-2.5 text-[11.5px] font-semibold text-[#646A78] w-[86px] shrink-0">
+                <div>
+                  <div className="text-[10.5px] text-[#7D8291]">下单</div>
+                  <div className="font-mono text-[12.5px] font-extrabold text-[#0D0E12] mt-0.5">
+                    {activeDetail.itemDate}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10.5px] text-[#7D8291]">状态</div>
+                  <div className="font-display text-[13px] font-extrabold text-[#0D0E12] mt-0.5">
+                    {activeDetail.itemStamp}
+                  </div>
+                </div>
               </div>
 
-              {/* Center Transparent Product Cutout + Floating Metadata */}
-              <div className="relative z-10 mt-4 flex items-center justify-between gap-3">
-                <div className="space-y-2 text-[11.5px] font-semibold text-[#7A6852] w-[96px] shrink-0">
-                  <div>
-                    <div className="text-[10px] text-[#9E8B73]">下单时间</div>
-                    <div className="font-mono text-[#3D3124] mt-0.5">{activeDetail.itemDate}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-[#9E8B73]">当前状态</div>
-                    <div className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#D98D32]/15 text-[#A96514] font-bold">
-                      {activeDetail.itemStamp}
-                    </div>
-                  </div>
-                </div>
+              <div className="relative z-10 flex-1 flex flex-col items-center justify-center animate-lumo-hero-drop">
+                <img
+                  src={activeDetail.itemImage}
+                  alt={activeDetail.itemName}
+                  className="h-[136px] w-auto object-contain drop-shadow-[0_12px_20px_rgba(128,84,26,0.18)]"
+                />
+              </div>
 
-                <div className="flex-1 flex flex-col items-center justify-center animate-lumo-hero-drop">
-                  <img
-                    src={activeDetail.itemImage}
-                    alt={activeDetail.itemName}
-                    className="h-[132px] w-auto object-contain drop-shadow-[0_12px_20px_rgba(128,84,26,0.18)]"
-                  />
+              <div className="relative z-10 w-[82px] shrink-0 text-right space-y-0.5">
+                <div className="font-display text-[24px] font-black text-[#C97C1E] tabular-nums leading-none">
+                  96%
                 </div>
-
-                <div className="w-[82px] shrink-0 text-right space-y-1">
-                  <div className="text-[10px] font-semibold text-[#9E8B73]">吃灰指数</div>
-                  <div className="font-display text-[24px] font-black text-[#C97C1E] tabular-nums leading-none">
-                    96%
-                  </div>
-                  <div className="text-[10px] font-bold text-[#8A745B]">同款扎心</div>
-                </div>
+                <div className="text-[11px] font-bold text-[#646A78]">吃灰指数</div>
               </div>
             </div>
 
@@ -525,6 +553,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({ onOpenRece
               onClick={() => {
                 const tag = activeDetail.topicTag;
                 setActiveDetail(null);
+                onDetailOpenChange?.(false);
                 onOpenReceiptPublisher(tag);
               }}
               className="w-full h-[48px] rounded-full bg-[#D98D32] hover:bg-[#CB8026] text-white font-display text-[15px] font-extrabold shadow-[0_10px_22px_rgba(217,141,50,0.28)] active:scale-98 transition-all"

@@ -756,7 +756,7 @@ export const App: React.FC = () => {
     showToast(`已添加 ${player.name} 为好友并开启 1v1 对话`);
   };
 
-  const isImmersiveExploreTab = feedFilter === 'audit' || feedFilter === 'party';
+  const isImmersiveExploreTab = feedFilter === 'audit' || feedFilter === 'party' || feedFilter === 'receipt';
   const hideBottomNav = Boolean(activeThreadId || detailCard || publishPicker || publishShell || showBombParty);
 
   return (

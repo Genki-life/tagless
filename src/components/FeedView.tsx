@@ -255,10 +255,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       )}
 
-      {/* Mode 1.8: 「旧账单」 Editor-Initiated Topic Discussion Cards */}
+      {/* Mode 1.8: 「晒账单」 Editor-Initiated Topic Discussion Cards */}
       {isReceiptTopicTab && (
-        <div className="absolute inset-0 z-20">
-          <OldBillsTopicView onOpenReceiptPublisher={onOpenReceiptPublisher} />
+        <div className={`absolute inset-0 ${isAuditPlaying ? 'z-[55]' : 'z-20'}`}>
+          <OldBillsTopicView
+            onOpenReceiptPublisher={onOpenReceiptPublisher}
+            onDetailOpenChange={onAuditGameActiveChange}
+          />
         </div>
       )}
 
