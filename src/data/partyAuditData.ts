@@ -116,8 +116,8 @@ export const WAITING_PARTY_ROOMS: WaitingPartyRoom[] = [
     durationSec: 180,
     durationLabel: '3分钟',
     watermark: 'Lobby',
-    title: '全能混合 · 差 1 人开局',
-    subtitle: '3/4 人在房 · 5 种题型同步积分战',
+    title: '房间 #8429 · 差 1 人满员',
+    subtitle: '林小满的鉴定局',
     palette: 'peach',
   },
   {
@@ -132,8 +132,8 @@ export const WAITING_PARTY_ROOMS: WaitingPartyRoom[] = [
     durationSec: 90,
     durationLabel: '90秒',
     watermark: 'Room',
-    title: '估价专场 · 90 秒快局',
-    subtitle: '2/4 人在房 · 专拆二手溢价短局',
+    title: '房间 #5190 · 差 2 人满员',
+    subtitle: '岛屿买手的鉴定局',
     palette: 'apricot',
   },
 ];

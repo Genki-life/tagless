@@ -424,9 +424,9 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
   const q5CurrentPts = q5Matches.reduce((a, b) => a + b.points, 0);
 
   const LOBBY_BUBBLES = [
-    { who: '林小满', text: '等开局！💬' },
-    { who: '可乐加冰', text: '在挑题！🔍' },
-    { who: '陆野', text: '等拉人！👋' },
+    { who: '林小满', text: '等开局' },
+    { who: '可乐加冰', text: '在挑题' },
+    { who: '陆野', text: '等拉人' },
   ];
 
   return (
@@ -633,7 +633,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                   闭门买手鉴定局
                 </h2>
                 <p className="mt-1 text-[13px] font-medium text-white/90 truncate">
-                  2–6人同步积分战 · 自由配置题型与时长
+                  限时积分战 · 2–6人同局
                 </p>
               </div>
             </div>
@@ -750,22 +750,20 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                             <div className="w-14 h-14 rounded-full border-[1.8px] border-dashed border-[#EC876B]/45 bg-white/40 flex items-center justify-center text-[#C86C52] font-display text-[18px] font-bold">
                               +
                             </div>
-                            <span className="text-[11px] font-semibold text-[#9C7D72]">等你加入</span>
+                            <span className="text-[11px] font-semibold text-[#9C7D72]">空位</span>
                           </div>
                         ))}
                       </div>
 
-                      {/* Clean Hairline Spec Strip (Mode & Duration — Zero Nested White Boxes) */}
+                      {/* Clean Hairline Spec Strip (Core Values Only — Zero Redundant Copy) */}
                       <div className="grid grid-cols-2 divide-x divide-[#EC876B]/18 border-y border-[#EC876B]/15 py-3.5 text-center">
                         <div className="px-2">
-                          <div className="text-[11px] font-semibold text-[#9A796E]">本局题型</div>
-                          <div className="mt-1 font-display text-[20px] font-black text-[#2F211C] tracking-tight">
+                          <div className="font-display text-[21px] font-black text-[#2F211C] tracking-tight">
                             {room.modeLabel}
                           </div>
                         </div>
                         <div className="px-2">
-                          <div className="text-[11px] font-semibold text-[#9A796E]">对局时长</div>
-                          <div className="mt-1 font-display text-[20px] font-black text-[#D46548] tabular-nums">
+                          <div className="font-display text-[21px] font-black text-[#D46548] tabular-nums">
                             {room.durationLabel}
                           </div>
                         </div>
