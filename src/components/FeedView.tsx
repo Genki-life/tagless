@@ -16,6 +16,7 @@ import { PartyAuditView } from './PartyAuditView';
 import { OldBillsTopicView, EDITOR_BILL_TOPICS, BillTopicItem } from './OldBillsTopicView';
 import { ALL_PARTY_BOTS, WAITING_PARTY_ROOMS, WaitingPartyRoom } from '../data/partyAuditData';
 import { UserAvatar } from './UserAvatar';
+import { CardWaveFooter } from './CardWaveFooter';
 
 interface FeedViewProps {
   cards: FeedCard[];
@@ -346,7 +347,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </span>
 
                   {/* Upper Stage: z-0 'Challenge' Watermark -> z-10 3D 3/4 CRT Monitor with Live Synced Progress */}
-                  <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-6">
+                  <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-12">
                     <div
                       aria-hidden="true"
                       style={{
@@ -475,27 +476,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Bottom Indigo Wave */}
-                  <div className="relative shrink-0">
-                    <svg viewBox="0 0 360 32" preserveAspectRatio="none" className="block w-full h-[26px] -mb-[1px]" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="feedAuditWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#4F54D1" />
-                          <stop offset="100%" stopColor="#6369E6" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z" fill="#B8C2F8" fillOpacity="0.6" />
-                      <path d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z" fill="url(#feedAuditWaveGrad)" />
-                    </svg>
-                    <div style={{ background: 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)' }} className="px-5 pt-2.5 pb-5">
-                      <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                        每日5题积分战
-                      </h2>
-                      <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                        14,208人已参加
-                      </p>
-                    </div>
-                  </div>
+                  {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+                  <CardWaveFooter
+                    waveBack="#969AEB"
+                    liquidGradient="linear-gradient(135deg, #656AE2 0%, #5257D4 55%, #464BC8 100%)"
+                    title="每日5题积分战"
+                    subtitle="14,208人已参加"
+                  />
                 </div>
 
                 {/* Bottom Dual Pill Buttons Synced with Today's Audit State */}
@@ -642,25 +629,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Bottom Pastel Peach Wave */}
-                  <div className="relative shrink-0">
-                    <svg viewBox="0 0 360 32" preserveAspectRatio="none" className="block w-full h-[26px] -mb-[1px]" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="feedPartyWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#EC876B" />
-                          <stop offset="100%" stopColor="#F5A187" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z" fill="#FAD0C2" fillOpacity="0.65" />
-                      <path d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z" fill="url(#feedPartyWaveGrad)" />
-                    </svg>
-                    <div style={{ background: 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)' }} className="px-5 pt-2.5 pb-5">
-                      <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                        {room.title}
-                      </h2>
-                      <p className="mt-1 text-[13px] font-medium text-white/90 truncate">{room.subtitle}</p>
-                    </div>
-                  </div>
+                  {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+                  <CardWaveFooter
+                    waveBack="#F2B4A5"
+                    liquidGradient="linear-gradient(135deg, #F3A28C 0%, #EC876B 55%, #DF7457 100%)"
+                    title={room.title}
+                    subtitle={room.subtitle}
+                  />
                 </div>
 
                 {/* Single Primary Button: 加入游戏 */}
@@ -706,7 +681,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   {/* Upper Stage (Clickable Hotzone) */}
                   <div
                     onClick={openBillTopicDetail}
-                    className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-5 pb-2 cursor-pointer"
+                    className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-5 pb-10 cursor-pointer"
                   >
                     <div
                       aria-hidden="true"
@@ -750,39 +725,17 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Bottom Amber Wave + Circular Arrow Button */}
-                  <div className="relative shrink-0">
-                    <svg viewBox="0 0 360 32" preserveAspectRatio="none" className="block w-full h-[28px] -mb-[1px]" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="feedBillWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#D98D32" />
-                          <stop offset="100%" stopColor="#CC8026" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z" fill="#F0CD92" fillOpacity="0.72" />
-                      <path d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z" fill="url(#feedBillWaveGrad)" />
-                    </svg>
-                    <div style={{ background: 'linear-gradient(90deg, #D98D32 0%, #CC8026 100%)' }} className="relative px-5 pt-2.5 pb-5">
-                      <div className="flex items-center justify-between gap-3">
-                        <div onClick={openBillTopicDetail} className="min-w-0 flex-1 cursor-pointer">
-                          <h2 className="font-display text-[17.5px] font-black text-white tracking-[-0.015em] leading-snug truncate">
-                            {topic.topicTitle}
-                          </h2>
-                          <p className="mt-1 text-[13px] font-medium text-white/88 tabular-nums truncate">
-                            {topic.participantsText}
-                          </p>
-                        </div>
-                        <button
-                          onClick={openBillTopicDetail}
-                          aria-label="查看晒账单话题详情"
-                          style={{ color: '#CC8026' }}
-                          className="shrink-0 w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(17,19,24,0.16)] flex items-center justify-center active:scale-92 transition-transform"
-                        >
-                          <ArrowUpRight className="w-5 h-5" strokeWidth={2.4} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style + Circular Arrow Button) */}
+                  <CardWaveFooter
+                    waveBack="#ECC081"
+                    liquidGradient="linear-gradient(135deg, #E39F42 0%, #D98D32 55%, #C6791D 100%)"
+                    arrowColor="#CC8026"
+                    title={topic.topicTitle}
+                    subtitle={topic.participantsText}
+                    onActionClick={openBillTopicDetail}
+                    showArrowButton
+                    arrowAriaLabel="查看晒账单话题详情"
+                  />
                 </div>
 
                 {/* Single Primary Button: 晒账单 */}

@@ -34,6 +34,7 @@ import {
   WaitingPartyRoom,
 } from '../data/partyAuditData';
 import { UserAvatar } from './UserAvatar';
+import { CardWaveFooter } from './CardWaveFooter';
 
 interface PartyAuditViewProps {
   myName: string;
@@ -487,7 +488,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(125,72,56,0.08)] flex flex-col overflow-hidden"
           >
             {/* Upper Stage: z-0 'Party' Watermark -> z-10 Enlarged 3D Clay Console Overlapping Lower Half of Watermark */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-6 px-2">
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-12 px-2">
               {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Party' (Aligned to Living @ 23%) */}
               <div
                 aria-hidden="true"
@@ -621,43 +622,13 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
               </div>
             </div>
 
-            {/* Bottom Low-Amplitude Pastel Peach-Coral Wave */}
-            <div className="relative shrink-0">
-              <svg
-                viewBox="0 0 360 32"
-                preserveAspectRatio="none"
-                className="block w-full h-[26px] -mb-[1px]"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="partyPeachWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#EC876B" />
-                    <stop offset="100%" stopColor="#F5A187" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
-                  fill="#FAD0C2"
-                  fillOpacity="0.65"
-                />
-                <path
-                  d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
-                  fill="url(#partyPeachWaveGrad)"
-                />
-              </svg>
-
-              <div
-                style={{ background: 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)' }}
-                className="px-5 pt-2.5 pb-5"
-              >
-                <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                  闭门买手鉴定局
-                </h2>
-                <p className="mt-1 text-[13px] font-medium text-white/90 truncate">
-                  限时积分战 · 2–6人同局
-                </p>
-              </div>
-            </div>
+            {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+            <CardWaveFooter
+              waveBack="#F2B4A5"
+              liquidGradient="linear-gradient(135deg, #F3A28C 0%, #EC876B 55%, #DF7457 100%)"
+              title="闭门买手鉴定局"
+              subtitle="限时积分战 · 2–6人同局"
+            />
           </div>
 
           {/* Bottom 1:1 Dual Pill Buttons: Left 输入房号加入 + Right 邀请开房 */}
@@ -792,45 +763,17 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Bottom Low-Amplitude Pastel Wave */}
-                  <div className="relative shrink-0">
-                    <svg
-                      viewBox="0 0 360 32"
-                      preserveAspectRatio="none"
-                      className="block w-full h-[26px] -mb-[1px]"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient id={`waitWave-${room.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor={isPeach ? '#EC876B' : '#E6966C'} />
-                          <stop offset="100%" stopColor={isPeach ? '#F5A187' : '#F2B18C'} />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
-                        fill={isPeach ? '#FAD0C2' : '#F7D7C0'}
-                        fillOpacity="0.65"
-                      />
-                      <path
-                        d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
-                        fill={`url(#waitWave-${room.id})`}
-                      />
-                    </svg>
-
-                    <div
-                      style={{
-                        background: isPeach
-                          ? 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)'
-                          : 'linear-gradient(90deg, #E6966C 0%, #F2B18C 100%)',
-                      }}
-                      className="px-5 pt-2.5 pb-5"
-                    >
-                      <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                        {room.title}
-                      </h2>
-                      <p className="mt-1 text-[13px] font-medium text-white/90 truncate">{room.subtitle}</p>
-                    </div>
-                  </div>
+                  {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+                  <CardWaveFooter
+                    waveBack={isPeach ? '#F2B4A5' : '#F4C6AA'}
+                    liquidGradient={
+                      isPeach
+                        ? 'linear-gradient(135deg, #F3A28C 0%, #EC876B 55%, #DF7457 100%)'
+                        : 'linear-gradient(135deg, #F0AF8A 0%, #E6966C 55%, #D98357 100%)'
+                    }
+                    title={room.title}
+                    subtitle={room.subtitle}
+                  />
                 </div>
 
                 {/* Single Full-Width Primary Button Below Waiting Room Big Card */}

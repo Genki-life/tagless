@@ -5,6 +5,17 @@
 
 ---
 
+## 增量批次 #38：全站卡片底部液态波浪样式统一对齐「拆签」Tab（2026-12-11）
+
+- **对比基线 Commit**：`cbfb010`
+- **涉及文件**：`src/components/CardWaveFooter.tsx`、`src/components/DailyAuditView.tsx`、`src/components/PartyAuditView.tsx`、`src/components/OldBillsTopicView.tsx`、`src/components/FeedView.tsx`
+- **改动摘要**：
+  1. **抽离统一组件 `CardWaveFooter`**：完全复用「拆签」卡片的底部波浪实现——包含慢速漂浮半透明背景波浪（`animate-wave-slow`）、反向白色水波高光细线（`animate-wave-mid`，`1.4px`）、`135°` 液态渐变主色体、微升气泡点缀、统一 `px-5 pt-5 pb-6` 内边距与 `22px / 15px` 排版字号。
+  2. **全站四 Tab 全面统一**：将「今日验货」（含 2 张 History 往日大卡）、「Party」（含 2 张等待中房间卡）、「晒账单」以及「拆签」聚合流内所有卡片底部全部替换为 `CardWaveFooter`，消除不同 Tab 间底部波浪高度、动效与字号不一致的问题。
+  3. **验证**：生产构建 `tsc -b && vite build` 通过。
+
+---
+
 ## 增量批次 #37：重构「拆签」主信息流为 5 张精选聚合卡片并同步跨 Tab 进度（2026-12-11）
 
 - **对比基线 Commit**：`2503292`

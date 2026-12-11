@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, Flame, Users } from 'lucide-react';
+import { ChevronLeft, Flame, Users } from 'lucide-react';
 import { UserAvatar } from './UserAvatar';
+import { CardWaveFooter } from './CardWaveFooter';
 
 export interface BillEntryComment {
   id: string;
@@ -230,7 +231,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
               {/* Upper Stage (Clickable Hotzone Aligned with FeedView!) */}
               <div
                 onClick={() => openDetail(topic)}
-                className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-5 pb-2 cursor-pointer"
+                className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center px-4 pt-5 pb-10 cursor-pointer"
               >
                 {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Bills' */}
                 <div
@@ -295,56 +296,17 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                 </div>
               </div>
 
-              {/* Bottom Warm Amber-Caramel Wave Banner + Restored Pure-White Circular Arrow Button */}
-              <div className="relative shrink-0">
-                <svg
-                  viewBox="0 0 360 32"
-                  preserveAspectRatio="none"
-                  className="block w-full h-[28px] -mb-[1px]"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id={`billsWaveGrad-${topic.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#D98D32" />
-                      <stop offset="100%" stopColor="#CC8026" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
-                    fill="#F0CD92"
-                    fillOpacity="0.72"
-                  />
-                  <path
-                    d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
-                    fill={`url(#billsWaveGrad-${topic.id})`}
-                  />
-                </svg>
-
-                <div
-                  style={{ background: 'linear-gradient(90deg, #D98D32 0%, #CC8026 100%)' }}
-                  className="relative px-5 pt-2.5 pb-5"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div onClick={() => openDetail(topic)} className="min-w-0 flex-1 cursor-pointer">
-                      <h2 className="font-display text-[17.5px] font-black text-white tracking-[-0.015em] leading-snug truncate">
-                        {topic.topicTitle}
-                      </h2>
-                      <p className="mt-1 text-[13px] font-medium text-white/88 tabular-nums truncate">
-                        {topic.participantsText}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() => openDetail(topic)}
-                      aria-label="查看旧账单话题详情"
-                      style={{ color: '#CC8026' }}
-                      className="shrink-0 w-11 h-11 rounded-full bg-white shadow-[0_10px_24px_rgba(17,19,24,0.16)] flex items-center justify-center active:scale-92 transition-transform"
-                    >
-                      <ArrowUpRight className="w-5 h-5" strokeWidth={2.4} />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style + Circular Arrow Button) */}
+              <CardWaveFooter
+                waveBack="#ECC081"
+                liquidGradient="linear-gradient(135deg, #E39F42 0%, #D98D32 55%, #C6791D 100%)"
+                arrowColor="#CC8026"
+                title={topic.topicTitle}
+                subtitle={topic.participantsText}
+                onActionClick={() => openDetail(topic)}
+                showArrowButton
+                arrowAriaLabel="查看晒账单话题详情"
+              />
             </div>
 
             {/* Strictly 1 Full-Width Primary Pill Button Below Card: 晒账单 */}

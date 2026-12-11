@@ -13,6 +13,7 @@ import {
 import { AuditGuideModal } from './AuditGuideModal';
 import { PastAuditDetailModal } from './PastAuditDetailModal';
 import { UserAvatar } from './UserAvatar';
+import { CardWaveFooter } from './CardWaveFooter';
 import {
   AuditMatchPeer,
   AuditQuestionResult,
@@ -563,7 +564,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
           >
             {/* Upper Clean Stage: z-0 'Challenge' Watermark -> z-10 Enlarged 3D 3/4 CRT Overlapping Lower Half of Watermark */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-6">
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-12">
               {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Challenge' (Aligned to Living @ 26%) */}
               <div
                 aria-hidden="true"
@@ -749,43 +750,13 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </div>
             </div>
 
-            {/* Bottom Low-Amplitude Indigo Wave (Strictly 2 Lines, NO Right Arrow Icon!) */}
-            <div className="relative shrink-0">
-              <svg
-                viewBox="0 0 360 32"
-                preserveAspectRatio="none"
-                className="block w-full h-[26px] -mb-[1px]"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="dailyAuditWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#4F54D1" />
-                    <stop offset="100%" stopColor="#6369E6" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
-                  fill="#B8C2F8"
-                  fillOpacity="0.6"
-                />
-                <path
-                  d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
-                  fill="url(#dailyAuditWaveGrad)"
-                />
-              </svg>
-
-              <div
-                style={{ background: 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)' }}
-                className="px-5 pt-2.5 pb-5"
-              >
-                <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                  每日5题积分战
-                </h2>
-                <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                  14,208人已参加
-                </p>
-              </div>
-            </div>
+            {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+            <CardWaveFooter
+              waveBack="#969AEB"
+              liquidGradient="linear-gradient(135deg, #656AE2 0%, #5257D4 55%, #464BC8 100%)"
+              title="每日5题积分战"
+              subtitle="14,208人已参加"
+            />
           </div>
 
           {/* Bottom 1:1 Dual Pill Buttons */}
@@ -926,47 +897,17 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom Low-Amplitude Wave (Aligned with Today's Card & Community Cards) */}
-                <div className="relative shrink-0">
-                  <svg
-                    viewBox="0 0 360 32"
-                    preserveAspectRatio="none"
-                    className="block w-full h-[26px] -mb-[1px]"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient id={`pastWaveGrad-${issue.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor={issue.participated ? '#4F54D1' : '#5E658C'} />
-                        <stop offset="100%" stopColor={issue.participated ? '#6369E6' : '#747CA6'} />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
-                      fill={issue.participated ? '#B8C2F8' : '#C5CBE2'}
-                      fillOpacity="0.6"
-                    />
-                    <path
-                      d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
-                      fill={`url(#pastWaveGrad-${issue.id})`}
-                    />
-                  </svg>
-
-                  <div
-                    style={{
-                      background: issue.participated
-                        ? 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)'
-                        : 'linear-gradient(90deg, #5E658C 0%, #747CA6 100%)',
-                    }}
-                    className="px-5 pt-2.5 pb-5"
-                  >
-                    <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                      {issue.participated ? '往日验货战绩' : '往日验货题库'}
-                    </h2>
-                    <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                      {issue.participantsText}
-                    </p>
-                  </div>
-                </div>
+                {/* Unified Bottom Liquid Wave Footer (Exact 拆签 Card Style) */}
+                <CardWaveFooter
+                  waveBack={issue.participated ? '#969AEB' : '#A9B0CE'}
+                  liquidGradient={
+                    issue.participated
+                      ? 'linear-gradient(135deg, #656AE2 0%, #5257D4 55%, #464BC8 100%)'
+                      : 'linear-gradient(135deg, #747BA6 0%, #616892 55%, #515880 100%)'
+                  }
+                  title={issue.participated ? '往日验货战绩' : '往日验货题库'}
+                  subtitle={issue.participantsText}
+                />
               </div>
 
               {/* Strictly 1 Single Full-Width Action Button Below Big Card */}
