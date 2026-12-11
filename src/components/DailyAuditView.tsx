@@ -538,26 +538,26 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             }}
             className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
           >
-            {/* Upper Clean Stage: z-0 'Challenge' Watermark -> z-10 3D 3/4 Skeuomorphic CRT + Optional Emerging Receipt (ZERO top corner badges!) */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-4">
-              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Challenge' */}
+            {/* Upper Clean Stage: z-0 'Challenge' Watermark -> z-10 Enlarged 3D 3/4 CRT Overlapping Lower Half of Watermark */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-6">
+              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Challenge' (Aligned to Living @ 26%) */}
               <div
                 aria-hidden="true"
                 style={{
-                  backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.24) 0%, rgba(83,88,214,0.03) 100%)',
+                  backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.28) 0%, rgba(83,88,214,0.04) 100%)',
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   color: 'transparent',
-                  fontSize: '74px',
+                  fontSize: '78px',
                 }}
-                className="pointer-events-none absolute top-[20%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                className="pointer-events-none absolute top-[26%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
               >
                 Challenge
               </div>
 
-              {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
+              {/* Layer 2 (z-10): Enlarged Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor (Solidly Overlaps Lower Half of Challenge) */}
               <div className="relative z-10 flex flex-col items-center">
-                <div className="relative w-[262px] animate-sticker-float">
+                <div className="relative w-[300px] max-w-[90%] animate-sticker-float">
                   {/* Completed State ONLY: True 3D Side-View Perspective Thermal Receipt Slotted Into Top Purple Slot */}
                   {stage === 'summary' && session && (
                     <div

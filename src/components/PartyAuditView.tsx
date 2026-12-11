@@ -465,31 +465,31 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             }}
             className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(125,72,56,0.08)] flex flex-col overflow-hidden"
           >
-            {/* Upper Stage: z-0 'Party' Watermark -> z-10 3D Clay Console + Live Buyer Avatars & Bubbles */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-3 px-2">
-              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Party' */}
+            {/* Upper Stage: z-0 'Party' Watermark -> z-10 Enlarged 3D Clay Console Overlapping Lower Half of Watermark */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-6 px-2">
+              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Party' (Aligned to Living @ 23%) */}
               <div
                 aria-hidden="true"
                 style={{
-                  backgroundImage: 'linear-gradient(180deg, rgba(240,148,122,0.30) 0%, rgba(240,148,122,0.06) 100%)',
+                  backgroundImage: 'linear-gradient(180deg, rgba(240,148,122,0.30) 0%, rgba(240,148,122,0.05) 100%)',
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   color: 'transparent',
-                  fontSize: '108px',
+                  fontSize: '112px',
                 }}
-                className="pointer-events-none absolute top-[11%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                className="pointer-events-none absolute top-[23%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
               >
                 Party
               </div>
 
-              {/* Surrounding Live Buyer Avatars + Dynamic Floating Bubbles (Reference-Matched Positions) */}
+              {/* Surrounding Live Buyer Avatars + Dynamic Floating Bubbles (Hugging Enlarged & Raised Console) */}
               {/* Upper-Left Small Ambient Avatar: 冷面阿哲 */}
-              <div className="pointer-events-none absolute top-[30%] left-[12%] z-20">
+              <div className="pointer-events-none absolute top-[32%] left-[9%] z-20">
                 <UserAvatar seed="冷面阿哲" alt="冷面阿哲" className="w-6 h-6 ring-[1.5px] ring-white shadow-xs opacity-90" />
               </div>
 
               {/* Mid-Left Avatar + Bubble Above: 林小满 */}
-              <div className="absolute top-[41%] left-[10px] z-20 flex flex-col items-center gap-1.5">
+              <div className="absolute top-[43%] left-[8px] z-20 flex flex-col items-center gap-1.5">
                 <span
                   className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
                     lobbyBubbleStep % 3 === 0
@@ -506,7 +506,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
               </div>
 
               {/* Upper-Right Avatar + Bubble Above: 可乐加冰 */}
-              <div className="absolute top-[29%] right-[10px] z-20 flex flex-col items-center gap-1.5">
+              <div className="absolute top-[31%] right-[8px] z-20 flex flex-col items-center gap-1.5">
                 <span
                   className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
                     lobbyBubbleStep % 3 === 1
@@ -523,7 +523,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
               </div>
 
               {/* Mid-Right Avatar + Bubble Above: 陆野 */}
-              <div className="absolute top-[55%] right-[10px] z-20 flex flex-col items-center gap-1.5">
+              <div className="absolute top-[55%] right-[8px] z-20 flex flex-col items-center gap-1.5">
                 <span
                   className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
                     lobbyBubbleStep % 3 === 2
@@ -539,9 +539,9 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                 </div>
               </div>
 
-              {/* Layer 2 (z-10): Center 3D Clay Cream & Peach Multiplayer Console with Live Overlays */}
+              {/* Layer 2 (z-10): Enlarged Center 3D Clay Cream & Peach Multiplayer Console Overlapping Lower Half of Party */}
               <div className="relative z-10 flex flex-col items-center w-full">
-                <div className="relative w-[308px] max-w-[95%] animate-sticker-float">
+                <div className="relative w-[334px] max-w-[98%] animate-sticker-float">
                   <img
                     src="./stickers/party-crt-3d.png"
                     alt="闭门买手鉴定局终端"
