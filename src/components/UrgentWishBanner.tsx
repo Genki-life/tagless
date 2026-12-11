@@ -83,40 +83,42 @@ export const UrgentWishBanner: React.FC<UrgentWishBannerProps> = ({
         onMouseLeave={() => setPaused(false)}
         onTouchStart={() => setPaused(true)}
         onTouchEnd={() => setPaused(false)}
-        className="w-full rounded-[20px] bg-white/92 backdrop-blur-md border border-slate-200/80 shadow-[0_12px_28px_rgba(17,19,24,0.10)] px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+        className="w-full rounded-2xl bg-white/94 backdrop-blur-md border border-slate-200/80 shadow-[0_12px_28px_rgba(17,19,24,0.10)] px-3.5 py-3 space-y-2 cursor-pointer active:scale-[0.99] transition-transform"
       >
-        {/* Left: Subtle Urgent Pill + User Avatar + Request Copy */}
-        <div className="min-w-0 flex-1 flex items-center gap-2">
+        {/* Row 1: Left Urgent Pill + Right Countdown (No Parentheses) & Manual Close */}
+        <div className="flex items-center justify-between gap-2">
           <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#FFF2EA] text-[#D4623E] font-display text-[10.5px] font-extrabold tracking-wide">
             加急
           </span>
+          <div className="shrink-0 flex items-center gap-1.5">
+            <span className="font-display text-[11px] font-semibold text-[#7A8091] tabular-nums whitespace-nowrap">
+              {secondsLeft}s关闭
+            </span>
+            <button
+              type="button"
+              aria-label="关闭加急通知"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              className="w-5 h-5 rounded-full hover:bg-black/6 text-[#7A8091] hover:text-[#181B24] flex items-center justify-center transition-colors"
+            >
+              <X className="w-3.5 h-3.5" strokeWidth={2.4} />
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: User Avatar + Full Non-Truncated Request Copy (Allows Natural Wrap) */}
+        <div className="flex items-center gap-2.5">
           <UserAvatar
             seed={notice.avatarSeed}
             alt={notice.author}
             className="w-7 h-7 ring-[1.5px] ring-white shadow-2xs shrink-0"
           />
-          <div className="min-w-0 flex-1 text-[12.5px] font-bold text-[#181B24] truncate">
+          <div className="min-w-0 flex-1 text-[13px] font-bold text-[#181B24] leading-snug line-clamp-2">
             <span>{notice.author} 求拆签：</span>
             <span className="text-[#C85A3F]">「{notice.title}」</span>
           </div>
-        </div>
-
-        {/* Right: Clean Countdown (No Parentheses) + Manual Close */}
-        <div className="shrink-0 flex items-center gap-1.5">
-          <span className="font-display text-[11px] font-semibold text-[#7A8091] tabular-nums whitespace-nowrap">
-            {secondsLeft}s关闭
-          </span>
-          <button
-            type="button"
-            aria-label="关闭加急通知"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            className="w-6 h-6 rounded-full hover:bg-black/6 text-[#7A8091] hover:text-[#181B24] flex items-center justify-center transition-colors"
-          >
-            <X className="w-3.5 h-3.5" strokeWidth={2.4} />
-          </button>
         </div>
       </div>
     </div>
