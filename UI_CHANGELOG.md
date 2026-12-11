@@ -5,6 +5,17 @@
 
 ---
 
+## 增量批次 #19：修复「今日验货小票」动画覆盖 3D 透视问题，实现真正 3/4 侧视图出纸形态（2026-12-11）
+
+- **对比基线 Commit**：`1dfdf26`
+- **涉及文件**：`src/components/DailyAuditView.tsx`
+- **改动摘要**：
+  1. **根因修复**：原 `.animate-receipt-print` 动画的 `100%` 关键帧（`transform: translateY(0) scaleY(1)`）配合 `forwards` 覆盖了小票外层的 inline 3D 透视 `transform`，导致小票渲染为正视图扁平卡片。现将外层 3D 透视容器与内层吐纸动画层解耦，确保 3D 侧视透视永久生效。
+  2. **精准对齐 3/4 出纸槽与遮挡细节**：按 `retro-crt-3d.png` 实测出纸槽斜率（`4.84°`）精调 `perspective(360px) rotateY(14deg) rotateX(10deg) skewY(5.2deg) skewX(-7deg)`，加入右侧微纸张厚度边、槽口底部深度阴影与紫色前缘遮挡条，使小票自然从出纸槽斜向上伸出且内部文字完整参与 3D 变换不溢出。
+  3. **验证**：生产构建 `tsc -b && vite build` 通过。
+
+---
+
 ## 增量批次 #18：往日验货卡片升格为全屏大卡结构 + 「History」背景水印（2026-12-11）
 
 - **对比基线 Commit**：`d202797`
