@@ -28,6 +28,7 @@ interface FeedViewProps {
   onScrollTargetReached: (idx: number) => void;
   diveResult: RarityResult | null;
   auditSession: AuditSessionResult | null;
+  auditResetEpoch?: number;
   isAuditPlaying: boolean;
   onCompleteAuditSession: (session: AuditSessionResult) => void;
   onResetAuditSession: () => void;
@@ -98,6 +99,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onScrollTargetReached,
   diveResult,
   auditSession,
+  auditResetEpoch = 0,
   isAuditPlaying,
   onCompleteAuditSession,
   onResetAuditSession,
@@ -282,6 +284,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
       {isAuditTab && (
         <div className="absolute inset-0 z-20">
           <DailyAuditView
+            key={`daily-audit-${auditResetEpoch}`}
             savedSession={auditSession}
             launchAction={auditLaunchAction}
             onConsumeLaunchAction={() => setAuditLaunchAction(null)}

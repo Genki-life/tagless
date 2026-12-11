@@ -5,6 +5,17 @@
 
 ---
 
+## 增量批次 #41：修复点击右上角「重置」按钮后「今日验货」进度未清空的问题（2026-12-11）
+
+- **对比基线 Commit**：`10be6a5`
+- **涉及文件**：`src/App.tsx`、`src/components/FeedView.tsx`
+- **改动摘要**：
+  1. **清理全部今日验货本地缓存**：`handleReset` 同步清除 `tagless_audit_progress_v1`（中途断点进度）与 `tagless_audit_peer_match_v2`（同温层刷新次数与批次记录），确保「拆签」首卡与「今日验货」均彻底回到未开始态。
+  2. **强制重置已挂载的 `DailyAuditView` 状态**：引入 `auditResetEpoch` 作为 `DailyAuditView` 的 `key`，点击「重置」即使停留在答题中或结算态也能立即恢复干净初始状态，并默认回到首 Tab「拆签」。
+  3. **验证**：生产构建 `tsc -b && vite build` 通过。
+
+---
+
 ## 增量批次 #40：新增全局加急拆签顶部悬浮通知横栏与刷新后第 3 秒自动演示触发（2026-12-11）
 
 - **对比基线 Commit**：`6f4a7bb`

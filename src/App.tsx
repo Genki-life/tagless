@@ -100,6 +100,7 @@ export const App: React.FC = () => {
   const [user, setUser] = useState<UserProfile>(initial.user);
   const [diveResult, setDiveResult] = useState<RarityResult | null>(initial.diveResult);
   const [auditSession, setAuditSession] = useState<AuditSessionResult | null>(initial.auditSession || null);
+  const [auditResetEpoch, setAuditResetEpoch] = useState(0);
   const [isAuditPlaying, setIsAuditPlaying] = useState(false);
 
   // Overlays & Active selections
@@ -181,6 +182,8 @@ export const App: React.FC = () => {
 
   const handleReset = () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('tagless_audit_progress_v1');
+    localStorage.removeItem('tagless_audit_peer_match_v2');
     setCards(INITIAL_FEEDS);
     setThreads(INITIAL_THREADS);
     setRadar(INITIAL_RADAR);
@@ -188,17 +191,20 @@ export const App: React.FC = () => {
     setUser(INITIAL_USER);
     setDiveResult(null);
     setAuditSession(null);
+    setAuditResetEpoch((n) => n + 1);
     setIsAuditPlaying(false);
     setActiveCardIdx(0);
     setFeedScrollTargetId(null);
-    setFeedFilter('audit');
+    setFeedFilter('all');
     setDetailCardId(null);
     setActiveThreadId(null);
     setShowDiveDrawer(false);
     setShowScorecard(false);
     setPublishPicker(null);
     setPublishShell(null);
+    setPublishTopicTag(null);
     setShowBombParty(false);
+    setUrgentBannerVisible(false);
     setMainTab('explore');
     showToast('已重置为初始演示状态');
   };
@@ -896,6 +902,7 @@ export const App: React.FC = () => {
                 }}
                 diveResult={diveResult}
                 auditSession={auditSession}
+                auditResetEpoch={auditResetEpoch}
                 isAuditPlaying={isAuditPlaying}
                 onCompleteAuditSession={handleCompleteAuditSession}
                 onResetAuditSession={() => setAuditSession(null)}
