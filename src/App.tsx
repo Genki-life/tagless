@@ -81,15 +81,13 @@ export const App: React.FC = () => {
       : 'explore'
   );
   const [feedFilter, setFeedFilter] = useState<FeedFilter>(
-    urlScreen === 'dive' || urlScreen === 'party'
-      ? 'all'
-      : urlScreen === 'wish'
-      ? 'wish'
-      : urlScreen === 'pk'
-      ? 'pk'
+    urlScreen === 'audit'
+      ? 'audit'
+      : urlScreen === 'party'
+      ? 'party'
       : urlScreen === 'receipt'
       ? 'receipt'
-      : 'audit'
+      : 'all'
   );
   const [activeCardIdx, setActiveCardIdx] = useState(urlScreen === 'party' ? 4 : 0);
 

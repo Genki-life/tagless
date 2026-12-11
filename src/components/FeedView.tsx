@@ -53,12 +53,10 @@ interface FeedViewProps {
 }
 
 const TABS: { key: FeedFilter; label: string }[] = [
-  { key: 'audit', label: '验货' },
+  { key: 'all', label: '拆签' },
+  { key: 'audit', label: '今日验货' },
   { key: 'party', label: 'Party' },
-  { key: 'all', label: '推荐' },
-  { key: 'wish', label: '心愿单' },
-  { key: 'pk', label: '选哪个' },
-  { key: 'receipt', label: '旧账单' },
+  { key: 'receipt', label: '晒账单' },
 ];
 
 function getShortPillLabel(card: FeedCard): string {
