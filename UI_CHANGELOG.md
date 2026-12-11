@@ -5,6 +5,18 @@
 
 ---
 
+## 增量批次 #22：验货页切卡动效对齐推荐页 + History 大卡去白框套娃 + 往期详情去 AI 腔（2026-12-11）
+
+- **对比基线 Commit**：`756f9c6`
+- **涉及文件**：`src/components/DailyAuditView.tsx`、`src/components/PastAuditDetailModal.tsx`、`src/data/dailyAuditData.ts`
+- **改动摘要**：
+  1. **对齐推荐页切卡动效**：验货页卡片流改用与推荐页完全一致的 `cardScrollerRef.scrollTo({ top: idx * clientHeight, behavior: 'smooth' })` + `snap-y snap-mandatory` 滚动阻尼与切卡切换逻辑，消除手感差异。
+  2. **History 大卡彻底去除“白框套娃”**：移除大卡内部嵌套的白底圆角框、状态灰框与多余阴影，将期次日期、状态胶囊、个人总分/未作答提示及极细分割线排布的 Q1–Q5 列表直接融入浅色径向渐变画布与 `History` 水印之上。
+  3. **往期详情页精简并去 AI 腔**：删除「深度复盘」「全网数据摘要」「标准参考」等书面化模板文案，改用口语化买手大白话表达（如 `这期我的战绩和答案`、`我的选择`、`参考答案` 与一句实在避坑点评）。
+  4. **验证**：生产构建 `tsc -b && vite build` 通过。
+
+---
+
 ## 增量批次 #21：发布选择器去除切换抖动和回弹（2026-12-11）
 
 - **对比基线 Commit**：`c3d5baa`

@@ -199,7 +199,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
-  const pastSectionRef = useRef<HTMLElement | null>(null);
+  const cardScrollerRef = useRef<HTMLDivElement | null>(null);
+  const scrollToAuditCard = (cardIdx: number) => {
+    const el = cardScrollerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: cardIdx * el.clientHeight, behavior: 'smooth' });
+  };
 
   // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
   useEffect(() => {
@@ -515,9 +520,12 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
       }`}
     >
-      {/* ==================== CARD MODE (IDLE & SUMMARY — Vertical-Snap Full Big Cards: Today + 2 Past History Cards!) ==================== */}
+      {/* ==================== CARD MODE (IDLE & SUMMARY — Exact Same Snap Container & Smooth Scroll as 推荐!) ==================== */}
       {isCardMode && (
-        <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+        <div
+          ref={cardScrollerRef}
+          className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]"
+        >
           {/* Card 0: Today's 3/4 3D CRT Big Card + Dual Pill Buttons */}
           <section className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
           {/* Rounded Single Card with Clean Soft Indigo-Lavender Radial Sky */}
@@ -773,7 +781,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             ) : (
               <>
                 <button
-                  onClick={() => pastSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  onClick={() => scrollToAuditCard(1)}
                   className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
                   跳过
@@ -789,11 +797,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           </div>
           </section>
 
-          {/* Card 1 & Card 2: Full-Screen Past Audit Big Cards (Aligned with Today's Card + 'History' Watermark + Bottom Wave + 1 Single Button!) */}
-          {PAST_AUDIT_ISSUES.map((issue, idx) => (
+          {/* Card 1 & Card 2: Full-Screen Past History Big Cards (ZERO white inner box-in-box — content floats directly on airy sky canvas!) */}
+          {PAST_AUDIT_ISSUES.map((issue) => (
             <section
               key={issue.id}
-              ref={idx === 0 ? pastSectionRef : undefined}
               className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
             >
               {/* Rounded Big Card Container */}
@@ -805,54 +812,53 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 }}
                 className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
               >
-                {/* Upper 3-Layer Z-Axis Stage: z-0 'History' Watermark -> z-10 Frosted Past Summary Sheet */}
-                <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end px-4 pb-4">
+                {/* Upper Open Stage: z-0 'History' Watermark -> z-10 Borderless Content Directly on Light Canvas */}
+                <div className="relative flex-1 w-full overflow-hidden flex flex-col justify-between px-5 pt-5 pb-4">
                   {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'History' */}
                   <div
                     aria-hidden="true"
                     style={{
-                      backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.24) 0%, rgba(83,88,214,0.03) 100%)',
+                      backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.22) 0%, rgba(83,88,214,0.03) 100%)',
                       WebkitBackgroundClip: 'text',
                       backgroundClip: 'text',
                       color: 'transparent',
                       fontSize: '86px',
                     }}
-                    className="pointer-events-none absolute top-[12%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                    className="pointer-events-none absolute top-[10%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
                   >
                     History
                   </div>
 
-                  {/* Layer 2 (z-10): Translucent Floating Summary Card Overlapping Lower Half of 'History' */}
-                  <div className="relative z-10 w-full rounded-[24px] bg-white/86 backdrop-blur-md ring-1 ring-white shadow-[0_14px_32px_rgba(38,42,96,0.08)] p-4 space-y-3">
-                    {/* Issue & Status Row */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11.5px] font-extrabold text-[#181B32] tracking-wide">
-                        TAGLESS #{issue.issueNo} · {issue.dateLabel}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${
-                          issue.participated
-                            ? 'bg-[#EEF0FF] text-[#5358D6]'
-                            : 'bg-[#F1F2F6] text-[#646A78]'
-                        }`}
-                      >
-                        {issue.participated ? '已参与' : '未参与'}
-                      </span>
-                    </div>
+                  {/* Top Row: Issue Date + Clean Translucent Status Pill */}
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[12px] font-extrabold text-[#2E3250] tracking-wide">
+                      TAGLESS #{issue.issueNo} · {issue.dateLabel}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                        issue.participated
+                          ? 'bg-[#5358D6]/12 text-[#5358D6]'
+                          : 'bg-[#2E3250]/8 text-[#5B6078]'
+                      }`}
+                    >
+                      {issue.participated ? '已参与' : '未参与'}
+                    </span>
+                  </div>
 
-                    {/* Personal Score Strip (Participated) OR Unparticipated Banner */}
+                  {/* Middle & Lower Canvas Content (Directly on gradient, ZERO inner white card!) */}
+                  <div className="relative z-10 space-y-3 mt-auto">
                     {issue.participated && typeof issue.totalPoints === 'number' ? (
-                      <div className="rounded-[16px] bg-[#F4F6FF] border border-[#E1E5FA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div className="flex items-end justify-between gap-2 pb-1">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-[24px] font-black text-[#5358D6] tabular-nums leading-none">
+                          <span className="font-display text-[34px] font-black text-[#5358D6] tabular-nums leading-none">
                             {issue.totalPoints}
                           </span>
-                          <span className="text-[11px] font-bold text-[#7C8099]">PTS</span>
-                          <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-[#2E4DA7] text-[10.5px] font-extrabold shadow-2xs">
+                          <span className="text-[12px] font-bold text-[#7C8099]">PTS</span>
+                          <span className="ml-1.5 text-[12.5px] font-extrabold text-[#2E3250]">
                             {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 pb-1">
                           {issue.questions.map((q) => {
                             const pts = q.myPoints ?? 0;
                             const dotBg =
@@ -862,34 +868,34 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                                 ? 'bg-[#5358D6]'
                                 : pts >= 15
                                 ? 'bg-[#F59E0B]'
-                                : 'bg-[#D6D8E2]';
+                                : 'bg-[#C7CAD8]';
                             return <span key={q.qIndex} className={`w-2.5 h-2.5 rounded-[3px] ${dotBg}`} />;
                           })}
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-[14px] bg-[#F5F6FA] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] text-[#646A78]">
-                        <span className="font-bold text-[#3C415C]">未作答</span>
-                        <span>已开放全部 5 题标准答案与示例</span>
+                      <div className="pb-1">
+                        <div className="font-display text-[20px] font-black text-[#2E3250]">这期未作答</div>
+                        <div className="text-[12px] text-[#646A78] mt-0.5">5 道往期题和参考答案都可以直接看</div>
                       </div>
                     )}
 
-                    {/* Compact 5-Question Summary List */}
-                    <div className="space-y-1.5 pt-0.5">
+                    {/* Clean Hairline-Divided 5-Question List Directly on Sky Canvas */}
+                    <div className="divide-y divide-[#5358D6]/10 border-t border-[#5358D6]/10">
                       {issue.questions.map((q) => (
                         <div
                           key={q.qIndex}
-                          className="flex items-center justify-between gap-2 text-[12.5px] px-0.5"
+                          className="py-2 flex items-center justify-between gap-2 text-[13px]"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[12px] shrink-0">{q.icon}</span>
-                            <span className="font-mono text-[11px] font-bold text-[#8E94A4] shrink-0">
+                            <span className="text-[13px] shrink-0">{q.icon}</span>
+                            <span className="font-mono text-[11px] font-bold text-[#7A8099] shrink-0">
                               Q{q.qIndex + 1}
                             </span>
-                            <span className="font-semibold text-[#2E3250] truncate">{q.shortTitle}</span>
+                            <span className="font-semibold text-[#1E2235] truncate">{q.shortTitle}</span>
                           </div>
                           {issue.participated && typeof q.myPoints === 'number' && (
-                            <span className="font-mono text-[11px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
+                            <span className="font-mono text-[12px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
                               +{q.myPoints}
                             </span>
                           )}
@@ -899,7 +905,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom Low-Amplitude Indigo Wave (Aligned with Today's Card & Community Cards) */}
+                {/* Bottom Low-Amplitude Wave (Aligned with Today's Card & Community Cards) */}
                 <div className="relative shrink-0">
                   <svg
                     viewBox="0 0 360 32"
@@ -939,8 +945,8 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     </h2>
                     <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
                       {issue.participated
-                        ? `${issue.participantsText.replace('已参与', '已参加')} · 击败全网 ${issue.beatPct}%`
-                        : `${issue.participantsText.replace('已参与', '已参加')} · 5 题干货可复盘`}
+                        ? `${issue.participantsText} · 超过 ${issue.beatPct}% 的人`
+                        : `${issue.participantsText} · 可直接看答案`}
                     </p>
                   </div>
                 </div>
