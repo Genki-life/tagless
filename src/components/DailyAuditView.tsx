@@ -812,9 +812,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 }}
                 className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
               >
-                {/* Upper Open Stage: z-0 'History' Watermark -> z-10 Borderless Content Directly on Light Canvas */}
-                <div className="relative flex-1 w-full overflow-hidden flex flex-col justify-between px-5 pt-5 pb-4">
-                  {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'History' */}
+                {/* Upper Open Stage: z-0 'History' Watermark -> z-10 Borderless Content Overlapping Watermark Tightly */}
+                <div className="relative flex-1 w-full overflow-hidden flex flex-col px-5 pt-5 pb-3">
+                  {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'History' (Positioned so score & Q1–Q2 solidly overlap its lower half!) */}
                   <div
                     aria-hidden="true"
                     style={{
@@ -822,15 +822,15 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                       WebkitBackgroundClip: 'text',
                       backgroundClip: 'text',
                       color: 'transparent',
-                      fontSize: '86px',
+                      fontSize: '96px',
                     }}
-                    className="pointer-events-none absolute top-[10%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                    className="pointer-events-none absolute top-[15%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
                   >
                     History
                   </div>
 
                   {/* Top Row: Issue Date + Clean Translucent Status Pill */}
-                  <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
                     <span className="font-mono text-[12px] font-extrabold text-[#2E3250] tracking-wide">
                       TAGLESS #{issue.issueNo} · {issue.dateLabel}
                     </span>
@@ -845,16 +845,16 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Middle & Lower Canvas Content (Directly on gradient, ZERO inner white card!) */}
-                  <div className="relative z-10 space-y-3 mt-auto">
+                  {/* Main Foreground Content (z-10, centered tightly over lower half of 'History' — ZERO blank gap!) */}
+                  <div className="relative z-10 flex-1 flex flex-col justify-center pt-5 space-y-3">
                     {issue.participated && typeof issue.totalPoints === 'number' ? (
-                      <div className="flex items-end justify-between gap-2 pb-1">
+                      <div className="flex items-end justify-between gap-2">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-[34px] font-black text-[#5358D6] tabular-nums leading-none">
+                          <span className="font-display text-[38px] font-black text-[#5358D6] tabular-nums leading-none">
                             {issue.totalPoints}
                           </span>
-                          <span className="text-[12px] font-bold text-[#7C8099]">PTS</span>
-                          <span className="ml-1.5 text-[12.5px] font-extrabold text-[#2E3250]">
+                          <span className="text-[12.5px] font-bold text-[#7C8099]">PTS</span>
+                          <span className="ml-1.5 text-[13px] font-extrabold text-[#2E3250]">
                             {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
                           </span>
                         </div>
@@ -874,9 +874,13 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="pb-1">
-                        <div className="font-display text-[20px] font-black text-[#2E3250]">这期未作答</div>
-                        <div className="text-[12px] text-[#646A78] mt-0.5">5 道往期题和参考答案都可以直接看</div>
+                      <div>
+                        <div className="font-display text-[22px] font-black text-[#2E3250] leading-tight">
+                          这期未作答
+                        </div>
+                        <div className="text-[12.5px] text-[#646A78] mt-1">
+                          5 道往期题和参考答案都可以直接看
+                        </div>
                       </div>
                     )}
 
@@ -885,17 +889,17 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                       {issue.questions.map((q) => (
                         <div
                           key={q.qIndex}
-                          className="py-2 flex items-center justify-between gap-2 text-[13px]"
+                          className="py-2.5 flex items-center justify-between gap-2 text-[13.5px]"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[13px] shrink-0">{q.icon}</span>
-                            <span className="font-mono text-[11px] font-bold text-[#7A8099] shrink-0">
+                            <span className="text-[13.5px] shrink-0">{q.icon}</span>
+                            <span className="font-mono text-[11.5px] font-bold text-[#7A8099] shrink-0">
                               Q{q.qIndex + 1}
                             </span>
                             <span className="font-semibold text-[#1E2235] truncate">{q.shortTitle}</span>
                           </div>
                           {issue.participated && typeof q.myPoints === 'number' && (
-                            <span className="font-mono text-[12px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
+                            <span className="font-mono text-[12.5px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
                               +{q.myPoints}
                             </span>
                           )}
