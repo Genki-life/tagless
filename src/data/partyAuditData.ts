@@ -65,6 +65,79 @@ export const DEFAULT_PARTY_BOTS: Omit<PartyPlayer, 'score' | 'locked' | 'lastAns
   },
 ];
 
+export const EXTRA_PARTY_BOTS: Omit<PartyPlayer, 'score' | 'locked' | 'lastAnswer' | 'lastPoints' | 'q2Points' | 'q4Points' | 'q5Points'>[] = [
+  {
+    id: 'bot-island',
+    name: '岛屿买手',
+    shortName: '岛屿',
+    avatarSeed: '岛屿买手',
+    isMe: false,
+    isFriend: false,
+  },
+  {
+    id: 'bot-laopao',
+    name: '拆签老炮',
+    shortName: '老炮',
+    avatarSeed: '拆签老炮',
+    isMe: false,
+    isFriend: false,
+  },
+];
+
+export const ALL_PARTY_BOTS = [...DEFAULT_PARTY_BOTS, ...EXTRA_PARTY_BOTS];
+
+export interface WaitingPartyRoom {
+  id: string;
+  code: string;
+  maxSeats: number;
+  hostBotId: string;
+  botIds: string[];
+  mode: PartyMode;
+  specialty: PartySpecialty;
+  modeLabel: string;
+  durationSec: PartyDurationSec;
+  durationLabel: string;
+  watermark: string;
+  title: string;
+  subtitle: string;
+  palette: 'peach' | 'apricot';
+}
+
+export const WAITING_PARTY_ROOMS: WaitingPartyRoom[] = [
+  {
+    id: 'waiting-8429',
+    code: '8429',
+    maxSeats: 4,
+    hostBotId: 'bot-xiaoman',
+    botIds: ['bot-xiaoman', 'bot-cola', 'bot-azhe'],
+    mode: 'mixed',
+    specialty: 0,
+    modeLabel: '全能混合',
+    durationSec: 180,
+    durationLabel: '3分钟',
+    watermark: 'Lobby',
+    title: '全能混合 · 差 1 人开局',
+    subtitle: '3/4 人在房 · 5 种题型同步积分战',
+    palette: 'peach',
+  },
+  {
+    id: 'waiting-5190',
+    code: '5190',
+    maxSeats: 4,
+    hostBotId: 'bot-island',
+    botIds: ['bot-island', 'bot-laopao'],
+    mode: 'single',
+    specialty: 1,
+    modeLabel: '估价专场',
+    durationSec: 90,
+    durationLabel: '90秒',
+    watermark: 'Room',
+    title: '估价专场 · 90 秒快局',
+    subtitle: '2/4 人在房 · 专拆二手溢价短局',
+    palette: 'apricot',
+  },
+];
+
 export interface PartyRoundQuestion {
   roundNo: number;
   qType: PartySpecialty;

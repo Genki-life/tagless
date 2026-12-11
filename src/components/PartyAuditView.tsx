@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Q1_INITIAL_SHUFFLED, Q1Item } from '../data/dailyAuditData';
 import {
+  ALL_PARTY_BOTS,
   buildPartyQuestion,
   DEFAULT_PARTY_BOTS,
   getPartyHighlightTag,
@@ -29,6 +30,8 @@ import {
   PartySpecialty,
   scorePartyQuestion,
   simulateBotRoundAnswer,
+  WAITING_PARTY_ROOMS,
+  WaitingPartyRoom,
 } from '../data/partyAuditData';
 import { UserAvatar } from './UserAvatar';
 
@@ -63,6 +66,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
 
   // Room prep modals
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [joinedWaitingRoom, setJoinedWaitingRoom] = useState<WaitingPartyRoom | null>(null);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [roomCode, setRoomCode] = useState('8429');
   const [joinCodeInput, setJoinCodeInput] = useState('');
@@ -142,7 +146,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
 
   const startMatch = () => {
     if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
-    const initialBots = DEFAULT_PARTY_BOTS.filter((b) => seatedBotIds.includes(b.id));
+    const initialBots = ALL_PARTY_BOTS.filter((b) => seatedBotIds.includes(b.id));
     const activeBots = initialBots.length > 0 ? initialBots : [DEFAULT_PARTY_BOTS[0], DEFAULT_PARTY_BOTS[1]];
     const initPlayers: PartyPlayer[] = [
       {
@@ -449,9 +453,11 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
         </div>
       )}
 
-      {/* ==================== STAGE 1: PARTY LOBBY (Soft Apricot-Peach Big Card Layout!) ==================== */}
+      {/* ==================== STAGE 1: PARTY LOBBY (Hero Big Card + 2 Waiting Room Big Cards, Vertical Snap) ==================== */}
       {stage === 'lobby' && (
-        <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+        <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+          {/* Card 0: Party Hero Big Card */}
+          <section className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
           {/* Rounded Big Card with Light Creamy Apricot-Peach Radial Sky */}
           <div
             style={{
@@ -647,7 +653,9 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             </button>
             <button
               onClick={() => {
+                setJoinedWaitingRoom(null);
                 setRoomCode('8429');
+                setSeatedBotIds(['bot-xiaoman', 'bot-cola']);
                 setShowInviteModal(true);
               }}
               className="flex-1 h-[50px] rounded-full bg-[#F08A6E] hover:bg-[#E67E61] text-white font-display text-[15px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(240,138,110,0.28)] active:scale-97 transition-all"
@@ -657,6 +665,177 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             </button>
           </div>
         </section>
+
+          {/* Card 1 & Card 2: Active Waiting Room Big Cards (Consistent Soft Peach/Apricot Aesthetic, Zero White-Box Nesting) */}
+          {WAITING_PARTY_ROOMS.map((room) => {
+            const roomBots = room.botIds
+              .map((id) => ALL_PARTY_BOTS.find((b) => b.id === id))
+              .filter((b): b is (typeof ALL_PARTY_BOTS)[number] => Boolean(b));
+            const openSlots = Math.max(0, room.maxSeats - roomBots.length);
+            const isPeach = room.palette === 'peach';
+
+            return (
+              <section
+                key={room.id}
+                className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+              >
+                <div
+                  style={{
+                    background: isPeach
+                      ? 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #FFF4EC 52%, #FFE5D6 100%)'
+                      : 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #FFF6EE 52%, #FCE8D5 100%)',
+                  }}
+                  className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(125,72,56,0.08)] flex flex-col overflow-hidden"
+                >
+                  {/* Upper Clean Stage: Watermark at z-0, Room Info & Seated Avatars directly on Sky Canvas */}
+                  <div className="relative flex-1 w-full overflow-hidden flex flex-col px-5 pt-5 pb-3">
+                    {/* Giant Vertical-Gradient Watermark */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        backgroundImage: isPeach
+                          ? 'linear-gradient(180deg, rgba(240,148,122,0.26) 0%, rgba(240,148,122,0.04) 100%)'
+                          : 'linear-gradient(180deg, rgba(230,150,108,0.26) 0%, rgba(230,150,108,0.04) 100%)',
+                        WebkitBackgroundClip: 'text',
+                        backgroundClip: 'text',
+                        color: 'transparent',
+                        fontSize: '100px',
+                      }}
+                      className="pointer-events-none absolute top-[14%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                    >
+                      {room.watermark}
+                    </div>
+
+                    {/* Top Metadata Row: Live Status + Room Code & Occupancy */}
+                    <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-extrabold text-[#6E493E] tracking-wide">
+                        <span className="w-2 h-2 rounded-full bg-[#34A873] animate-pulse" />
+                        <span>等待中 · #{room.code}</span>
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#EC876B]/14 text-[#C2593E] text-[11px] font-extrabold tabular-nums">
+                        {roomBots.length}/{room.maxSeats} 人在房
+                      </span>
+                    </div>
+
+                    {/* Center Foreground: Seated Player Avatars + Clean Mode & Duration Specs */}
+                    <div className="relative z-10 flex-1 flex flex-col justify-center gap-7 pt-4">
+                      {/* Player Seats Row (2-4 Circular Avatars + Open Slot Indicators) */}
+                      <div className="flex items-start justify-center gap-3.5">
+                        {roomBots.map((bot) => {
+                          const isHost = bot.id === room.hostBotId;
+                          return (
+                            <div key={bot.id} className="flex flex-col items-center gap-1.5 w-[64px]">
+                              <div className="relative">
+                                <UserAvatar
+                                  seed={bot.avatarSeed}
+                                  alt={bot.name}
+                                  className="w-14 h-14 ring-[2.5px] ring-white shadow-[0_8px_18px_rgba(145,86,66,0.16)]"
+                                />
+                                {isHost && (
+                                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full bg-[#EC876B] text-white text-[9px] font-extrabold shadow-xs whitespace-nowrap">
+                                    房主
+                                  </span>
+                                )}
+                                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#34A873] ring-2 ring-white" />
+                              </div>
+                              <span className="text-[11.5px] font-bold text-[#3C2B25] truncate max-w-full">
+                                {bot.name}
+                              </span>
+                            </div>
+                          );
+                        })}
+
+                        {Array.from({ length: openSlots }).map((_, idx) => (
+                          <div key={`open-${idx}`} className="flex flex-col items-center gap-1.5 w-[64px]">
+                            <div className="w-14 h-14 rounded-full border-[1.8px] border-dashed border-[#EC876B]/45 bg-white/40 flex items-center justify-center text-[#C86C52] font-display text-[18px] font-bold">
+                              +
+                            </div>
+                            <span className="text-[11px] font-semibold text-[#9C7D72]">等你加入</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Clean Hairline Spec Strip (Mode & Duration — Zero Nested White Boxes) */}
+                      <div className="grid grid-cols-2 divide-x divide-[#EC876B]/18 border-y border-[#EC876B]/15 py-3.5 text-center">
+                        <div className="px-2">
+                          <div className="text-[11px] font-semibold text-[#9A796E]">本局题型</div>
+                          <div className="mt-1 font-display text-[20px] font-black text-[#2F211C] tracking-tight">
+                            {room.modeLabel}
+                          </div>
+                        </div>
+                        <div className="px-2">
+                          <div className="text-[11px] font-semibold text-[#9A796E]">对局时长</div>
+                          <div className="mt-1 font-display text-[20px] font-black text-[#D46548] tabular-nums">
+                            {room.durationLabel}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Low-Amplitude Pastel Wave */}
+                  <div className="relative shrink-0">
+                    <svg
+                      viewBox="0 0 360 32"
+                      preserveAspectRatio="none"
+                      className="block w-full h-[26px] -mb-[1px]"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient id={`waitWave-${room.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor={isPeach ? '#EC876B' : '#E6966C'} />
+                          <stop offset="100%" stopColor={isPeach ? '#F5A187' : '#F2B18C'} />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
+                        fill={isPeach ? '#FAD0C2' : '#F7D7C0'}
+                        fillOpacity="0.65"
+                      />
+                      <path
+                        d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
+                        fill={`url(#waitWave-${room.id})`}
+                      />
+                    </svg>
+
+                    <div
+                      style={{
+                        background: isPeach
+                          ? 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)'
+                          : 'linear-gradient(90deg, #E6966C 0%, #F2B18C 100%)',
+                      }}
+                      className="px-5 pt-2.5 pb-5"
+                    >
+                      <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
+                        {room.title}
+                      </h2>
+                      <p className="mt-1 text-[13px] font-medium text-white/90 truncate">{room.subtitle}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Single Full-Width Primary Button Below Waiting Room Big Card */}
+                <div className="mt-3 shrink-0">
+                  <button
+                    onClick={() => {
+                      setJoinedWaitingRoom(room);
+                      setRoomCode(room.code);
+                      setMode(room.mode);
+                      setSpecialty(room.specialty);
+                      setDurationSec(room.durationSec);
+                      setSeatedBotIds(room.botIds);
+                      setShowInviteModal(true);
+                      onToast(`已加入房间 #${room.code}（${room.modeLabel} · ${room.durationLabel}）`);
+                    }}
+                    className="w-full h-[50px] rounded-full bg-[#F08A6E] hover:bg-[#E67E61] text-white font-display text-[15px] font-extrabold shadow-[0_10px_22px_rgba(240,138,110,0.3)] active:scale-97 transition-all"
+                  >
+                    加入游戏
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+        </div>
       )}
 
       {/* ==================== STAGE 2 & 3: LIVE SYNCED PARTY GAME ==================== */}
@@ -1118,10 +1297,12 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             >
               <div>
                 <div className="font-display text-[15.5px] font-extrabold text-white leading-tight">
-                  邀请开房 · 房间配置
+                  {joinedWaitingRoom ? `已加入房间 · #${joinedWaitingRoom.code}` : '邀请开房 · 房间配置'}
                 </div>
                 <div className="text-[11px] text-white/85 font-medium mt-0.5">
-                  自由选择题型与对局时长，邀请好友同题 PK
+                  {joinedWaitingRoom
+                    ? `已带入 ${joinedWaitingRoom.modeLabel} · ${joinedWaitingRoom.durationLabel}，随时开局`
+                    : '自由选择题型与对局时长，邀请好友同题 PK'}
                 </div>
               </div>
               <button
@@ -1265,11 +1446,16 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                   {/* Me */}
                   <div className="rounded-[14px] bg-[#FFF1EA] border border-[#EC876B]/45 p-2 flex flex-col items-center gap-1">
                     <UserAvatar seed={myAvatarSeed} alt={myName} className="w-9 h-9 ring-2 ring-white" />
-                    <span className="text-[10.5px] font-extrabold text-[#C85A3F]">你(房主)</span>
+                    <span className="text-[10.5px] font-extrabold text-[#C85A3F]">
+                      {joinedWaitingRoom ? '你(已加入)' : '你(房主)'}
+                    </span>
                   </div>
 
-                  {/* Selectable AI Friends */}
-                  {DEFAULT_PARTY_BOTS.map((bot) => {
+                  {/* Selectable AI Friends (Show joined room's players or default bots) */}
+                  {(joinedWaitingRoom
+                    ? ALL_PARTY_BOTS.filter((b) => joinedWaitingRoom.botIds.includes(b.id))
+                    : DEFAULT_PARTY_BOTS
+                  ).map((bot) => {
                     const seated = seatedBotIds.includes(bot.id);
                     return (
                       <button
@@ -1300,7 +1486,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                 onClick={startMatch}
                 className="w-full h-11 rounded-full bg-[#EC876B] hover:bg-[#E47A5D] text-white font-display text-[15px] font-extrabold shadow-[0_8px_20px_rgba(236,135,107,0.34)] active:scale-98 transition-all"
               >
-                创建房间并开始
+                {joinedWaitingRoom ? '开始鉴定战' : '创建房间并开始'}
               </button>
             </div>
           </div>
