@@ -429,7 +429,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[calc(var(--dock-height)+40px)]">
+    <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar">
       <div className="px-5 pt-4 pb-2 flex items-center justify-between">
         <h1 className="font-display text-[24px] font-black tracking-[-0.025em] text-[#0D0E12]">消息</h1>
         <button
@@ -469,7 +469,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
       </div>
 
       {/* Clean White Full-Width Sheet for Filter Tabs & Thread List (ZERO box-in-box!) */}
-      <div className="flex-1 bg-white rounded-t-[30px] px-5 pt-5 pb-6 shadow-[0_-8px_28px_rgba(17,19,24,0.03)]">
+      <div className="flex-1 bg-white rounded-t-[30px] px-5 pt-5 pb-[calc(var(--dock-height)+64px)] shadow-[0_-8px_28px_rgba(17,19,24,0.03)]">
         {/* Filter Tabs */}
         <div className="pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {(
