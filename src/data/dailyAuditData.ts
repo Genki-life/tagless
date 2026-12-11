@@ -464,19 +464,21 @@ export interface AuditMatchPeer {
 export function getAuditPeers(session: AuditSessionResult): AuditMatchPeer[] {
   const q4Res = session.results[3];
   const q2Res = session.results[1];
+  const base = Math.max(180, session.totalPoints);
   return [
+    // Batch 0 (Initial 3)
     {
       id: 'peer-cola',
       name: '可乐加冰',
       char: '冰',
       bg: '#98B5FF',
-      score: Math.min(485, Math.max(260, session.totalPoints - 15)),
+      score: Math.max(210, base - 15),
       rankTitle: session.rankTitle,
       anchorTag: q4Res && q4Res.points > 0 ? 'Q4 擂台被你反杀' : 'Q4 擂台守擂成功',
       anchorDetail:
         q4Res && q4Res.points > 0
-          ? `TA 出了「耐克 1964」，被你的「${q4Res.userAnswerSummary}」强势反杀！`
-          : `TA 守住了「耐克 1964」擂台，等你下次再战！`,
+          ? `TA 出了「耐克 1964」，被你的「${q4Res.userAnswerSummary}」强势反杀`
+          : `TA 守住了「耐克 1964」擂台，等你下次再战`,
       icebreakers: [
         q4Res && q4Res.points > 0
           ? `哈哈 Q4 用 ${q4Res.userAnswerSummary} 把你 1964 耐克反杀了！`
@@ -489,10 +491,10 @@ export function getAuditPeers(session: AuditSessionResult): AuditMatchPeer[] {
       name: '林小满',
       char: '满',
       bg: '#F7C6D4',
-      score: Math.min(490, Math.max(240, session.totalPoints + 10)),
+      score: base + 10,
       rankTitle: session.rankTitle,
       anchorTag: 'Q2 估价仅差 ¥20',
-      anchorDetail: `你在 Q2 ${q2Res?.userAnswerSummary || '估价精准'}，和 TA 对二手行情的直觉高度重合`,
+      anchorDetail: `你在 Q2 ${q2Res?.userAnswerSummary || '估价精准'}，和 TA 二手行情直觉高度重合`,
       icebreakers: ['今天 Q2 二手耳机咱俩估价几乎一模一样！', '最近有没有什么差点交智商税但忍住的单品？'],
     },
     {
@@ -500,22 +502,151 @@ export function getAuditPeers(session: AuditSessionResult): AuditMatchPeer[] {
       name: '冷面阿哲',
       char: '哲',
       bg: '#111318',
-      score: Math.min(495, Math.max(310, session.totalPoints + 25)),
+      score: base + 25,
       rankTitle: '价格屠夫',
       anchorTag: 'Q3 同频硬核鞋控',
       anchorDetail: '同样拒绝品牌溢价，偏好硬核实战跑鞋与高保值二手数码',
       icebreakers: ['刚打完今日验货，求推荐 500 内脚感最稳的慢跑鞋！', '你 Q5 30 秒敲了几个鞋牌？'],
     },
+
+    // Batch 1 (Refresh 1)
     {
       id: 'peer-luye',
       name: '陆野',
       char: '野',
       bg: '#BFE8D4',
-      score: Math.max(220, session.totalPoints - 5),
+      score: Math.max(200, base - 5),
       rankTitle: session.rankTitle,
       anchorTag: 'Q1 价格排序全中同好',
-      anchorDetail: '对小家电品牌溢价极其敏感，擅长 3 秒拆穿网红小家电智商税',
+      anchorDetail: '对小家电品牌溢价极其敏感，擅长 3 秒拆穿网红智商税',
       icebreakers: ['今天 Q1 小家电排价咱俩思路一模一样！', '最近有没有买过最不后悔的小家电？'],
+    },
+    {
+      id: 'peer-ayu',
+      name: '阿屿',
+      char: '屿',
+      bg: '#FDE0A6',
+      score: base + 5,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q5 30 秒鞋牌狂飙对手',
+      anchorDetail: '同样 30 秒连敲小众跑鞋冲分，鞋柜库存深不见底',
+      icebreakers: ['Q5 你 30 秒敲出了哪些小众鞋牌？', '平时买跑鞋会看中底科技还是直接看折扣？'],
+    },
+    {
+      id: 'peer-xiaoxi',
+      name: '小溪',
+      char: '溪',
+      bg: '#E7D4FF',
+      score: Math.max(190, base - 20),
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q3 撞答案「必迈」',
+      anchorDetail: '和你一样在 500 元内通勤跑鞋里一眼选中高性价比国货',
+      icebreakers: ['居然在 Q3 撞答案了！你穿过必迈哪一款？', '还有什么冷门但好穿的通勤鞋推荐吗？'],
+    },
+
+    // Batch 2 (Refresh 2)
+    {
+      id: 'peer-chenmo',
+      name: '陈默',
+      char: '默',
+      bg: '#C7D6FE',
+      score: base + 15,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q4 同样搬出百年老字号',
+      anchorDetail: '一眼认出百年品牌创立年份，对服饰历史如数家珍',
+      icebreakers: ['Q4 咱俩都搬出百年老牌了！你当时填的哪个？', '平时会收复古古着或者二手老款吗？'],
+    },
+    {
+      id: 'peer-bailu',
+      name: '白鹿',
+      char: '鹿',
+      bg: '#F7C6D4',
+      score: Math.max(205, base - 10),
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q2 耳机二手行情活字典',
+      anchorDetail: '常年蹲咸鱼捡漏 95 新数码，一眼看穿落地打六折规律',
+      icebreakers: ['今天 Q2 降噪耳机你估了多少？', '教教我怎么挑 95 新二手数码不翻车！'],
+    },
+    {
+      id: 'peer-zhouzhou',
+      name: '周周',
+      char: '周',
+      bg: '#BFE8D4',
+      score: base + 20,
+      rankTitle: '深海挑货官',
+      anchorTag: 'Q1 秒排戴森与巴慕达',
+      anchorDetail: '曾经踩过网红小家电的坑，如今是坚定的理性拔草派',
+      icebreakers: ['Q1 巴慕达那个溢价我也一眼看穿了哈哈', '你买过最值的小家电是哪一件？'],
+    },
+
+    // Batch 3 (Refresh 3)
+    {
+      id: 'peer-shennan',
+      name: '沈南',
+      char: '南',
+      bg: '#FDE0A6',
+      score: base - 8,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q3 同写「索康尼」',
+      anchorDetail: '硬核慢跑党，拒绝花冤枉钱买广告溢价',
+      icebreakers: ['Q3 撞了索康尼！你平时跑量多少呀？', '500 内还有哪双鞋脚感能打？'],
+    },
+    {
+      id: 'peer-mianmian',
+      name: '眠眠',
+      char: '眠',
+      bg: '#E7D4FF',
+      score: base + 12,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q5 小众鞋牌收割机',
+      anchorDetail: '一口气敲出萨洛蒙、HOKA、昂跑，户外鞋控一枚',
+      icebreakers: ['你也敲了萨洛蒙和 HOKA 吗？', '最近在纠结入手哪双通勤兼户外鞋！'],
+    },
+    {
+      id: 'peer-awei',
+      name: '阿维',
+      char: '维',
+      bg: '#C7D6FE',
+      score: base - 12,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q4 险胜耐克 1964',
+      anchorDetail: '精准卡位 1940s–1950s 运动老牌，稳健不翻车',
+      icebreakers: ['Q4 你用哪个牌子赢的耐克 1964？', '咱们分数差不到 15 分，好巧！'],
+    },
+
+    // Batch 4 (Share-Unlocked Bonus Refresh!)
+    {
+      id: 'peer-jiuzhe',
+      name: '九折',
+      char: '折',
+      bg: '#F7C6D4',
+      score: base + 30,
+      rankTitle: '价格屠夫',
+      anchorTag: '全能拆溢价高手',
+      anchorDetail: '5 题总分与你旗鼓相当，擅长把大牌溢价打回原形',
+      icebreakers: ['分享解锁刷到同分段大佬！你今天拿了多少分？', '平时买数码和鞋服有什么比价秘籍吗？'],
+    },
+    {
+      id: 'peer-qinghe',
+      name: '清禾',
+      char: '禾',
+      bg: '#BFE8D4',
+      score: base + 6,
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q2 误差 3% 精准拆签',
+      anchorDetail: '对二手市场折价率拿捏极准，极少买贵踩坑',
+      icebreakers: ['分享解锁遇到你！Q2 二手耳机你也猜中 1080 附近吗？', '最近心愿单里有什么在纠结的？'],
+    },
+    {
+      id: 'peer-xingye',
+      name: '星野',
+      char: '星',
+      bg: '#FDE0A6',
+      score: Math.max(210, base - 4),
+      rankTitle: session.rankTitle,
+      anchorTag: 'Q3 + Q5 双料鞋圈同好',
+      anchorDetail: '对冷门宝藏跑鞋如数家珍，逛完验货局常去心愿单帮人拔草',
+      icebreakers: ['太巧了，咱俩验货分几乎一样！', '平时也会在心愿单帮别人劝退拔草吗？'],
     },
   ];
 }

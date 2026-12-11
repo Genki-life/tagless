@@ -51,13 +51,16 @@ function getRankEmoji(rankTitle: string): string {
 const Q_TIME_LIMITS = [20, 15, 25, 25, 30];
 
 const AUDIT_PROGRESS_STORAGE_KEY = 'tagless_audit_progress_v1';
-const AUDIT_PEER_MATCH_STORAGE_KEY = 'tagless_audit_peer_match_v1';
+const AUDIT_PEER_MATCH_STORAGE_KEY = 'tagless_audit_peer_match_v2';
 const MAX_DAILY_PEER_REFRESHES = 3;
+const PEERS_PER_BATCH = 3;
 
 interface SavedPeerMatchState {
   dateKey: string;
-  peerIndex: number;
+  batchIndex: number;
   remainingRefreshes: number;
+  shareUnlocked: boolean;
+  greetedPeerIds: string[];
 }
 
 function loadPeerMatchState(todayDate: string): SavedPeerMatchState {
@@ -68,20 +71,28 @@ function loadPeerMatchState(todayDate: string): SavedPeerMatchState {
       if (
         parsed &&
         parsed.dateKey === todayDate &&
-        typeof parsed.peerIndex === 'number' &&
+        typeof parsed.batchIndex === 'number' &&
         typeof parsed.remainingRefreshes === 'number'
       ) {
         return {
           dateKey: todayDate,
-          peerIndex: Math.max(0, parsed.peerIndex),
+          batchIndex: Math.max(0, parsed.batchIndex),
           remainingRefreshes: Math.max(0, Math.min(MAX_DAILY_PEER_REFRESHES, parsed.remainingRefreshes)),
+          shareUnlocked: Boolean(parsed.shareUnlocked),
+          greetedPeerIds: Array.isArray(parsed.greetedPeerIds) ? parsed.greetedPeerIds : [],
         };
       }
     }
   } catch {
     // ignore storage errors
   }
-  return { dateKey: todayDate, peerIndex: 0, remainingRefreshes: MAX_DAILY_PEER_REFRESHES };
+  return {
+    dateKey: todayDate,
+    batchIndex: 0,
+    remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
+    shareUnlocked: false,
+    greetedPeerIds: [],
+  };
 }
 
 function persistPeerMatchState(state: SavedPeerMatchState) {
@@ -780,18 +791,18 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               <>
                 <button
                   onClick={() => setShowPeerDrawer(true)}
-                  className="pixel-btn-indigo w-[236px] h-[52px] rounded-[12px] text-white font-display text-[16px] font-extrabold tracking-[0.04em] flex items-center justify-center tabular-nums"
+                  className="pixel-btn-indigo w-[216px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
                 >
-                  {peerMatch.remainingRefreshes > 0
-                    ? `寻找同温层（${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
-                    : '查看今日同温层'}
+                  寻找同温层
                 </button>
                 <button
                   onClick={() => {
-                    const freshPeer = {
+                    const freshPeer: SavedPeerMatchState = {
                       dateKey: todayDate,
-                      peerIndex: 0,
+                      batchIndex: 0,
                       remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
+                      shareUnlocked: false,
+                      greetedPeerIds: [],
                     };
                     setPeerMatch(freshPeer);
                     persistPeerMatchState(freshPeer);
@@ -1112,19 +1123,57 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         </div>
       )}
 
-      {/* Half-Screen Drawer: 「寻找同温层」Single-Card Match + 3 Daily Refreshes */}
+      {/* Half-Screen Drawer: 「寻找同温层」3-Buyer Match + 3 Daily Refreshes + 1 Share-to-Unlock Bonus */}
       {showPeerDrawer && session && peers.length > 0 && (() => {
-        const activePeer = peers[peerMatch.peerIndex % peers.length];
-        const canRefresh = peerMatch.remainingRefreshes > 0;
-        const handleRefreshPeer = () => {
-          if (!canRefresh) return;
+        const totalBatches = Math.max(1, Math.floor(peers.length / PEERS_PER_BATCH));
+        const safeBatch = Math.min(peerMatch.batchIndex, totalBatches - 1);
+        const currentBatchPeers = peers.slice(
+          safeBatch * PEERS_PER_BATCH,
+          safeBatch * PEERS_PER_BATCH + PEERS_PER_BATCH
+        );
+
+        const canRegularRefresh = peerMatch.remainingRefreshes > 0;
+        const canShareUnlock = peerMatch.remainingRefreshes === 0 && !peerMatch.shareUnlocked;
+
+        const handleRegularRefresh = () => {
+          if (!canRegularRefresh) return;
           const nextState: SavedPeerMatchState = {
+            ...peerMatch,
             dateKey: todayDate,
-            peerIndex: (peerMatch.peerIndex + 1) % peers.length,
+            batchIndex: Math.min(totalBatches - 1, peerMatch.batchIndex + 1),
             remainingRefreshes: peerMatch.remainingRefreshes - 1,
           };
           setPeerMatch(nextState);
           persistPeerMatchState(nextState);
+        };
+
+        const handleShareUnlockRefresh = () => {
+          if (!canShareUnlock) return;
+          const inviteText = `我在「拆签」今日验货拿了 ${session.totalPoints} PTS（${session.rankTitle}），快来测测你的消费清醒度 👉 https://genki-life.github.io/tagless/`;
+          navigator.clipboard?.writeText(inviteText).catch(() => {});
+          const nextState: SavedPeerMatchState = {
+            ...peerMatch,
+            dateKey: todayDate,
+            batchIndex: Math.min(totalBatches - 1, peerMatch.batchIndex + 1),
+            shareUnlocked: true,
+          };
+          setPeerMatch(nextState);
+          persistPeerMatchState(nextState);
+          onToast('分享成功！已额外解锁 1 次换一换机会');
+        };
+
+        const handleGreetPeer = (peer: AuditMatchPeer) => {
+          if (!peerMatch.greetedPeerIds.includes(peer.id)) {
+            const nextState: SavedPeerMatchState = {
+              ...peerMatch,
+              dateKey: todayDate,
+              greetedPeerIds: [...peerMatch.greetedPeerIds, peer.id],
+            };
+            setPeerMatch(nextState);
+            persistPeerMatchState(nextState);
+          }
+          setShowPeerDrawer(false);
+          onChatWithPeer(peer, peer.icebreakers[0]);
         };
 
         return (
@@ -1134,12 +1183,13 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-t-[28px] p-5 pb-8 space-y-4 shadow-2xl"
+              className="bg-white rounded-t-[28px] px-4 pt-4 pb-7 space-y-3 shadow-2xl"
             >
-              <div className="flex items-center justify-between">
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between px-1">
                 <div>
                   <div className="font-display text-[17px] font-extrabold text-[#0D0E12]">寻找同温层</div>
-                  <div className="text-[12px] text-[#646A78]">为你挑出 1 位同分段、单题直觉重合的买手</div>
+                  <div className="text-[11.5px] text-[#646A78]">为你挑出 3 位今日同分段买手，自由选择打招呼</div>
                 </div>
                 <button
                   onClick={() => setShowPeerDrawer(false)}
@@ -1150,81 +1200,85 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 </button>
               </div>
 
-              {/* Single Peer Card with smooth switch animation */}
-              <div
-                key={activePeer.id}
-                className="animate-in fade-in duration-200 rounded-[22px] bg-[#F7F8FC] border border-[#E8EBF5] p-4 space-y-3"
-              >
-                <div className="flex items-center gap-3">
-                  <UserAvatar
-                    seed={activePeer.name || activePeer.char}
-                    alt={activePeer.name}
-                    className="w-11 h-11 ring-2 ring-white shadow-xs"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-[15px] font-extrabold text-[#0D0E12] truncate">
-                        {activePeer.name}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#EEF0FF] text-[#5358D6] text-[10.5px] font-bold shrink-0">
-                        {activePeer.rankTitle}
-                      </span>
-                    </div>
-                    <div className="text-[11.5px] font-semibold text-[#5358D6] mt-0.5 tabular-nums">
-                      {activePeer.score} PTS · {activePeer.anchorTag}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-[12.5px] text-[#4B505E] leading-relaxed">{activePeer.anchorDetail}</p>
-
-                {/* Quick Icebreakers */}
-                <div className="space-y-1.5">
-                  {activePeer.icebreakers.map((line) => (
-                    <button
-                      key={line}
-                      onClick={() => {
-                        setShowPeerDrawer(false);
-                        onChatWithPeer(activePeer, line);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-[12px] bg-white border border-[#E6E8F2] text-[12px] font-medium text-[#0D0E12] hover:border-[#5358D6] active:scale-[0.99] transition-all flex items-center justify-between gap-2"
+              {/* 3 Compact Buyer Comparison Cards (Fits cleanly in 1 mobile screen!) */}
+              <div key={`peer-batch-${safeBatch}`} className="space-y-2.5 animate-in fade-in duration-200">
+                {currentBatchPeers.map((peer) => {
+                  const greeted = peerMatch.greetedPeerIds.includes(peer.id);
+                  return (
+                    <div
+                      key={peer.id}
+                      className="rounded-[18px] bg-[#F7F8FC] border border-[#E8EBF5] px-3.5 py-3 flex items-center justify-between gap-2.5"
                     >
-                      <span className="truncate">{line}</span>
-                      <span className="shrink-0 text-[11px] font-bold text-[#5358D6]">选用 ›</span>
-                    </button>
-                  ))}
-                </div>
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <UserAvatar
+                          seed={peer.name || peer.char}
+                          alt={peer.name}
+                          className="w-11 h-11 ring-2 ring-white shadow-xs shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-display text-[14px] font-extrabold text-[#0D0E12] truncate">
+                              {peer.name}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#EEF0FF] text-[#5358D6] text-[10px] font-bold shrink-0">
+                              {peer.rankTitle}
+                            </span>
+                            <span className="font-mono text-[11px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
+                              {peer.score} PTS
+                            </span>
+                          </div>
+                          <div className="text-[11.5px] font-semibold text-[#3C415C] truncate">
+                            <span className="text-[#5358D6]">{peer.anchorTag}</span>
+                            <span className="text-[#8E94A4] mx-1">·</span>
+                            <span className="text-[#555A70] font-normal">{peer.anchorDetail}</span>
+                          </div>
+                        </div>
+                      </div>
 
-                {/* Primary CTA: 打招呼 */}
-                <button
-                  onClick={() => {
-                    setShowPeerDrawer(false);
-                    onChatWithPeer(activePeer, activePeer.icebreakers[0]);
-                  }}
-                  className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_18px_rgba(83,88,214,0.28)] active:scale-98"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>打招呼</span>
-                </button>
+                      <button
+                        onClick={() => handleGreetPeer(peer)}
+                        className={`shrink-0 h-8 px-3 rounded-full font-display text-[12px] font-bold inline-flex items-center justify-center gap-1 transition-all active:scale-95 ${
+                          greeted
+                            ? 'bg-[#EEF0FF] text-[#5358D6] border border-[#5358D6]/25'
+                            : 'bg-[#5358D6] text-white shadow-[0_4px_12px_rgba(83,88,214,0.26)]'
+                        }`}
+                      >
+                        {!greeted && <MessageCircle className="w-3.5 h-3.5" />}
+                        <span>{greeted ? '已打招呼' : '打招呼'}</span>
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Secondary Action: 换一个 (3 daily refreshes, persisted) */}
-              <button
-                onClick={handleRefreshPeer}
-                disabled={!canRefresh}
-                className={`w-full h-10 rounded-full font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
-                  canRefresh
-                    ? 'bg-[#F5F6FA] border border-[#E2E5F2] text-[#3C415C] hover:bg-[#ECEEF6] active:scale-97'
-                    : 'bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed'
-                }`}
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>
-                  {canRefresh
-                    ? `换一个（剩余 ${peerMatch.remainingRefreshes}/${MAX_DAILY_PEER_REFRESHES}）`
-                    : `今日刷新次数已用完（0/${MAX_DAILY_PEER_REFRESHES}）`}
-                </span>
-              </button>
+              {/* Bottom Global Refresh / Share-to-Unlock Button */}
+              {canRegularRefresh ? (
+                <button
+                  onClick={handleRegularRefresh}
+                  className="w-full h-11 rounded-full bg-[#F5F6FA] border border-[#E2E5F2] text-[#2E3250] hover:bg-[#ECEEF6] font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-97 transition-all"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>
+                    换一换（剩余 {peerMatch.remainingRefreshes}/{MAX_DAILY_PEER_REFRESHES}）
+                  </span>
+                </button>
+              ) : canShareUnlock ? (
+                <button
+                  onClick={handleShareUnlockRefresh}
+                  className="w-full h-11 rounded-full bg-[#EEF0FF] border-[1.5px] border-[#5358D6] text-[#5358D6] hover:bg-[#E4E7FF] font-display text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(83,88,214,0.14)] active:scale-97 transition-all"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>分享给好友，再领 1 次换一换（今日限 1 次）</span>
+                </button>
+              ) : (
+                <button
+                  disabled
+                  className="w-full h-11 rounded-full bg-[#F3F4F6] text-[#9CA3AF] font-display text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-not-allowed"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>今日换一换次数已用完</span>
+                </button>
+              )}
             </div>
           </div>
         );
