@@ -5,6 +5,16 @@
 
 ---
 
+## 增量批次 #27：验货与 Party 大卡主图复用推荐页呼吸漂浮动效（2026-12-11）
+
+- **对比基线 Commit**：`73aee51`
+- **涉及文件**：`src/components/DailyAuditView.tsx`、`src/components/PartyAuditView.tsx`
+- **改动摘要**：
+  1. **复用推荐页 `.animate-sticker-float` 呼吸动效**：分别为「验货」首页 3D 复古 CRT 主机容器与「Party」首页 3D 联机终端容器挂载与推荐页商品图一致的 `animate-sticker-float`（`4.6s ease-in-out infinite`，柔和上下浮动 `6px`），屏幕文案、小票与装饰纹理随主机整体同步呼吸漂浮，底部接触投影保持锚定。
+  2. **验证**：生产构建 `tsc -b && vite build` 通过。
+
+---
+
 ## 增量批次 #26：恢复「开始验货」答题态下的像素精品店背景图（2026-12-11）
 
 - **对比基线 Commit**：`9b822ac`

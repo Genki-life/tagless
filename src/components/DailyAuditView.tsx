@@ -557,7 +557,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
               {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
               <div className="relative z-10 flex flex-col items-center">
-                <div className="relative w-[262px]">
+                <div className="relative w-[262px] animate-sticker-float">
                   {/* Completed State ONLY: True 3D Side-View Perspective Thermal Receipt Slotted Into Top Purple Slot */}
                   {stage === 'summary' && session && (
                     <div

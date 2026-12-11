@@ -535,7 +535,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
 
               {/* Layer 2 (z-10): Center 3D Clay Cream & Peach Multiplayer Console with Live Overlays */}
               <div className="relative z-10 flex flex-col items-center w-full">
-                <div className="relative w-[308px] max-w-[95%]">
+                <div className="relative w-[308px] max-w-[95%] animate-sticker-float">
                   <img
                     src="./stickers/party-crt-3d.png"
                     alt="闭门买手鉴定局终端"
