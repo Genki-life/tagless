@@ -10,6 +10,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { AuditGuideModal } from './AuditGuideModal';
+import { PastAuditDetailModal } from './PastAuditDetailModal';
 import { UserAvatar } from './UserAvatar';
 import {
   AuditMatchPeer,
@@ -19,6 +20,8 @@ import {
   getAuditPeers,
   getAuditRank,
   matchQ5ShoeBrand,
+  PAST_AUDIT_ISSUES,
+  PastAuditIssue,
   Q1_INITIAL_SHUFFLED,
   Q1Item,
   scoreQ1,
@@ -189,6 +192,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   // Summary & guide drawers/modals
   const [showPeerDrawer, setShowPeerDrawer] = useState(false);
   const [showScoreModal, setShowScoreModal] = useState(false);
+  const [activePastIssue, setActivePastIssue] = useState<PastAuditIssue | null>(null);
   const [peerMatch, setPeerMatch] = useState<SavedPeerMatchState>(() => loadPeerMatchState(todayDate));
   const [showGuide, setShowGuide] = useState(false);
 
@@ -197,10 +201,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
   useEffect(() => {
-    const active = stage === 'playing' || stage === 'feedback' || showPeerDrawer || showScoreModal;
+    const active = stage === 'playing' || stage === 'feedback' || showPeerDrawer || showScoreModal || Boolean(activePastIssue);
     onGameActiveChange(active);
     return () => onGameActiveChange(false);
-  }, [stage, showPeerDrawer, showScoreModal, onGameActiveChange]);
+  }, [stage, showPeerDrawer, showScoreModal, activePastIssue, onGameActiveChange]);
 
   // Sync savedSession if reset externally
   useEffect(() => {
@@ -508,9 +512,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
       }`}
     >
-      {/* ==================== CARD MODE (IDLE & SUMMARY — Clean 3/4 3D CRT Card Layout!) ==================== */}
+      {/* ==================== CARD MODE (IDLE & SUMMARY — Today's Card + Scrollable Past Issues!) ==================== */}
       {isCardMode && (
-        <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+        <div className="h-full w-full overflow-y-auto no-scrollbar bg-[#FAFAFC]">
+          {/* First Screen: Today's 3/4 3D CRT Card + Dual Pill Buttons */}
+          <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
           {/* Rounded Single Card with Clean Soft Indigo-Lavender Radial Sky */}
           <div
             style={{
@@ -773,7 +779,115 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </>
             )}
           </div>
-        </section>
+          </section>
+
+          {/* Past Audit Issues Section (Scroll down below Today's Card!) */}
+          <div className="px-4 pt-2 pb-[calc(var(--dock-height)+36px)] space-y-3.5 bg-[#FAFAFC]">
+            <div className="flex items-baseline justify-between px-1">
+              <h3 className="font-display text-[15px] font-black text-[#0D0E12] tracking-[-0.01em]">
+                往日验货局
+              </h3>
+              <span className="text-[11.5px] font-medium text-[#7A8099]">回顾往期题库与战绩</span>
+            </div>
+
+            {PAST_AUDIT_ISSUES.map((issue) => (
+              <div
+                key={issue.id}
+                className="rounded-[26px] bg-white border border-[#E8EBF5] shadow-[0_10px_28px_rgba(17,19,24,0.05)] p-4 space-y-3"
+              >
+                {/* Header: Issue # + Date + Status Pill + Participants */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-mono text-[11.5px] font-extrabold text-[#181B32] tracking-wide">
+                      TAGLESS #{issue.issueNo} · {issue.dateLabel}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        issue.participated
+                          ? 'bg-[#EEF0FF] text-[#5358D6]'
+                          : 'bg-[#F3F4F6] text-[#646A78]'
+                      }`}
+                    >
+                      {issue.participated ? '已参与' : '未参与'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#7A8099] shrink-0 tabular-nums">
+                    {issue.participantsText}
+                  </span>
+                </div>
+
+                {/* Personal Score Summary (Card 1) OR Unparticipated Status Line (Card 2) */}
+                {issue.participated && typeof issue.totalPoints === 'number' ? (
+                  <div className="rounded-[16px] bg-[#F5F7FF] border border-[#E3E7FA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-display text-[22px] font-black text-[#5358D6] tabular-nums leading-none">
+                        {issue.totalPoints}
+                      </span>
+                      <span className="text-[10.5px] font-bold text-[#7C8099]">PTS</span>
+                      <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-[#2E4DA7] text-[10.5px] font-extrabold shadow-2xs">
+                        {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {issue.questions.map((q) => {
+                        const pts = q.myPoints ?? 0;
+                        const dotBg =
+                          pts >= 85
+                            ? 'bg-[#34A873]'
+                            : pts >= 45
+                            ? 'bg-[#5358D6]'
+                            : pts >= 15
+                            ? 'bg-[#F59E0B]'
+                            : 'bg-[#D6D8E2]';
+                        return <span key={q.qIndex} className={`w-2.5 h-2.5 rounded-[3px] ${dotBg}`} />;
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-[14px] bg-[#F7F8FA] px-3.5 py-2 flex items-center justify-between text-[11.5px] text-[#646A78]">
+                    <span className="font-semibold">未作答</span>
+                    <span>已开放全部 5 题标准答案与示例</span>
+                  </div>
+                )}
+
+                {/* Compact 5-Question Summary List */}
+                <div className="space-y-1.5">
+                  {issue.questions.map((q) => (
+                    <div
+                      key={q.qIndex}
+                      className="flex items-center justify-between gap-2 text-[12px] px-1"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[12px] shrink-0">{q.icon}</span>
+                        <span className="font-mono text-[11px] font-bold text-[#8E94A4] shrink-0">
+                          Q{q.qIndex + 1}
+                        </span>
+                        <span className="font-semibold text-[#2E3250] truncate">{q.shortTitle}</span>
+                      </div>
+                      {issue.participated && typeof q.myPoints === 'number' && (
+                        <span className="font-mono text-[11px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
+                          +{q.myPoints}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Strictly 1 Single Action Button at Bottom */}
+                <button
+                  onClick={() => setActivePastIssue(issue)}
+                  className={`w-full h-11 rounded-full font-display text-[13.5px] font-bold active:scale-97 transition-all ${
+                    issue.participated
+                      ? 'bg-[#5358D6] text-white shadow-[0_8px_18px_rgba(83,88,214,0.22)]'
+                      : 'bg-[#F1F2F7] hover:bg-[#E7E9F2] text-[#181B32]'
+                  }`}
+                >
+                  {issue.participated ? '查看战绩与题库详情' : '查看题目与答案示例'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* ==================== ACTIVE GAMEPLAY MODE (PLAYING & FEEDBACK — Full-Screen Focused Quiz + CRT HUD) ==================== */}
@@ -1430,6 +1544,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             </button>
           </div>
         </div>
+      )}
+
+      {/* Past Audit Issue Review Modal (Participated & Unparticipated) */}
+      {activePastIssue && (
+        <PastAuditDetailModal issue={activePastIssue} onClose={() => setActivePastIssue(null)} />
       )}
 
       {/* 5-Page Swipeable Gameplay Guide Modal */}

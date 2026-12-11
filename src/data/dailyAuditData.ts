@@ -650,3 +650,179 @@ export function getAuditPeers(session: AuditSessionResult): AuditMatchPeer[] {
     },
   ];
 }
+
+export interface PastAuditQuestion {
+  qIndex: number;
+  icon: string;
+  typeLabel: string;
+  shortTitle: string;
+  prompt: string;
+  standardAnswer: string;
+  scoringRule: string;
+  globalStats: string;
+  answerExamples: string[];
+  myAnswer?: string;
+  myPoints?: number;
+  myBadge?: string;
+}
+
+export interface PastAuditIssue {
+  id: string;
+  issueNo: number;
+  dateLabel: string;
+  participantsText: string;
+  participated: boolean;
+  totalPoints?: number;
+  rankTitle?: string;
+  beatPct?: number;
+  questions: PastAuditQuestion[];
+}
+
+export const PAST_AUDIT_ISSUES: PastAuditIssue[] = [
+  {
+    id: 'past-41',
+    issueNo: 41,
+    dateLabel: '12月10日',
+    participantsText: '12,840 人已参与',
+    participated: true,
+    totalPoints: 345,
+    rankTitle: '深海挑货官',
+    beatPct: 81,
+    questions: [
+      {
+        qIndex: 0,
+        icon: '📊',
+        typeLabel: '价格排序',
+        shortTitle: '小家电价格排序',
+        prompt: '将 4 款热门小家电按官方标准零售价从高到低排序。',
+        standardAnswer: '戴森吹风机 (¥3,199) ＞ 巴慕达烤箱 (¥2,299) ＞ 摩飞料理锅 (¥899) ＞ 徕芬吹风机 (¥599)',
+        scoringRule: '每排对 1 个位置 +25 PTS，全对 100 PTS',
+        globalStats: '全网全对率 38% · 最易混淆：巴慕达 vs 戴森',
+        answerExamples: ['戴森 ¥3,199', '巴慕达 ¥2,299', '摩飞 ¥899', '徕芬 ¥599'],
+        myAnswer: '排对 3 / 4 个位置',
+        myPoints: 75,
+        myBadge: '眼光很稳',
+      },
+      {
+        qIndex: 1,
+        icon: '🏷️',
+        typeLabel: '精准估价',
+        shortTitle: '耳机二手均价估价',
+        prompt: '官方 ¥1,899 大牌头戴降噪耳机（半年 95 新箱说全），二手平台真实平均成交价是多少？',
+        standardAnswer: '¥1,080（误差 ≤5% 拿满分）',
+        scoringRule: '误差 ≤5% +100 / 5–15% +75 / 15–25% +45 / 25–40% +20',
+        globalStats: '全网平均估价 ¥1,210 · 仅 22% 落在满分误差圈内',
+        answerExamples: ['¥1,050（+100）', '¥1,080（标准）', '¥1,140（+75）'],
+        myAnswer: '估价 ¥1,140（误差 5.6%）',
+        myPoints: 75,
+        myBadge: '懂行估价',
+      },
+      {
+        qIndex: 2,
+        icon: '👟',
+        typeLabel: '逆向稀有度',
+        shortTitle: '500元内通勤鞋枚举',
+        prompt: '说出一个 ¥500 以内、口碑公认好穿的通勤 / 慢跑鞋品牌。',
+        standardAnswer: '6 档逆向稀有度词库（越冷门硬核分越高）',
+        scoringRule: '千里挑一 +100 / 深海 +85 / 稀有 +60 / 鱼群 +30 / 撞梗 +15 / 共识 +10',
+        globalStats: '最高频撞答案：耐克(31%) · 撞梗彩蛋：足力健(14%)',
+        answerExamples: ['Karhu +100', '索康尼 +85', '必迈 +60', '美津浓 +30'],
+        myAnswer: '必迈',
+        myPoints: 60,
+        myBadge: '稀有洞察',
+      },
+      {
+        qIndex: 3,
+        icon: '⏳',
+        typeLabel: '接力比早',
+        shortTitle: '品牌创立年份比早',
+        prompt: '基准为「耐克 Nike（1964）」，说出创立年份更早的服饰 / 运动 / 鞋包品牌。',
+        standardAnswer: '早于 1964 年按年份差计分（1864 及以前满分）',
+        scoringRule: '早 100年+ +100 / 60–99年 +85 / 30–59年 +65 / 10–29年 +45',
+        globalStats: '全网挑战成功率 64% · 最多人翻车误填 Vans (1966)',
+        answerExamples: ['爱马仕 1837 (+100)', '李维斯 1853 (+100)', 'NB 1906 (+65)', '阿迪 1949 (+45)'],
+        myAnswer: 'New Balance（1906 · 早 58 年）',
+        myPoints: 65,
+        myBadge: '老牌玩家',
+      },
+      {
+        qIndex: 4,
+        icon: '🔥',
+        typeLabel: '30秒狂飙',
+        shortTitle: '30秒鞋类品牌狂飙',
+        prompt: '30 秒内连续敲出「鞋类品牌」，自动去重，上不封顶。',
+        standardAnswer: '大众高频鞋牌 +10/个 · 垂类小众鞋牌 +20/个',
+        scoringRule: '上不封顶 · 手速与词库深度决定上限',
+        globalStats: '全网人均得分 58 PTS · 最高纪录 190 PTS',
+        answerExamples: ['萨洛蒙 +20', 'HOKA +20', '昂跑 +20', '回力 +10'],
+        myAnswer: '萨洛蒙、HOKA、回力、耐克、安踏',
+        myPoints: 70,
+        myBadge: '稳健输出',
+      },
+    ],
+  },
+  {
+    id: 'past-40',
+    issueNo: 40,
+    dateLabel: '12月09日',
+    participantsText: '15,102 人已参与',
+    participated: false,
+    questions: [
+      {
+        qIndex: 0,
+        icon: '📊',
+        typeLabel: '价格排序',
+        shortTitle: '咖啡机与水壶价格排序',
+        prompt: '将 4 款居家饮品小家电按官方标准零售价从高到低排序。',
+        standardAnswer: '德龙全自动 (¥3,899) ＞ 飞利浦意式 (¥2,199) ＞ 柏翠半自动 (¥799) ＞ 小熊养生壶 (¥299)',
+        scoringRule: '每排对 1 个位置 +25 PTS，全对 100 PTS',
+        globalStats: '全网全对率 51% · 咖啡党准确率高达 78%',
+        answerExamples: ['德龙 ¥3,899', '飞利浦 ¥2,199', '柏翠 ¥799', '小熊 ¥299'],
+      },
+      {
+        qIndex: 1,
+        icon: '🏷️',
+        typeLabel: '精准估价',
+        shortTitle: '微单相机二手均价估价',
+        prompt: '官方发售价 ¥5,999 的复古微单套机（快门 3,000 次 95 新），二手平台真实均价是多少？',
+        standardAnswer: '¥4,380（热门复古微单保值率高达 73%）',
+        scoringRule: '误差 ≤5% +100 / 5–15% +75 / 15–25% +45 / 25–40% +20',
+        globalStats: '全网平均估价 ¥3,720 · 多数人低估了复古微单保值率',
+        answerExamples: ['¥4,380（标准）', '¥4,200–¥4,590（满分圈）'],
+      },
+      {
+        qIndex: 2,
+        icon: '🎒',
+        typeLabel: '逆向稀有度',
+        shortTitle: '300元内口碑双肩包枚举',
+        prompt: '说出一个 ¥300 以内、耐用能装的通勤双肩包品牌。',
+        standardAnswer: '6 档逆向稀有度词库（拒绝智商税溢价）',
+        scoringRule: '千里挑一 +100 / 深海 +85 / 稀有 +60 / 鱼群 +30 / 撞梗 +15 / 共识 +10',
+        globalStats: '最高频撞答案：小米(36%) · 宝藏高分：迪卡侬 MH100 / 宜丽客',
+        answerExamples: ['宜丽客 +100', '格里高利折扣款 +85', '迪卡侬 +60', '小米 +10'],
+      },
+      {
+        qIndex: 3,
+        icon: '⏳',
+        typeLabel: '接力比早',
+        shortTitle: '户外品牌创立年份比早',
+        prompt: '基准为「北面 The North Face（1966）」，说出创立更早的户外 / 工装品牌。',
+        standardAnswer: '早于 1966 年按年份差计分',
+        scoringRule: '早 80年+ +100 / 50–79年 +85 / 20–49年 +65 / 1–19年 +35',
+        globalStats: '全网挑战成功率 57% · 高频高分答案：Carhartt (1889)',
+        answerExamples: ['Carhartt 1889 (+100)', '哥伦比亚 1938 (+65)', '萨洛蒙 1947 (+45)', '北极狐 1960 (+35)'],
+      },
+      {
+        qIndex: 4,
+        icon: '🔥',
+        typeLabel: '30秒狂飙',
+        shortTitle: '30秒护肤品牌狂飙',
+        prompt: '30 秒内连续敲出「护肤品品牌」，大众 +10 / 小众成分党 +20，上不封顶。',
+        standardAnswer: '大众高频 +10/个 · 功效/小众成分牌 +20/个',
+        scoringRule: '上不封顶 · 自动去重',
+        globalStats: '全网人均得分 64 PTS · 最高纪录 210 PTS',
+        answerExamples: ['修丽可 +20', '适乐肤 +20', '珀莱雅 +10', '理肤泉 +20'],
+      },
+    ],
+  },
+];
