@@ -5,6 +5,7 @@ import { polishStoryDeterministic } from '../utils/scoring';
 
 interface PublishModalProps {
   initialShell: 'wish' | 'pk' | 'receipt';
+  initialTopicTag?: string | null;
   onBackToPicker: () => void;
   onClose: () => void;
   onPublish: (card: FeedCard) => void;
@@ -41,10 +42,12 @@ const THERMO_OPTIONS = [
 
 export const PublishModal: React.FC<PublishModalProps> = ({
   initialShell,
+  initialTopicTag,
   onBackToPicker,
   onPublish,
   onAbortedWithClarity,
 }) => {
+  const [topicTag, setTopicTag] = useState<string>(initialTopicTag || '');
   const [theme, setTheme] = useState(() => ({
     index: Math.floor(Math.random() * SURFACES.length),
     random: true,
@@ -122,7 +125,10 @@ export const PublishModal: React.FC<PublishModalProps> = ({
           : initialShell === 'receipt'
           ? '花钱买了个吃灰神器'
           : '纠结要不要入手这件好物'),
-      subtitle: story.trim().slice(0, 28) || `预算 ¥${numPrice.toLocaleString()}`,
+      subtitle:
+        topicTag.trim() ||
+        story.trim().slice(0, 28) ||
+        `预算 ¥${numPrice.toLocaleString()}`,
       category,
       price: numPrice,
       statusLabel:
@@ -144,7 +150,10 @@ export const PublishModal: React.FC<PublishModalProps> = ({
       author: '晚风不打折',
       authorChar: '晚',
       authorBg: '#111318',
-      story: story.trim() || '观望了一段时间还是拿不准，大家帮我理性拍个板！',
+      story:
+        topicTag.trim()
+          ? `${topicTag.trim()} ${story.trim() || '晒一晒当年冲动下单、如今闲置吃灰的老物件！'}`
+          : story.trim() || '观望了一段时间还是拿不准，大家帮我理性拍个板！',
       timeLeft: '刚刚发布',
       buyVotes: 1,
       skipVotes: 1,
@@ -311,6 +320,24 @@ export const PublishModal: React.FC<PublishModalProps> = ({
 
         {/* Block 1: Core Fields */}
         <div className="rounded-[24px] bg-white p-4 space-y-3 shadow-[0_6px_20px_rgba(17,19,24,0.04)]">
+          {initialShell === 'receipt' && topicTag && (
+            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] bg-[#FFF6E5] border border-[#F2D39C]">
+              <div className="min-w-0 flex items-center gap-1.5">
+                <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#D98D32] text-white text-[10px] font-bold">
+                  小编话题
+                </span>
+                <span className="text-[12px] font-bold text-[#9A5D12] truncate">{topicTag}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTopicTag('')}
+                className="shrink-0 text-[11px] font-semibold text-[#B57B2C] hover:text-[#7D4B0C]"
+              >
+                移除
+              </button>
+            </div>
+          )}
+
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}

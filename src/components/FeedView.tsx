@@ -13,6 +13,7 @@ import { StickerArt } from './StickerArt';
 import { DecisionButtonGroup } from './DecisionButtonGroup';
 import { DailyAuditView } from './DailyAuditView';
 import { PartyAuditView } from './PartyAuditView';
+import { OldBillsTopicView } from './OldBillsTopicView';
 
 interface FeedViewProps {
   cards: FeedCard[];
@@ -46,6 +47,7 @@ interface FeedViewProps {
   onResonateReceipt: (cardId: string) => void;
   onOpenGroup: (groupId?: string) => void;
   onOpenParty: () => void;
+  onOpenReceiptPublisher: (topicTag: string) => void;
   onCallEmergency: (card: FeedCard) => void;
   onQuickChatAuthor: (card: FeedCard) => void;
 }
@@ -100,6 +102,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onVote,
   onResonateReceipt,
   onOpenParty,
+  onOpenReceiptPublisher,
   onQuickChatAuthor,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -116,7 +119,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
   const isAuditTab = filter === 'audit';
   const isPartyTab = filter === 'party';
-  const isImmersiveTab = isAuditTab || isPartyTab;
+  const isReceiptTopicTab = filter === 'receipt';
+  const isImmersiveTab = isAuditTab || isPartyTab || isReceiptTopicTab;
   const showRecallPill = filter === 'all' && activeIndex > 0 && !diveResult;
   const prevFilterRef = useRef<FeedFilter>(filter);
 
@@ -250,6 +254,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
             onAddFriendFromParty={onAddFriendFromParty}
             onToast={onToast}
           />
+        </div>
+      )}
+
+      {/* Mode 1.8: 「旧账单」 Editor-Initiated Topic Discussion Cards */}
+      {isReceiptTopicTab && (
+        <div className="absolute inset-0 z-20">
+          <OldBillsTopicView onOpenReceiptPublisher={onOpenReceiptPublisher} />
         </div>
       )}
 

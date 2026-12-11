@@ -114,6 +114,7 @@ export const App: React.FC = () => {
   const [publishShell, setPublishShell] = useState<'wish' | 'pk' | 'receipt' | null>(
     urlScreen === 'publish' ? 'wish' : null
   );
+  const [publishTopicTag, setPublishTopicTag] = useState<string | null>(null);
   const [showBombParty, setShowBombParty] = useState(urlScreen === 'bomb');
   const [showReceiptVictims, setShowReceiptVictims] = useState(false);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(
@@ -479,6 +480,7 @@ export const App: React.FC = () => {
   const handlePublishCard = (newCard: FeedCard) => {
     setCards((prev) => [prev[0], newCard, ...prev.slice(1)]);
     setPublishShell(null);
+    setPublishTopicTag(null);
     setPublishPicker(null);
     setFeedFilter('all');
     setMainTab('explore');
@@ -880,6 +882,10 @@ export const App: React.FC = () => {
                 onResonateReceipt={handleResonateReceipt}
                 onOpenGroup={handleOpenGroup}
                 onOpenParty={() => setShowBombParty(true)}
+                onOpenReceiptPublisher={(topicTag) => {
+                  setPublishTopicTag(topicTag);
+                  setPublishShell('receipt');
+                }}
                 onCallEmergency={handleCallEmergency}
                 onQuickChatAuthor={(c) =>
                   openOrCreateDm({
@@ -1096,11 +1102,19 @@ export const App: React.FC = () => {
             {publishShell && (
               <PublishModal
                 initialShell={publishShell}
+                initialTopicTag={publishTopicTag}
                 onBackToPicker={() => {
+                  const fromTopic = Boolean(publishTopicTag);
                   setPublishShell(null);
-                  setPublishPicker({ choice: publishShell, animateOnOpen: false });
+                  setPublishTopicTag(null);
+                  if (!fromTopic) {
+                    setPublishPicker({ choice: publishShell, animateOnOpen: false });
+                  }
                 }}
-                onClose={() => setPublishShell(null)}
+                onClose={() => {
+                  setPublishShell(null);
+                  setPublishTopicTag(null);
+                }}
                 onPublish={handlePublishCard}
                 onAbortedWithClarity={handleAbortWithClarity}
               />
