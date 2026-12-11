@@ -32,6 +32,7 @@ import { BombPartyModal } from './components/BombPartyModal';
 import { ProfileView } from './components/ProfileView';
 import { PanoramaView } from './components/PanoramaView';
 import { UserAvatar } from './components/UserAvatar';
+import { UrgentWishBanner, UrgentWishNotice } from './components/UrgentWishBanner';
 
 const STORAGE_KEY = 'deepchoice_v4_local_state';
 const MAIN_TABS = [
@@ -120,7 +121,31 @@ export const App: React.FC = () => {
     urlScreen === 'dm' ? 'dm-xiaoman' : null
   );
   const [toast, setToast] = useState<string | null>(null);
+  const [urgentBannerVisible, setUrgentBannerVisible] = useState(false);
+  const [urgentNotice, setUrgentNotice] = useState<UrgentWishNotice | null>(null);
   const [phoneScale, setPhoneScale] = useState(1);
+
+  // Demo trigger: show global urgent wish top banner 3s after every page load/refresh
+  useEffect(() => {
+    const targetWish =
+      cards.find((c) => c.id === 'card-wish-headphones') ||
+      cards.find((c) => c.type === 'wish') ||
+      cards[0];
+    if (!targetWish) return;
+
+    const timer = window.setTimeout(() => {
+      setUrgentNotice({
+        cardId: targetWish.id,
+        author: targetWish.author,
+        avatarSeed: targetWish.author || targetWish.authorChar,
+        title: targetWish.title,
+      });
+      setUrgentBannerVisible(true);
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const updateScale = () => {
@@ -1039,6 +1064,19 @@ export const App: React.FC = () => {
                 </button>
               </div>
             )}
+
+            {/* Global Floating Urgent Wish Banner (z-65, overlays top without squeezing layout) */}
+            <UrgentWishBanner
+              notice={urgentNotice}
+              visible={urgentBannerVisible}
+              durationSec={5}
+              onClose={() => setUrgentBannerVisible(false)}
+              onOpenCard={(cardId) => {
+                setMainTab('explore');
+                setActiveThreadId(null);
+                setDetailCardId(cardId);
+              }}
+            />
 
             {/* Modals & Drawers (Strictly clipped inside the phone frame!) */}
             {showDiveDrawer && (
