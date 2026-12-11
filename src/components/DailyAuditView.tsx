@@ -4,6 +4,7 @@ import {
   GripVertical,
   RotateCcw,
   Share2,
+  Users,
   X,
   CornerDownLeft,
   RefreshCw,
@@ -198,6 +199,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
+  const pastSectionRef = useRef<HTMLElement | null>(null);
 
   // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
   useEffect(() => {
@@ -299,6 +301,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       persistProgress(null);
       setSession(finalSession);
       setStage('summary');
+      setShowScoreModal(true);
       onCompleteSession(finalSession);
     }
   };
@@ -512,11 +515,11 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
       }`}
     >
-      {/* ==================== CARD MODE (IDLE & SUMMARY — Today's Card + Scrollable Past Issues!) ==================== */}
+      {/* ==================== CARD MODE (IDLE & SUMMARY — Vertical-Snap Full Big Cards: Today + 2 Past History Cards!) ==================== */}
       {isCardMode && (
-        <div className="h-full w-full overflow-y-auto no-scrollbar bg-[#FAFAFC]">
-          {/* First Screen: Today's 3/4 3D CRT Card + Dual Pill Buttons */}
-          <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+        <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+          {/* Card 0: Today's 3/4 3D CRT Big Card + Dual Pill Buttons */}
+          <section className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
           {/* Rounded Single Card with Clean Soft Indigo-Lavender Radial Sky */}
           <div
             style={{
@@ -544,17 +547,17 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
               <div className="relative z-10 flex flex-col items-center">
                 <div className="relative w-[262px]">
-                  {/* Completed State ONLY: Compact Thermal Receipt Emerging at 3/4 Angle Out of Top Purple Slot */}
+                  {/* Completed State ONLY: Side-View 3/4 Perspective Thermal Receipt Emerging Out of Top Purple Slot */}
                   {stage === 'summary' && session && (
                     <div
                       style={{
-                        left: '31%',
-                        bottom: '87.5%',
-                        width: '44%',
-                        transform: 'perspective(420px) rotateY(8deg) skewY(4.5deg) rotate(3deg)',
+                        left: '33.5%',
+                        bottom: '86.4%',
+                        width: '41%',
+                        transform: 'perspective(320px) rotateX(14deg) rotateY(15deg) skewY(8.5deg) skewX(-6deg)',
                         transformOrigin: 'bottom center',
                       }}
-                      className="animate-receipt-print absolute z-20 drop-shadow-[0_4px_10px_rgba(32,36,78,0.14)]"
+                      className="animate-receipt-print absolute z-20 drop-shadow-[0_6px_12px_rgba(32,36,78,0.16)]"
                     >
                       <svg
                         viewBox="0 0 120 7"
@@ -732,14 +735,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 className="px-5 pt-2.5 pb-5"
               >
                 <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                  {stage === 'summary' && session
-                    ? '今日验货完成 · 寻找同温层'
-                    : '每日5题几分钟积分战'}
+                  每日5题积分战
                 </h2>
                 <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                  {stage === 'summary' && session
-                    ? `击败今日 ${session.beatPct}% 买手`
-                    : '拆解消费溢价 · 测测你的买手眼光'}
+                  14,208人已参加
                 </p>
               </div>
             </div>
@@ -765,128 +764,194 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             ) : (
               <>
                 <button
-                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
+                  onClick={() => pastSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  继续验货
+                  跳过
                 </button>
                 <button
-                  onClick={startNewGame}
+                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
                   className="flex-1 h-[50px] rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
                 >
-                  开始验货
+                  {savedProgress ? '继续验货' : '开始验货'}
                 </button>
               </>
             )}
           </div>
           </section>
 
-          {/* Past Audit Issues Section (Scroll down below Today's Card!) */}
-          <div className="px-4 pt-2 pb-[calc(var(--dock-height)+36px)] space-y-3.5 bg-[#FAFAFC]">
-            <div className="flex items-baseline justify-between px-1">
-              <h3 className="font-display text-[15px] font-black text-[#0D0E12] tracking-[-0.01em]">
-                往日验货局
-              </h3>
-              <span className="text-[11.5px] font-medium text-[#7A8099]">回顾往期题库与战绩</span>
-            </div>
-
-            {PAST_AUDIT_ISSUES.map((issue) => (
+          {/* Card 1 & Card 2: Full-Screen Past Audit Big Cards (Aligned with Today's Card + 'History' Watermark + Bottom Wave + 1 Single Button!) */}
+          {PAST_AUDIT_ISSUES.map((issue, idx) => (
+            <section
+              key={issue.id}
+              ref={idx === 0 ? pastSectionRef : undefined}
+              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+            >
+              {/* Rounded Big Card Container */}
               <div
-                key={issue.id}
-                className="rounded-[26px] bg-white border border-[#E8EBF5] shadow-[0_10px_28px_rgba(17,19,24,0.05)] p-4 space-y-3"
+                style={{
+                  background: issue.participated
+                    ? 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #EEF1FF 54%, #DCE3FF 100%)'
+                    : 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #F1F4FB 54%, #E3E8F6 100%)',
+                }}
+                className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
               >
-                {/* Header: Issue # + Date + Status Pill + Participants */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="font-mono text-[11.5px] font-extrabold text-[#181B32] tracking-wide">
-                      TAGLESS #{issue.issueNo} · {issue.dateLabel}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                        issue.participated
-                          ? 'bg-[#EEF0FF] text-[#5358D6]'
-                          : 'bg-[#F3F4F6] text-[#646A78]'
-                      }`}
-                    >
-                      {issue.participated ? '已参与' : '未参与'}
-                    </span>
+                {/* Upper 3-Layer Z-Axis Stage: z-0 'History' Watermark -> z-10 Frosted Past Summary Sheet */}
+                <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end px-4 pb-4">
+                  {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'History' */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.24) 0%, rgba(83,88,214,0.03) 100%)',
+                      WebkitBackgroundClip: 'text',
+                      backgroundClip: 'text',
+                      color: 'transparent',
+                      fontSize: '86px',
+                    }}
+                    className="pointer-events-none absolute top-[12%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                  >
+                    History
                   </div>
-                  <span className="text-[11px] font-semibold text-[#7A8099] shrink-0 tabular-nums">
-                    {issue.participantsText}
-                  </span>
-                </div>
 
-                {/* Personal Score Summary (Card 1) OR Unparticipated Status Line (Card 2) */}
-                {issue.participated && typeof issue.totalPoints === 'number' ? (
-                  <div className="rounded-[16px] bg-[#F5F7FF] border border-[#E3E7FA] px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-display text-[22px] font-black text-[#5358D6] tabular-nums leading-none">
-                        {issue.totalPoints}
+                  {/* Layer 2 (z-10): Translucent Floating Summary Card Overlapping Lower Half of 'History' */}
+                  <div className="relative z-10 w-full rounded-[24px] bg-white/86 backdrop-blur-md ring-1 ring-white shadow-[0_14px_32px_rgba(38,42,96,0.08)] p-4 space-y-3">
+                    {/* Issue & Status Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-extrabold text-[#181B32] tracking-wide">
+                        TAGLESS #{issue.issueNo} · {issue.dateLabel}
                       </span>
-                      <span className="text-[10.5px] font-bold text-[#7C8099]">PTS</span>
-                      <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-[#2E4DA7] text-[10.5px] font-extrabold shadow-2xs">
-                        {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${
+                          issue.participated
+                            ? 'bg-[#EEF0FF] text-[#5358D6]'
+                            : 'bg-[#F1F2F6] text-[#646A78]'
+                        }`}
+                      >
+                        {issue.participated ? '已参与' : '未参与'}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {issue.questions.map((q) => {
-                        const pts = q.myPoints ?? 0;
-                        const dotBg =
-                          pts >= 85
-                            ? 'bg-[#34A873]'
-                            : pts >= 45
-                            ? 'bg-[#5358D6]'
-                            : pts >= 15
-                            ? 'bg-[#F59E0B]'
-                            : 'bg-[#D6D8E2]';
-                        return <span key={q.qIndex} className={`w-2.5 h-2.5 rounded-[3px] ${dotBg}`} />;
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-[14px] bg-[#F7F8FA] px-3.5 py-2 flex items-center justify-between text-[11.5px] text-[#646A78]">
-                    <span className="font-semibold">未作答</span>
-                    <span>已开放全部 5 题标准答案与示例</span>
-                  </div>
-                )}
 
-                {/* Compact 5-Question Summary List */}
-                <div className="space-y-1.5">
-                  {issue.questions.map((q) => (
-                    <div
-                      key={q.qIndex}
-                      className="flex items-center justify-between gap-2 text-[12px] px-1"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[12px] shrink-0">{q.icon}</span>
-                        <span className="font-mono text-[11px] font-bold text-[#8E94A4] shrink-0">
-                          Q{q.qIndex + 1}
-                        </span>
-                        <span className="font-semibold text-[#2E3250] truncate">{q.shortTitle}</span>
+                    {/* Personal Score Strip (Participated) OR Unparticipated Banner */}
+                    {issue.participated && typeof issue.totalPoints === 'number' ? (
+                      <div className="rounded-[16px] bg-[#F4F6FF] border border-[#E1E5FA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-[24px] font-black text-[#5358D6] tabular-nums leading-none">
+                            {issue.totalPoints}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#7C8099]">PTS</span>
+                          <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-[#2E4DA7] text-[10.5px] font-extrabold shadow-2xs">
+                            {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {issue.questions.map((q) => {
+                            const pts = q.myPoints ?? 0;
+                            const dotBg =
+                              pts >= 85
+                                ? 'bg-[#34A873]'
+                                : pts >= 45
+                                ? 'bg-[#5358D6]'
+                                : pts >= 15
+                                ? 'bg-[#F59E0B]'
+                                : 'bg-[#D6D8E2]';
+                            return <span key={q.qIndex} className={`w-2.5 h-2.5 rounded-[3px] ${dotBg}`} />;
+                          })}
+                        </div>
                       </div>
-                      {issue.participated && typeof q.myPoints === 'number' && (
-                        <span className="font-mono text-[11px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
-                          +{q.myPoints}
-                        </span>
-                      )}
+                    ) : (
+                      <div className="rounded-[14px] bg-[#F5F6FA] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] text-[#646A78]">
+                        <span className="font-bold text-[#3C415C]">未作答</span>
+                        <span>已开放全部 5 题标准答案与示例</span>
+                      </div>
+                    )}
+
+                    {/* Compact 5-Question Summary List */}
+                    <div className="space-y-1.5 pt-0.5">
+                      {issue.questions.map((q) => (
+                        <div
+                          key={q.qIndex}
+                          className="flex items-center justify-between gap-2 text-[12.5px] px-0.5"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-[12px] shrink-0">{q.icon}</span>
+                            <span className="font-mono text-[11px] font-bold text-[#8E94A4] shrink-0">
+                              Q{q.qIndex + 1}
+                            </span>
+                            <span className="font-semibold text-[#2E3250] truncate">{q.shortTitle}</span>
+                          </div>
+                          {issue.participated && typeof q.myPoints === 'number' && (
+                            <span className="font-mono text-[11px] font-extrabold text-[#5358D6] tabular-nums shrink-0">
+                              +{q.myPoints}
+                            </span>
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </div>
 
-                {/* Strictly 1 Single Action Button at Bottom */}
+                {/* Bottom Low-Amplitude Indigo Wave (Aligned with Today's Card & Community Cards) */}
+                <div className="relative shrink-0">
+                  <svg
+                    viewBox="0 0 360 32"
+                    preserveAspectRatio="none"
+                    className="block w-full h-[26px] -mb-[1px]"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id={`pastWaveGrad-${issue.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={issue.participated ? '#4F54D1' : '#5E658C'} />
+                        <stop offset="100%" stopColor={issue.participated ? '#6369E6' : '#747CA6'} />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
+                      fill={issue.participated ? '#B8C2F8' : '#C5CBE2'}
+                      fillOpacity="0.6"
+                    />
+                    <path
+                      d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
+                      fill={`url(#pastWaveGrad-${issue.id})`}
+                    />
+                  </svg>
+
+                  <div
+                    style={{
+                      background: issue.participated
+                        ? 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)'
+                        : 'linear-gradient(90deg, #5E658C 0%, #747CA6 100%)',
+                    }}
+                    className="px-5 pt-2.5 pb-5"
+                  >
+                    <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
+                      {issue.participated
+                        ? `往日验货 · ${issue.dateLabel}战绩`
+                        : `往日验货 · ${issue.dateLabel}题库`}
+                    </h2>
+                    <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
+                      {issue.participated
+                        ? `${issue.participantsText.replace('已参与', '已参加')} · 击败全网 ${issue.beatPct}%`
+                        : `${issue.participantsText.replace('已参与', '已参加')} · 5 题干货可复盘`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Strictly 1 Single Full-Width Action Button Below Big Card */}
+              <div className="mt-3 shrink-0">
                 <button
                   onClick={() => setActivePastIssue(issue)}
-                  className={`w-full h-11 rounded-full font-display text-[13.5px] font-bold active:scale-97 transition-all ${
+                  className={`w-full h-[50px] rounded-full font-display text-[15px] font-bold active:scale-97 transition-all ${
                     issue.participated
-                      ? 'bg-[#5358D6] text-white shadow-[0_8px_18px_rgba(83,88,214,0.22)]'
-                      : 'bg-[#F1F2F7] hover:bg-[#E7E9F2] text-[#181B32]'
+                      ? 'bg-[#5358D6] hover:bg-[#484DC6] text-white shadow-[0_10px_22px_rgba(83,88,214,0.28)]'
+                      : 'bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B]'
                   }`}
                 >
                   {issue.participated ? '查看战绩与题库详情' : '查看题目与答案示例'}
                 </button>
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
         </div>
       )}
 
@@ -1526,14 +1591,27 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </div>
             </div>
 
-            {/* Full-Width Solid Primary Button Directly Below Full Receipt: 晒今日小票 */}
-            <button
-              onClick={handleCopyReceipt}
-              className="w-full h-12 rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(83,88,214,0.36)] active:scale-97 transition-all"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>晒今日小票</span>
-            </button>
+            {/* Actions Directly Below Full Receipt: 寻找同温层 + 晒今日小票 */}
+            <div className="w-full space-y-2">
+              <button
+                onClick={() => {
+                  setShowScoreModal(false);
+                  setShowPeerDrawer(true);
+                }}
+                className="w-full h-12 rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(83,88,214,0.36)] active:scale-97 transition-all"
+              >
+                <Users className="w-4 h-4" />
+                <span>寻找同温层</span>
+              </button>
+
+              <button
+                onClick={handleCopyReceipt}
+                className="w-full h-11 rounded-full bg-white/95 hover:bg-white text-[#181B32] font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-97 transition-all"
+              >
+                <Share2 className="w-4 h-4 text-[#5358D6]" />
+                <span>晒今日小票</span>
+              </button>
+            </div>
 
             <button
               onClick={handleResetDemo}
