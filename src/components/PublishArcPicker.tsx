@@ -70,10 +70,9 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
   const [entered, setEntered] = useState(false);
   const [pressedId, setPressedId] = useState<PublishChoice | null>(null);
 
-  // 60fps spring physics refs
   const posRef = useRef(0);
-  const targetRef = useRef(0);
-  const velRef = useRef(0);
+  const snapRef = useRef<{ frame: number; target: number } | null>(null);
+  const dragVelocityRef = useRef(0);
   const draggingRef = useRef(false);
   const movedRef = useRef(false);
   const lastDragEndRef = useRef(0);
@@ -87,24 +86,9 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     return () => cancelAnimationFrame(id);
   }, []);
 
-  useEffect(() => {
-    let rafId = 0;
-    const tick = () => {
-      if (!draggingRef.current) {
-        const diff = targetRef.current - posRef.current;
-        velRef.current = velRef.current * 0.78 + diff * 0.17;
-        if (Math.abs(diff) < 0.002 && Math.abs(velRef.current) < 0.002) {
-          posRef.current = targetRef.current;
-          velRef.current = 0;
-        } else {
-          posRef.current += velRef.current;
-        }
-        setScrollPos(posRef.current);
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+  useEffect(() => () => {
+    if (snapRef.current) cancelAnimationFrame(snapRef.current.frame);
+    if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
   }, []);
 
   // Monumental full-screen sweeping arc matching reference proportions:
@@ -116,6 +100,33 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
 
   const maxIdx = OPTIONS.length - 1;
 
+  const updatePosition = (position: number) => {
+    posRef.current = clamp(position, 0, maxIdx);
+    setScrollPos(posRef.current);
+  };
+
+  const cancelSnap = () => {
+    if (snapRef.current) cancelAnimationFrame(snapRef.current.frame);
+    snapRef.current = null;
+    if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
+    snapTimerRef.current = null;
+  };
+
+  const snapTo = (index: number) => {
+    const target = clamp(Math.round(index), 0, maxIdx);
+    if (snapRef.current?.target === target) return;
+    cancelSnap();
+    const start = posRef.current;
+    if (start === target) return;
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const progress = clamp((now - startTime) / 260, 0, 1);
+      updatePosition(lerp(start, target, 1 - (1 - progress) ** 3));
+      snapRef.current = progress < 1 ? { frame: requestAnimationFrame(tick), target } : null;
+    };
+    snapRef.current = { frame: requestAnimationFrame(tick), target };
+  };
+
   const handlePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     draggingRef.current = true;
@@ -123,7 +134,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     startYRef.current = e.clientY;
     lastYRef.current = e.clientY;
     lastTimeRef.current = performance.now();
-    velRef.current = 0;
+    dragVelocityRef.current = 0;
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -131,6 +142,7 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     const totalDy = Math.abs(e.clientY - startYRef.current);
     if (totalDy > 6 && !movedRef.current) {
       movedRef.current = true;
+      cancelSnap();
       try {
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       } catch {
@@ -141,16 +153,11 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     const dy = e.clientY - lastYRef.current;
     const now = performance.now();
     const dt = Math.max(8, now - lastTimeRef.current);
-    // Natural drag direction with soft rubber-band resistance beyond 0..maxIdx
-    const rawDelta = -dy / 108;
-    const isBeyond = (posRef.current < 0 && rawDelta < 0) || (posRef.current > maxIdx && rawDelta > 0);
-    const deltaItems = isBeyond ? rawDelta * 0.28 : rawDelta;
-    posRef.current = clamp(posRef.current + deltaItems, -0.35, maxIdx + 0.35);
-    targetRef.current = posRef.current;
-    velRef.current = (deltaItems / dt) * 16;
+    const previous = posRef.current;
+    updatePosition(previous - dy / 108);
+    dragVelocityRef.current = ((posRef.current - previous) / dt) * 16;
     lastYRef.current = e.clientY;
     lastTimeRef.current = now;
-    setScrollPos(posRef.current);
   };
 
   const handlePointerUp = () => {
@@ -158,21 +165,18 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
     draggingRef.current = false;
     if (movedRef.current) {
       lastDragEndRef.current = performance.now();
-      const projected = posRef.current + velRef.current * 4.5;
-      targetRef.current = clamp(Math.round(projected), 0, maxIdx);
+      snapTo(posRef.current + dragVelocityRef.current * 4.5);
     }
   };
 
   const handleWheel = (e: React.WheelEvent) => {
     e.stopPropagation();
     lastDragEndRef.current = performance.now();
-    const deltaItems = e.deltaY / 160;
-    posRef.current = clamp(posRef.current + deltaItems, -0.25, maxIdx + 0.25);
-    targetRef.current = posRef.current;
-    setScrollPos(posRef.current);
-    if (snapTimerRef.current) window.clearTimeout(snapTimerRef.current);
+    cancelSnap();
+    updatePosition(posRef.current + e.deltaY / 160);
     snapTimerRef.current = window.setTimeout(() => {
-      targetRef.current = clamp(Math.round(posRef.current), 0, maxIdx);
+      snapTimerRef.current = null;
+      snapTo(posRef.current);
     }, 110);
   };
 
@@ -182,10 +186,9 @@ export const PublishArcPicker: React.FC<PublishArcPickerProps> = ({ onClose, onS
       return;
     }
 
-    const isCenterFocused = Math.abs(slotIdx - posRef.current) < 0.22 && Math.abs(velRef.current) < 0.04;
+    const isCenterFocused = Math.abs(slotIdx - posRef.current) < 0.22 && snapRef.current === null;
     if (!isCenterFocused) {
-      velRef.current = 0;
-      targetRef.current = slotIdx;
+      snapTo(slotIdx);
       return;
     }
 
