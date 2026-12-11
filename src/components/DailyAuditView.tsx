@@ -547,61 +547,70 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
               <div className="relative z-10 flex flex-col items-center">
                 <div className="relative w-[262px]">
-                  {/* Completed State ONLY: Side-View 3/4 Perspective Thermal Receipt Emerging Out of Top Purple Slot */}
+                  {/* Completed State ONLY: True 3D Side-View Perspective Thermal Receipt Slotted Into Top Purple Slot */}
                   {stage === 'summary' && session && (
                     <div
                       style={{
-                        left: '33.5%',
-                        bottom: '86.4%',
-                        width: '41%',
-                        transform: 'perspective(320px) rotateX(14deg) rotateY(15deg) skewY(8.5deg) skewX(-6deg)',
+                        left: '33.2%',
+                        bottom: '86.9%',
+                        width: '38.5%',
+                        transform: 'perspective(360px) rotateY(14deg) rotateX(10deg) skewY(5.2deg) skewX(-7deg)',
                         transformOrigin: 'bottom center',
                       }}
-                      className="animate-receipt-print absolute z-20 drop-shadow-[0_6px_12px_rgba(32,36,78,0.16)]"
+                      className="absolute z-20 overflow-hidden pt-2"
                     >
-                      <svg
-                        viewBox="0 0 120 7"
-                        preserveAspectRatio="none"
-                        className="block w-full h-[6px] overflow-visible"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M 0 7 L 0 5.5 L 6 1 L 12 5.5 L 18 1 L 24 5.5 L 30 1 L 36 5.5 L 42 1 L 48 5.5 L 54 1 L 60 5.5 L 66 1 L 72 5.5 L 78 1 L 84 5.5 L 90 1 L 96 5.5 L 102 1 L 108 5.5 L 114 1 L 120 5.5 L 120 7 Z"
-                          fill="#FFFDF7"
-                        />
-                      </svg>
-                      <div className="relative bg-[#FFFDF7] border-x border-[#2D3154]/18 px-2 pt-1 pb-2.5 space-y-1 overflow-hidden">
-                        <div className="text-center font-display text-[9.5px] font-black text-[#1A1D33] border-b border-dashed border-[#DCD7C9] pb-0.5">
-                          今日验货小票
-                        </div>
-                        <div className="flex items-center justify-between font-mono text-[8.5px] font-extrabold text-[#5358D6] tabular-nums">
-                          <span>总分</span>
-                          <span>{session.totalPoints} PTS</span>
-                        </div>
-                        <div className="grid grid-cols-5 gap-0.5">
-                          {session.results.map((r) => {
-                            const dotBg =
-                              r.points >= 85
-                                ? 'bg-[#34A873]'
-                                : r.points >= 45
-                                ? 'bg-[#5358D6]'
-                                : r.points >= 15
-                                ? 'bg-[#F59E0B]'
-                                : 'bg-[#D6D8E2]';
-                            return <span key={r.qIndex} className={`h-1.5 rounded-[2px] ${dotBg}`} />;
-                          })}
-                        </div>
-                        <div className="text-center text-[7.5px] font-bold text-[#646880] tabular-nums">
-                          击败 {session.beatPct}% 买手
-                        </div>
-                        <div
+                      {/* Inner Animated Receipt (keeps .animate-receipt-print separate so it NEVER overrides outer 3D perspective!) */}
+                      <div className="animate-receipt-print relative drop-shadow-[2px_4px_8px_rgba(32,36,78,0.16)]">
+                        <svg
+                          viewBox="0 0 120 7"
+                          preserveAspectRatio="none"
+                          className="block w-full h-[6px] overflow-visible"
                           aria-hidden="true"
-                          style={{
-                            background: 'linear-gradient(0deg, rgba(45,49,84,0.18) 0%, transparent 100%)',
-                          }}
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-3"
-                        />
+                        >
+                          <path
+                            d="M 0 7 L 0 5.5 L 6 1 L 12 5.5 L 18 1 L 24 5.5 L 30 1 L 36 5.5 L 42 1 L 48 5.5 L 54 1 L 60 5.5 L 66 1 L 72 5.5 L 78 1 L 84 5.5 L 90 1 L 96 5.5 L 102 1 L 108 5.5 L 114 1 L 120 5.5 L 120 7 Z"
+                            fill="#FFFDF7"
+                          />
+                        </svg>
+                        <div className="relative bg-gradient-to-br from-[#FFFDF8] via-[#FCF9F0] to-[#F5F0E2] border-l border-[#2D3154]/14 border-r-[2.5px] border-r-[#E5DEC9] px-2 pt-1 pb-3 space-y-1 overflow-hidden">
+                          <div className="text-center font-display text-[9px] font-black text-[#1A1D33] border-b border-dashed border-[#D8D2C2] pb-0.5 whitespace-nowrap">
+                            今日验货小票
+                          </div>
+                          <div className="flex items-center justify-between font-mono text-[8px] font-extrabold text-[#5358D6] tabular-nums whitespace-nowrap">
+                            <span>总分</span>
+                            <span>{session.totalPoints} PTS</span>
+                          </div>
+                          <div className="grid grid-cols-5 gap-0.5">
+                            {session.results.map((r) => {
+                              const dotBg =
+                                r.points >= 85
+                                  ? 'bg-[#34A873]'
+                                  : r.points >= 45
+                                  ? 'bg-[#5358D6]'
+                                  : r.points >= 15
+                                  ? 'bg-[#F59E0B]'
+                                  : 'bg-[#D6D8E2]';
+                              return <span key={r.qIndex} className={`h-1.5 rounded-[2px] ${dotBg}`} />;
+                            })}
+                          </div>
+                          <div className="text-center text-[7px] font-bold text-[#646880] tabular-nums whitespace-nowrap">
+                            击败 {session.beatPct}% 买手
+                          </div>
+                          {/* Slot depth shadow where paper emerges from inside the dark slot */}
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              background: 'linear-gradient(0deg, rgba(28,32,68,0.26) 0%, rgba(28,32,68,0.06) 55%, transparent 100%)',
+                            }}
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-3.5"
+                          />
+                        </div>
                       </div>
+                      {/* Front Purple Slot Rim Occluding Paper Base Seam */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-[-2px] bottom-0 z-30 h-[3px] rounded-full bg-gradient-to-r from-[#7B80E6] via-[#676CE0] to-[#565AD0] shadow-[0_1px_2px_rgba(24,26,64,0.35)]"
+                      />
                     </div>
                   )}
 
