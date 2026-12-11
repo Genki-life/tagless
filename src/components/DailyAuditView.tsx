@@ -4,6 +4,7 @@ import {
   GripVertical,
   RotateCcw,
   Share2,
+  Users,
   X,
   CornerDownLeft,
   RefreshCw,
@@ -198,6 +199,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
+  const pastSectionRef = useRef<HTMLDivElement | null>(null);
 
   // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
   useEffect(() => {
@@ -299,6 +301,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
       persistProgress(null);
       setSession(finalSession);
       setStage('summary');
+      setShowScoreModal(true);
       onCompleteSession(finalSession);
     }
   };
@@ -544,17 +547,17 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
               <div className="relative z-10 flex flex-col items-center">
                 <div className="relative w-[262px]">
-                  {/* Completed State ONLY: Compact Thermal Receipt Emerging at 3/4 Angle Out of Top Purple Slot */}
+                  {/* Completed State ONLY: Side-View 3/4 Perspective Thermal Receipt Emerging Out of Top Purple Slot */}
                   {stage === 'summary' && session && (
                     <div
                       style={{
-                        left: '31%',
-                        bottom: '87.5%',
-                        width: '44%',
-                        transform: 'perspective(420px) rotateY(8deg) skewY(4.5deg) rotate(3deg)',
+                        left: '33.5%',
+                        bottom: '86.4%',
+                        width: '41%',
+                        transform: 'perspective(320px) rotateX(14deg) rotateY(15deg) skewY(8.5deg) skewX(-6deg)',
                         transformOrigin: 'bottom center',
                       }}
-                      className="animate-receipt-print absolute z-20 drop-shadow-[0_4px_10px_rgba(32,36,78,0.14)]"
+                      className="animate-receipt-print absolute z-20 drop-shadow-[0_6px_12px_rgba(32,36,78,0.16)]"
                     >
                       <svg
                         viewBox="0 0 120 7"
@@ -732,14 +735,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                 className="px-5 pt-2.5 pb-5"
               >
                 <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                  {stage === 'summary' && session
-                    ? '今日验货完成 · 寻找同温层'
-                    : '每日5题几分钟积分战'}
+                  每日5题积分战
                 </h2>
                 <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                  {stage === 'summary' && session
-                    ? `击败今日 ${session.beatPct}% 买手`
-                    : '拆解消费溢价 · 测测你的买手眼光'}
+                  14,208人已参加
                 </p>
               </div>
             </div>
@@ -765,16 +764,16 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             ) : (
               <>
                 <button
-                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
+                  onClick={() => pastSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  继续验货
+                  跳过
                 </button>
                 <button
-                  onClick={startNewGame}
+                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
                   className="flex-1 h-[50px] rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
                 >
-                  开始验货
+                  {savedProgress ? '继续验货' : '开始验货'}
                 </button>
               </>
             )}
@@ -782,7 +781,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           </section>
 
           {/* Past Audit Issues Section (Scroll down below Today's Card!) */}
-          <div className="px-4 pt-2 pb-[calc(var(--dock-height)+36px)] space-y-3.5 bg-[#FAFAFC]">
+          <div ref={pastSectionRef} className="px-4 pt-2 pb-[calc(var(--dock-height)+36px)] space-y-3.5 bg-[#FAFAFC]">
             <div className="flex items-baseline justify-between px-1">
               <h3 className="font-display text-[15px] font-black text-[#0D0E12] tracking-[-0.01em]">
                 往日验货局
@@ -1526,14 +1525,27 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </div>
             </div>
 
-            {/* Full-Width Solid Primary Button Directly Below Full Receipt: 晒今日小票 */}
-            <button
-              onClick={handleCopyReceipt}
-              className="w-full h-12 rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(83,88,214,0.36)] active:scale-97 transition-all"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>晒今日小票</span>
-            </button>
+            {/* Actions Directly Below Full Receipt: 寻找同温层 + 晒今日小票 */}
+            <div className="w-full space-y-2">
+              <button
+                onClick={() => {
+                  setShowScoreModal(false);
+                  setShowPeerDrawer(true);
+                }}
+                className="w-full h-12 rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(83,88,214,0.36)] active:scale-97 transition-all"
+              >
+                <Users className="w-4 h-4" />
+                <span>寻找同温层</span>
+              </button>
+
+              <button
+                onClick={handleCopyReceipt}
+                className="w-full h-11 rounded-full bg-white/95 hover:bg-white text-[#181B32] font-display text-[14px] font-bold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-97 transition-all"
+              >
+                <Share2 className="w-4 h-4 text-[#5358D6]" />
+                <span>晒今日小票</span>
+              </button>
+            </div>
 
             <button
               onClick={handleResetDemo}
