@@ -558,7 +558,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Overlay 2: Dark Espresso CRT Screen Content */}
+                  {/* Overlay 2: Dark Espresso CRT Screen Content (Pure Visual) */}
                   <div
                     style={{ left: '28%', top: '24%', width: '44%', height: '39%' }}
                     className="pointer-events-none absolute flex flex-col items-center justify-center text-center px-1.5"
@@ -569,92 +569,28 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                     <div className="text-[9.5px] font-semibold text-[#F6D6C7] tracking-[0.03em] mt-1 whitespace-nowrap">
                       闭门鉴定局 · 限时积分战
                     </div>
-                    {mode === 'single' && (
-                      <div className="mt-1.5 px-2 py-0.5 rounded-full bg-[#F5A187]/20 border border-[#F5A187]/40 text-[8.5px] font-bold text-[#FFE3D6] whitespace-nowrap">
-                        {PARTY_SPECIALTIES[specialty].label}
-                      </div>
-                    )}
                   </div>
 
-                  {/* Overlay 3: Slanted Recessed Keyboard Deck (Interactive Mode & Duration Pill Keys!) */}
+                  {/* Overlay 3: Purely Decorative Retro Mechanical Keycap Texture (Non-Interactive) */}
                   <div
-                    style={{ left: '25.2%', top: '72.4%', width: '49.6%', height: '15.2%' }}
-                    className="absolute flex flex-col justify-between gap-[3px] px-1 py-[2px]"
+                    aria-hidden="true"
+                    style={{ left: '25.8%', top: '73.2%', width: '48.4%', height: '13.6%' }}
+                    className="pointer-events-none absolute flex flex-col justify-between gap-[4px] px-1.5 py-[2px]"
                   >
-                    {/* Row 1: Mode Pill Keys */}
-                    <div className="grid grid-cols-2 gap-[4px] flex-1">
-                      {(
-                        [
-                          ['mixed', '全能混合'],
-                          ['single', '单题专场'],
-                        ] as const
-                      ).map(([k, label]) => {
-                        const active = mode === k;
-                        return (
-                          <button
-                            key={k}
-                            onClick={() => setMode(k)}
-                            className={`w-full h-full rounded-full font-display text-[9.5px] font-extrabold transition-all active:scale-95 border ${
-                              active
-                                ? 'bg-[#F5B49E] border-[#E0957D] text-[#4C2C22] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1.5px_0_#D2866E]'
-                                : 'bg-[#FCF6EE] border-[#DFCFC0] text-[#5C463E] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8] hover:bg-white'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
+                    <div className="grid grid-cols-7 gap-[3.5px] flex-1">
+                      <span className="col-span-2 rounded-[5px] bg-[#F5C0AC]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_1.5px_0_#D8A28E]" />
+                      <span className="rounded-[5px] bg-[#FAF2E7] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8]" />
+                      <span className="rounded-[5px] bg-[#FAF2E7] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8]" />
+                      <span className="rounded-[5px] bg-[#FAF2E7] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8]" />
+                      <span className="col-span-2 rounded-[5px] bg-[#F2E5D5] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D2C1B0]" />
                     </div>
-
-                    {/* Row 2: Duration Pill Keys */}
-                    <div className="grid grid-cols-3 gap-[4px] flex-1">
-                      {(
-                        [
-                          [90, '90秒'],
-                          [180, '3分钟'],
-                          [300, '5分钟'],
-                        ] as const
-                      ).map(([sec, label]) => {
-                        const active = durationSec === sec;
-                        return (
-                          <button
-                            key={sec}
-                            onClick={() => setDurationSec(sec)}
-                            className={`w-full h-full rounded-full font-display text-[9px] font-extrabold transition-all active:scale-95 border ${
-                              active
-                                ? 'bg-[#F5B49E] border-[#E0957D] text-[#4C2C22] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1.5px_0_#D2866E]'
-                                : 'bg-[#FCF6EE] border-[#DFCFC0] text-[#5C463E] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8] hover:bg-white'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
+                    <div className="grid grid-cols-7 gap-[3.5px] flex-1">
+                      <span className="rounded-[5px] bg-[#F2E5D5] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D2C1B0]" />
+                      <span className="col-span-4 rounded-[5px] bg-[#FAF2E7] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8]" />
+                      <span className="col-span-2 rounded-[5px] bg-[#F5C0AC]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_1.5px_0_#D8A28E]" />
                     </div>
                   </div>
                 </div>
-
-                {/* Compact Specialty Sub-Picker Chip Bar when 单题专场 is active */}
-                {mode === 'single' && (
-                  <div className="mt-1.5 w-full max-w-[308px] flex items-center justify-center gap-1 overflow-x-auto no-scrollbar px-1">
-                    {PARTY_SPECIALTIES.map((sp) => {
-                      const active = specialty === sp.qType;
-                      return (
-                        <button
-                          key={sp.qType}
-                          onClick={() => setSpecialty(sp.qType)}
-                          className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-bold border transition-all ${
-                            active
-                              ? 'bg-[#EC876B] border-[#EC876B] text-white shadow-2xs'
-                              : 'bg-white/85 border-[#E8C8B8] text-[#6A4F46] hover:bg-white'
-                          }`}
-                        >
-                          {sp.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
             </div>
 
@@ -1165,7 +1101,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
         </div>
       )}
 
-      {/* ==================== MODAL 1: INVITE ROOM PREP ==================== */}
+      {/* ==================== MODAL 1: INVITE ROOM CONFIG & PREP ==================== */}
       {showInviteModal && (
         <div
           onClick={() => setShowInviteModal(false)}
@@ -1173,25 +1109,133 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[330px] rounded-[24px] bg-[#FFFDF7] border-[2px] border-[#34385A] shadow-2xl overflow-hidden"
+            className="w-full max-w-[344px] max-h-[86dvh] rounded-[26px] bg-[#FFFBF7] border border-[#EED8CC] shadow-2xl overflow-hidden flex flex-col"
           >
-            <div className="bg-[#5358D6] px-4 py-3 flex items-center justify-between border-b-[2px] border-[#34385A]">
-              <span className="font-display text-[14.5px] font-extrabold text-white">闭门鉴定局 · 房间准备</span>
+            {/* Modal Header */}
+            <div
+              style={{ background: 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)' }}
+              className="px-5 py-3.5 flex items-center justify-between shrink-0"
+            >
+              <div>
+                <div className="font-display text-[15.5px] font-extrabold text-white leading-tight">
+                  邀请开房 · 房间配置
+                </div>
+                <div className="text-[11px] text-white/85 font-medium mt-0.5">
+                  自由选择题型与对局时长，邀请好友同题 PK
+                </div>
+              </div>
               <button
                 onClick={() => setShowInviteModal(false)}
                 aria-label="关闭"
-                className="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center"
+                className="w-7 h-7 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 active:scale-95"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 space-y-4">
-              {/* 4-Digit Room Code + Copy Invite */}
-              <div className="rounded-[16px] bg-[#F3F4FA] border border-[#5358D6]/20 p-3 flex items-center justify-between">
+            {/* Scrollable Body */}
+            <div className="p-4 space-y-4 overflow-y-auto no-scrollbar">
+              {/* 1. Question Mode Config */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12.5px] font-extrabold text-[#2D221E]">题型选择</span>
+                  <span className="text-[11px] text-[#9A7F74] font-medium">
+                    {mode === 'mixed' ? '5 种题型循环轮换' : `固定 ${PARTY_SPECIALTIES[specialty].label}`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      ['mixed', '全能混合', '5 题全能挑战'],
+                      ['single', '单题专场', '指定单一题型'],
+                    ] as const
+                  ).map(([k, label, sub]) => {
+                    const active = mode === k;
+                    return (
+                      <button
+                        key={k}
+                        onClick={() => setMode(k)}
+                        className={`rounded-[16px] px-3 py-2.5 text-left border transition-all active:scale-98 ${
+                          active
+                            ? 'bg-[#FFF1EA] border-[#EC876B] shadow-[0_4px_12px_rgba(236,135,107,0.16)]'
+                            : 'bg-white border-[#EFE3DC] hover:border-[#E5C9BC]'
+                        }`}
+                      >
+                        <div
+                          className={`font-display text-[13.5px] font-extrabold ${
+                            active ? 'text-[#C85A3F]' : 'text-[#2D221E]'
+                          }`}
+                        >
+                          {label}
+                        </div>
+                        <div className="text-[10.5px] text-[#8E756B] mt-0.5">{sub}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Spacious 5 Specialty Pills when 单题专场 is active */}
+                {mode === 'single' && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {PARTY_SPECIALTIES.map((sp) => {
+                      const active = specialty === sp.qType;
+                      return (
+                        <button
+                          key={sp.qType}
+                          onClick={() => setSpecialty(sp.qType)}
+                          className={`px-3 py-1.5 rounded-full text-[11.5px] font-bold border transition-all active:scale-95 ${
+                            active
+                              ? 'bg-[#EC876B] border-[#EC876B] text-white shadow-xs'
+                              : 'bg-white border-[#EAE0DA] text-[#665047] hover:border-[#EC876B]/50'
+                          }`}
+                        >
+                          {sp.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* 2. Match Duration Config */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12.5px] font-extrabold text-[#2D221E]">对局时长</span>
+                  <span className="text-[11px] text-[#9A7F74] font-medium">限时累计总分决胜</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      [90, '90秒'],
+                      [180, '3分钟'],
+                      [300, '5分钟'],
+                    ] as const
+                  ).map(([sec, label]) => {
+                    const active = durationSec === sec;
+                    return (
+                      <button
+                        key={sec}
+                        onClick={() => setDurationSec(sec)}
+                        className={`h-10 rounded-[14px] font-display text-[13px] font-extrabold border transition-all active:scale-97 ${
+                          active
+                            ? 'bg-[#EC876B] border-[#EC876B] text-white shadow-[0_4px_12px_rgba(236,135,107,0.24)]'
+                            : 'bg-white border-[#EFE3DC] text-[#4E3D36] hover:border-[#E5C9BC]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. 4-Digit Room Code + Copy Invite */}
+              <div className="rounded-[18px] bg-[#FFF3EC] border border-[#F3D2C3] p-3 flex items-center justify-between">
                 <div>
-                  <div className="text-[10.5px] font-semibold text-[#646A78]">4 位房间号 · {modeTitle}</div>
-                  <div className="font-mono text-[26px] font-black tracking-[0.18em] text-[#5358D6] leading-tight">
+                  <div className="text-[10.5px] font-semibold text-[#8C6D62]">
+                    4 位房间号 · {modeTitle}
+                  </div>
+                  <div className="font-mono text-[25px] font-black tracking-[0.18em] text-[#D8694C] leading-tight">
                     {roomCode}
                   </div>
                 </div>
@@ -1201,27 +1245,27 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                       durationSec === 90 ? '90秒' : `${durationSec / 60}分钟`
                     }）👉 https://genki-life.github.io/tagless/?room=${roomCode}`;
                     navigator.clipboard?.writeText(text).catch(() => {});
-                    onToast(`已复制房号 ${roomCode} 邀请口令`);
+                    onToast(`已复制房号 ${roomCode} 邀请链接`);
                   }}
-                  className="px-3 py-2 rounded-full bg-white border border-[#5358D6]/25 text-[#5358D6] text-[11.5px] font-bold inline-flex items-center gap-1 shadow-xs active:scale-95"
+                  className="px-3.5 py-2 rounded-full bg-white border border-[#EC876B]/35 text-[#C85A3F] text-[11.5px] font-bold inline-flex items-center gap-1 shadow-xs active:scale-95"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>复制邀请</span>
                 </button>
               </div>
 
-              {/* Seated Players & One-Tap AI Friend Toggle */}
+              {/* 4. Seated Players & One-Tap AI Friend Toggle */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="font-bold text-[#181B32]">已入座买手（{1 + seatedBotIds.length} 人）</span>
-                  <span className="text-[11px] text-[#646A78]">点击可一键拉入/移出好友</span>
+                  <span className="font-extrabold text-[#2D221E]">已入座买手（{1 + seatedBotIds.length} 人）</span>
+                  <span className="text-[10.5px] text-[#9A7F74]">点击可拉入/移出好友</span>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2">
                   {/* Me */}
-                  <div className="rounded-[14px] bg-[#EEF0FF] border border-[#5358D6]/35 p-2 flex flex-col items-center gap-1">
-                    <UserAvatar seed={myAvatarSeed} alt={myName} className="w-10 h-10 ring-2 ring-white" />
-                    <span className="text-[11px] font-extrabold text-[#5358D6]">你(房主)</span>
+                  <div className="rounded-[14px] bg-[#FFF1EA] border border-[#EC876B]/45 p-2 flex flex-col items-center gap-1">
+                    <UserAvatar seed={myAvatarSeed} alt={myName} className="w-9 h-9 ring-2 ring-white" />
+                    <span className="text-[10.5px] font-extrabold text-[#C85A3F]">你(房主)</span>
                   </div>
 
                   {/* Selectable AI Friends */}
@@ -1237,12 +1281,12 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                         }
                         className={`rounded-[14px] p-2 flex flex-col items-center gap-1 border transition-all active:scale-95 ${
                           seated
-                            ? 'bg-white border-[#5358D6]/40 shadow-xs'
-                            : 'bg-[#F5F5F7] border-dashed border-[#C7CAD6] opacity-55'
+                            ? 'bg-white border-[#EC876B]/40 shadow-xs'
+                            : 'bg-[#F5F1EE] border-dashed border-[#D6C6BD] opacity-60'
                         }`}
                       >
-                        <UserAvatar seed={bot.avatarSeed} alt={bot.name} className="w-10 h-10 ring-2 ring-white" />
-                        <span className="text-[11px] font-bold text-[#181B32] truncate max-w-full">
+                        <UserAvatar seed={bot.avatarSeed} alt={bot.name} className="w-9 h-9 ring-2 ring-white" />
+                        <span className="text-[10.5px] font-bold text-[#2D221E] truncate max-w-full">
                           {seated ? bot.shortName : `+${bot.shortName}`}
                         </span>
                       </button>
@@ -1251,11 +1295,12 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                 </div>
               </div>
 
+              {/* 5. Primary Action Button */}
               <button
                 onClick={startMatch}
-                className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[15px] font-extrabold shadow-[0_8px_20px_rgba(83,88,214,0.3)] active:scale-98"
+                className="w-full h-11 rounded-full bg-[#EC876B] hover:bg-[#E47A5D] text-white font-display text-[15px] font-extrabold shadow-[0_8px_20px_rgba(236,135,107,0.34)] active:scale-98 transition-all"
               >
-                开始鉴定战
+                创建房间并开始
               </button>
             </div>
           </div>
@@ -1270,13 +1315,13 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[300px] rounded-[22px] bg-[#FFFDF7] border-[2px] border-[#34385A] p-4 space-y-3.5 shadow-2xl"
+            className="w-full max-w-[300px] rounded-[24px] bg-[#FFFBF7] border border-[#EED8CC] p-4 space-y-3.5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <span className="font-display text-[15px] font-black text-[#181B32]">输入 4 位房号加入</span>
+              <span className="font-display text-[15px] font-black text-[#2D221E]">输入 4 位房号加入</span>
               <button
                 onClick={() => setShowJoinModal(false)}
-                className="w-7 h-7 rounded-full bg-[#F3F4F6] flex items-center justify-center"
+                className="w-7 h-7 rounded-full bg-[#F5EFEA] text-[#6A524A] flex items-center justify-center"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1286,7 +1331,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
               maxLength={4}
               onChange={(e) => setJoinCodeInput(e.target.value.replace(/\D/g, ''))}
               placeholder="例如：8429"
-              className="w-full h-12 px-4 rounded-[14px] bg-white border-[1.5px] border-[#5358D6]/40 font-mono text-[22px] font-black tracking-[0.25em] text-center text-[#181B32] focus:outline-none focus:border-[#5358D6]"
+              className="w-full h-12 px-4 rounded-[14px] bg-white border-[1.5px] border-[#EC876B]/45 font-mono text-[22px] font-black tracking-[0.25em] text-center text-[#2D221E] focus:outline-none focus:border-[#EC876B]"
             />
             <button
               onClick={() => {
@@ -1296,7 +1341,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                 setShowInviteModal(true);
                 onToast(`已进入房号 ${code}`);
               }}
-              className="w-full h-11 rounded-full bg-[#5358D6] text-white font-display text-[14px] font-extrabold active:scale-98"
+              className="w-full h-11 rounded-full bg-[#EC876B] text-white font-display text-[14px] font-extrabold shadow-[0_8px_18px_rgba(236,135,107,0.3)] active:scale-98"
             >
               加入鉴定局
             </button>
