@@ -63,6 +63,7 @@ export interface SettlementReceipt {
 
 export interface FeedCard {
   id: string;
+  feedInsertAfterId?: string;
   type: 'dive' | 'wish' | 'pk' | 'receipt' | 'party';
   title: string;
   subtitle: string;

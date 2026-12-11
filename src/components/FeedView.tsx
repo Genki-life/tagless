@@ -9,6 +9,7 @@ import {
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { AuditMatchPeer, AuditSessionResult } from '../data/dailyAuditData';
 import { getPostCardWaveTheme } from '../utils/cardTheme';
+import { HOME_FEED_START_SLOT_ID, placeFeedInsertions } from '../utils/feedOrder';
 import { StickerArt } from './StickerArt';
 import { DecisionButtonGroup } from './DecisionButtonGroup';
 import { DailyAuditView, AuditLaunchAction, formatTodayDate, loadSavedProgress } from './DailyAuditView';
@@ -24,6 +25,7 @@ interface FeedViewProps {
   onFilterChange: (f: FeedFilter) => void;
   activeIndex: number;
   onIndexChange: (idx: number) => void;
+  onHomeSlotVisible: (slotId: string) => void;
   scrollTargetCardId: string | null;
   onScrollTargetReached: (idx: number) => void;
   diveResult: RarityResult | null;
@@ -95,6 +97,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onFilterChange,
   activeIndex,
   onIndexChange,
+  onHomeSlotVisible,
   scrollTargetCardId,
   onScrollTargetReached,
   diveResult,
@@ -141,8 +144,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
     const wishCard = cards.find((c) => c.id === 'card-wish-headphones') || cards.find((c) => c.type === 'wish');
     const pkCard = cards.find((c) => c.id === 'card-pk-camera') || cards.find((c) => c.type === 'pk');
 
-    const result: CuratedFeedSlot[] = [{ kind: 'audit-today', id: 'slot-audit-today' }];
-    userPublished.forEach((c) => result.push({ kind: 'card', id: c.id, card: c }));
+    const result: CuratedFeedSlot[] = [{ kind: 'audit-today', id: HOME_FEED_START_SLOT_ID }];
+    const insertions: { slot: CuratedFeedSlot; afterId: string }[] = [];
+    for (const card of userPublished) {
+      const slot: CuratedFeedSlot = { kind: 'card', id: card.id, card };
+      if (card.feedInsertAfterId) insertions.push({ slot, afterId: card.feedInsertAfterId });
+      else result.push(slot);
+    }
     if (wishCard) result.push({ kind: 'card', id: wishCard.id, card: wishCard });
     if (WAITING_PARTY_ROOMS[0]) {
       result.push({ kind: 'party-room', id: `slot-party-${WAITING_PARTY_ROOMS[0].id}`, room: WAITING_PARTY_ROOMS[0] });
@@ -151,7 +159,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
     if (EDITOR_BILL_TOPICS[0]) {
       result.push({ kind: 'bill-topic', id: `slot-bill-${EDITOR_BILL_TOPICS[0].id}`, topic: EDITOR_BILL_TOPICS[0] });
     }
-    return result;
+    return placeFeedInsertions(result, insertions);
   })();
 
   const triggerVote = (cardId: string, vote: 'buy' | 'skip') => {
@@ -182,6 +190,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
       const targetTop = clampedIdx * el.clientHeight;
       ignoringScrollRef.current = true;
       el.scrollTop = targetTop;
+      const slot = curatedSlots[clampedIdx];
+      if (filter === 'all' && slot) onHomeSlotVisible(slot.id);
       const tid = window.setTimeout(() => {
         ignoringScrollRef.current = false;
         mountedRef.current = true;
@@ -201,8 +211,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
     if (!el || isImmersiveTab || scrollTargetIndex < 0 || el.clientHeight === 0) return;
 
     el.scrollTo({ top: scrollTargetIndex * el.clientHeight, behavior: 'instant' });
+    if (filter === 'all' && scrollTargetCardId) onHomeSlotVisible(scrollTargetCardId);
     onScrollTargetReached(scrollTargetIndex);
-  }, [isImmersiveTab, onScrollTargetReached, scrollTargetIndex]);
+  }, [filter, isImmersiveTab, onHomeSlotVisible, onScrollTargetReached, scrollTargetCardId, scrollTargetIndex]);
 
   // Smooth scroll ONLY for intentional same-tab programmatic navigation (e.g. 下一条 / 回到今日深潜)
   useEffect(() => {
@@ -216,13 +227,14 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }, [activeIndex, isImmersiveTab]);
 
   const handleScroll = () => {
-    if (ignoringScrollRef.current || isImmersiveTab) return;
+    if (isImmersiveTab) return;
     const el = scrollerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
-    if (idx !== activeIndex && idx >= 0 && idx < curatedSlots.length) {
-      onIndexChange(idx);
-    }
+    const slot = curatedSlots[idx];
+    if (!slot) return;
+    if (filter === 'all') onHomeSlotVisible(slot.id);
+    if (!ignoringScrollRef.current && idx !== activeIndex) onIndexChange(idx);
   };
 
   if (!isImmersiveTab && curatedSlots.length === 0) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Compass, MessageCircle, User, Plus, RotateCcw, X } from 'lucide-react';
 import {
   ChatThread,
@@ -20,6 +20,7 @@ import {
   INITIAL_USER,
 } from './data/seedData';
 import { generateSimulatedReply } from './utils/scoring';
+import { HOME_FEED_START_SLOT_ID } from './utils/feedOrder';
 import { AuditMatchPeer, AuditSessionResult } from './data/dailyAuditData';
 import { FeedView } from './components/FeedView';
 import { DailyDiveDrawer } from './components/DailyDiveDrawer';
@@ -92,6 +93,8 @@ export const App: React.FC = () => {
   );
   const [activeCardIdx, setActiveCardIdx] = useState(urlScreen === 'party' ? 4 : 0);
   const [feedScrollTargetId, setFeedScrollTargetId] = useState<string | null>(null);
+  const viewedFeedSlotId = useRef(HOME_FEED_START_SLOT_ID);
+  const publishAnchorId = useRef<string | null>(null);
 
   const [cards, setCards] = useState<FeedCard[]>(initial.cards);
   const [threads, setThreads] = useState<ChatThread[]>(initial.threads);
@@ -195,6 +198,8 @@ export const App: React.FC = () => {
     setIsAuditPlaying(false);
     setActiveCardIdx(0);
     setFeedScrollTargetId(null);
+    viewedFeedSlotId.current = HOME_FEED_START_SLOT_ID;
+    publishAnchorId.current = null;
     setFeedFilter('all');
     setDetailCardId(null);
     setActiveThreadId(null);
@@ -509,7 +514,13 @@ export const App: React.FC = () => {
   };
 
   const handlePublishCard = (newCard: FeedCard) => {
-    setCards(([first, ...rest]) => (first ? [first, newCard, ...rest] : [newCard]));
+    const positionedCard = { ...newCard, feedInsertAfterId: publishAnchorId.current ?? viewedFeedSlotId.current };
+    setCards((previous) =>
+      previous[0]?.type === 'dive'
+        ? [previous[0], positionedCard, ...previous.slice(1)]
+        : [positionedCard, ...previous]
+    );
+    publishAnchorId.current = null;
     setPublishShell(null);
     setPublishTopicTag(null);
     setPublishPicker(null);
@@ -895,6 +906,7 @@ export const App: React.FC = () => {
                 onFilterChange={setFeedFilter}
                 activeIndex={activeCardIdx}
                 onIndexChange={setActiveCardIdx}
+                onHomeSlotVisible={(slotId) => { viewedFeedSlotId.current = slotId; }}
                 scrollTargetCardId={feedScrollTargetId}
                 onScrollTargetReached={(index) => {
                   setActiveCardIdx(index);
@@ -922,6 +934,7 @@ export const App: React.FC = () => {
                 onOpenGroup={handleOpenGroup}
                 onOpenParty={() => setShowBombParty(true)}
                 onOpenReceiptPublisher={(topicTag) => {
+                  publishAnchorId.current = viewedFeedSlotId.current;
                   setPublishTopicTag(topicTag);
                   setPublishShell('receipt');
                 }}
@@ -1059,7 +1072,10 @@ export const App: React.FC = () => {
                 </nav>
 
                 <button
-                  onClick={() => setPublishPicker({ choice: 'wish', animateOnOpen: true })}
+                  onClick={() => {
+                    publishAnchorId.current = viewedFeedSlotId.current;
+                    setPublishPicker({ choice: 'wish', animateOnOpen: true });
+                  }}
                   aria-label="发起消费纠结"
                   className={`size-(--dock-height) rounded-full bg-[#0D0E12] text-white border-2 border-white/85 shadow-[0_12px_28px_rgba(13,14,18,0.22)] flex items-center justify-center shrink-0 active:scale-95 transition-transform ${
                     mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying

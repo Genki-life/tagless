@@ -42,13 +42,13 @@
 ## 增量批次 #39：发布主题色同步到拆签卡片与详情，发帖后直达新帖（2026-12-11）
 
 - **对比基线 Commit**：`bbfaf6a`
-- **合入时主干 Commit**：`b99f5ab`
-- **涉及文件**：`src/data/publishThemes.ts`、`src/utils/cardTheme.ts`、`src/components/PublishModal.tsx`、`src/components/FeedView.tsx`、`src/components/DecisionButtonGroup.tsx`、`src/components/DetailModal.tsx`、`src/App.tsx`
+- **合入时主干 Commit**：`b99f5ab`。插帖顺序补修基于 `6f4a7bb`，同步主干 `1b34a5f` 后验证。
+- **涉及文件**：`src/data/publishThemes.ts`、`src/utils/cardTheme.ts`、`src/components/PublishModal.tsx`、`src/components/FeedView.tsx`、`src/components/DecisionButtonGroup.tsx`、`src/components/DetailModal.tsx`、`src/App.tsx`、`src/types.ts`、`src/utils/feedOrder.ts`
 - **改动摘要**：
   1. **发布器切换为 10 套固定色板**。保留随机和手选。发布页底色与卡片外缘共用同一个色值，商品背光、波浪、底部渐变和选项按钮从色板读取。发布后保存选中的色值，刷新仍可还原。已有自发帖的旧色值映射到对应色板。
   2. **详情页沿用帖子主题**。拆签卡片与详情共用配色，主题底部文字沿用白色。PK 卡片内的对比胶囊保留白底，A/B 圆标随主题变化。
-  3. **发帖后直接展示新帖**。发布成功切回首页「拆签」，按照新帖 ID 在聚合流中找到对应卡片并立即定位。主干的精选卡片、共享波浪组件和晒账单话题预填继续生效。
-  4. **验证**。生产构建通过，核对了 10 套色板和旧色值映射。合入新版主干后在浏览器验证了 PK 卡片与详情配色、同位置连续发布、从消息页发帖、晒账单话题预填与发布定位，以及刷新保色。
+  3. **新帖插在当前卡片之后并直接展示**。打开发布器时记录首页「拆签」当前卡片的 ID，从其他页面发帖时使用最后浏览的首页卡片。发布成功后将新帖紧接在该卡片后，并立即定位到新帖。例如在 `1、2、3、4、5、6` 的第 3 张发帖，发布后为 `1、2、3、X、4、5、6`。插入关系随帖子持久化，刷新后保持顺序。
+  4. **验证**。生产构建通过，核对了 10 套色板和旧色值映射。在浏览器验证了 PK 卡片与详情配色、晒账单话题预填、刷新保色，以及在信息流中间插入、连续发帖、跨页发帖和刷新保序。同步新版主干后回归了第三张卡片后的插入与定位，以及全局重置后从首张卡片发帖。
 
 ---
 
