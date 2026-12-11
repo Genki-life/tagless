@@ -90,6 +90,7 @@ export const App: React.FC = () => {
       : 'all'
   );
   const [activeCardIdx, setActiveCardIdx] = useState(urlScreen === 'party' ? 4 : 0);
+  const [feedScrollTargetId, setFeedScrollTargetId] = useState<string | null>(null);
 
   const [cards, setCards] = useState<FeedCard[]>(initial.cards);
   const [threads, setThreads] = useState<ChatThread[]>(initial.threads);
@@ -164,6 +165,7 @@ export const App: React.FC = () => {
     setAuditSession(null);
     setIsAuditPlaying(false);
     setActiveCardIdx(0);
+    setFeedScrollTargetId(null);
     setFeedFilter('audit');
     setDetailCardId(null);
     setActiveThreadId(null);
@@ -476,14 +478,16 @@ export const App: React.FC = () => {
   };
 
   const handlePublishCard = (newCard: FeedCard) => {
-    setCards((prev) => [prev[0], newCard, ...prev.slice(1)]);
+    setCards(([first, ...rest]) => (first ? [first, newCard, ...rest] : [newCard]));
     setPublishShell(null);
     setPublishTopicTag(null);
     setPublishPicker(null);
+    setActiveThreadId(null);
+    setDetailCardId(null);
     setFeedFilter('all');
     setMainTab('explore');
-    setActiveCardIdx(1);
-    showToast('已发布至推荐流首位');
+    setFeedScrollTargetId(newCard.id);
+    showToast('发布成功，已定位到新帖');
   };
 
   const handleAbortWithClarity = (savedAmount: number) => {
@@ -860,6 +864,11 @@ export const App: React.FC = () => {
                 onFilterChange={setFeedFilter}
                 activeIndex={activeCardIdx}
                 onIndexChange={setActiveCardIdx}
+                scrollTargetCardId={feedScrollTargetId}
+                onScrollTargetReached={(index) => {
+                  setActiveCardIdx(index);
+                  setFeedScrollTargetId(null);
+                }}
                 diveResult={diveResult}
                 auditSession={auditSession}
                 isAuditPlaying={isAuditPlaying}

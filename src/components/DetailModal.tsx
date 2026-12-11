@@ -12,7 +12,7 @@ import {
   BadgeCheck,
 } from 'lucide-react';
 import { CommentItem, FeedCard } from '../types';
-import { getCardWaveTheme } from '../utils/cardTheme';
+import { getPostCardWaveTheme } from '../utils/cardTheme';
 import { UserAvatar } from './UserAvatar';
 import { StickerArt } from './StickerArt';
 
@@ -46,7 +46,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   onMarkCliche,
   onChatWithAuthor,
 }) => {
-  const theme = getCardWaveTheme(card);
+  const theme = getPostCardWaveTheme(card);
+  const liquidStyle = { background: theme.liquidGradient, color: theme.liquidText };
   const [closing, setClosing] = useState(false);
   const [storyExpanded, setStoryExpanded] = useState(false);
   const [commentFilter, setCommentFilter] = useState<'all' | 'buy' | 'skip' | 'dupe'>('all');
@@ -260,7 +261,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               <path
                 d="M0 24 C 48 36, 96 38, 152 24 C 218 8, 258 30, 318 16 C 362 6, 392 14, 420 22 L 420 46 L 0 46 Z"
                 fill={theme.waveBack}
-                fillOpacity="0.86"
+                fillOpacity={theme.usesPublishedColor ? 0.85 : 0.86}
               />
             </svg>
             <svg viewBox="0 0 420 46" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-mid">
@@ -274,14 +275,14 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </svg>
           </div>
 
-          <div style={{ background: theme.liquidGradient }} className="w-full px-5 pt-4 pb-6 text-white space-y-3">
+          <div style={liquidStyle} className="w-full px-5 pt-4 pb-6 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-display text-[13px] font-bold text-white/90">@{card.author}</span>
+              <span className="font-display text-[13px] font-bold opacity-90">@{card.author}</span>
               <div className="flex items-center gap-1.5">
                 {card.price && card.price >= 500 && (
                   <button
                     onClick={() => onCallEmergency(card)}
-                    className="px-2.5 py-1 rounded-full bg-white/18 text-white text-[11px] font-semibold inline-flex items-center gap-1 active:scale-95"
+                    className="px-2.5 py-1 rounded-full bg-white/18 text-[11px] font-semibold inline-flex items-center gap-1 active:scale-95"
                   >
                     <Stethoscope className="w-3 h-3" />
                     <span>急诊</span>
@@ -289,7 +290,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 )}
                 <button
                   onClick={() => setShowUpdateInput((v) => !v)}
-                  className="px-2.5 py-1 rounded-full bg-white/18 text-white text-[11px] font-semibold active:scale-95"
+                  className="px-2.5 py-1 rounded-full bg-white/18 text-[11px] font-semibold active:scale-95"
                 >
                   补充
                 </button>
@@ -301,7 +302,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     结案
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-white text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>已结案</span>
                   </span>
@@ -310,13 +311,13 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
 
             <div>
-              <p className={`text-[14px] leading-[1.65] text-white/95 ${storyExpanded ? '' : 'line-clamp-3'}`}>
+              <p className={`text-[14px] leading-[1.65] opacity-95 ${storyExpanded ? '' : 'line-clamp-3'}`}>
                 {card.story}
               </p>
               {card.story.length > 60 && (
                 <button
                   onClick={() => setStoryExpanded((v) => !v)}
-                  className="mt-1.5 text-[12px] font-bold text-white/80 underline underline-offset-4"
+                  className="mt-1.5 text-[12px] font-bold opacity-80 underline underline-offset-4"
                 >
                   {storyExpanded ? '收起' : '展开'}
                 </button>
@@ -326,7 +327,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             {card.authorUpdates.length > 0 && storyExpanded && (
               <div className="pt-2 border-t border-white/20 space-y-1.5">
                 {card.authorUpdates.map((u) => (
-                  <p key={u.id} className="text-[13px] text-white/90 leading-relaxed">
+                  <p key={u.id} className="text-[13px] opacity-90 leading-relaxed">
                     补充：{u.text}
                   </p>
                 ))}
@@ -375,7 +376,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onSettleCard(card.id, 'regret');
                     setShowSettleSheet(false);
                   }}
-                  className="py-2 rounded-full bg-white/20 text-white text-[12px] font-bold"
+                  className="py-2 rounded-full bg-white/20 text-[12px] font-bold"
                 >
                   踩坑预警
                 </button>
@@ -430,8 +431,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   </button>
                   <button
                     onClick={handlePostComment}
-                    style={{ background: theme.liquidGradient }}
-                    className="px-4 py-1.5 rounded-full text-white text-[12px] font-bold"
+                    style={liquidStyle}
+                    className="px-4 py-1.5 rounded-full text-[12px] font-bold"
                   >
                     发布
                   </button>
@@ -536,8 +537,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
       <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-2xl px-5 py-3.5 flex items-center gap-3 z-30 shadow-[0_-8px_24px_rgba(17,19,24,0.04)]">
         <button
           onClick={() => setShowCommentForm((v) => !v)}
-          style={{ background: theme.liquidGradient }}
-          className="flex-1 h-11 rounded-full text-white font-display text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(17,19,24,0.14)] active:scale-[0.98] transition-transform"
+          style={liquidStyle}
+          className="flex-1 h-11 rounded-full font-display text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(17,19,24,0.14)] active:scale-[0.98] transition-transform"
         >
           <MessageSquarePlus className="w-4 h-4" strokeWidth={2.2} />
           <span>写理由</span>

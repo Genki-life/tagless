@@ -1,3 +1,4 @@
+import { getPublishThemeForSurface } from '../data/publishThemes';
 import { FeedCard } from '../types';
 
 export interface CardWaveTheme {
@@ -118,4 +119,27 @@ export function getCardWaveTheme(card: FeedCard): CardWaveTheme {
         btnActiveBg: '#784DF0',
       };
   }
+}
+
+export function getPostCardWaveTheme(card: FeedCard) {
+  const publishedColors = getPublishedCardColors(card);
+  return { ...getCardWaveTheme(card), liquidText: '#FFFFFF', ...publishedColors, usesPublishedColor: publishedColors !== null };
+}
+
+function getPublishedCardColors(card: FeedCard) {
+  if (!card.id.startsWith('user-card-')) return null;
+  const preset = getPublishThemeForSurface(card.surfaceColor);
+  if (!preset) return null;
+
+  return {
+    skyRadial: `radial-gradient(circle at 50% 36%, #FFFFFF 0%, ${preset.skyMid} 46%, ${preset.skyEdge} 100%) ${preset.skyEdge}`,
+    waveBack: preset.wave,
+    waveFront: preset.botDark,
+    liquidGradient: `linear-gradient(135deg, ${preset.botLight} 0%, ${preset.base} 55%, ${preset.botDark} 100%)`,
+    watermarkGradient: `linear-gradient(180deg, ${preset.botDark}3D 0%, ${preset.botDark}0A 100%)`,
+    btnTintBg: preset.skyEdge,
+    btnBorder: preset.wave,
+    btnText: preset.ink,
+    btnActiveBg: preset.botDark,
+  };
 }

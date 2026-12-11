@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { FeedCard, FeedFilter, RarityResult } from '../types';
 import { AuditMatchPeer, AuditSessionResult } from '../data/dailyAuditData';
-import { getCardWaveTheme } from '../utils/cardTheme';
+import { getPostCardWaveTheme } from '../utils/cardTheme';
 import { StickerArt } from './StickerArt';
 import { DecisionButtonGroup } from './DecisionButtonGroup';
 import { DailyAuditView, AuditLaunchAction, formatTodayDate, loadSavedProgress } from './DailyAuditView';
@@ -24,6 +24,8 @@ interface FeedViewProps {
   onFilterChange: (f: FeedFilter) => void;
   activeIndex: number;
   onIndexChange: (idx: number) => void;
+  scrollTargetCardId: string | null;
+  onScrollTargetReached: (idx: number) => void;
   diveResult: RarityResult | null;
   auditSession: AuditSessionResult | null;
   isAuditPlaying: boolean;
@@ -92,6 +94,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onFilterChange,
   activeIndex,
   onIndexChange,
+  scrollTargetCardId,
+  onScrollTargetReached,
   diveResult,
   auditSession,
   isAuditPlaying,
@@ -184,6 +188,19 @@ export const FeedView: React.FC<FeedViewProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, isImmersiveTab]);
+
+  const scrollTargetIndex = scrollTargetCardId
+    ? curatedSlots.findIndex((slot) => slot.kind === 'card' && slot.id === scrollTargetCardId)
+    : -1;
+
+  // Inserting a post can leave the active index unchanged while the browser keeps the old card anchored.
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || isImmersiveTab || scrollTargetIndex < 0 || el.clientHeight === 0) return;
+
+    el.scrollTo({ top: scrollTargetIndex * el.clientHeight, behavior: 'instant' });
+    onScrollTargetReached(scrollTargetIndex);
+  }, [isImmersiveTab, onScrollTargetReached, scrollTargetIndex]);
 
   // Smooth scroll ONLY for intentional same-tab programmatic navigation (e.g. 下一条 / 回到今日深潜)
   useEffect(() => {
@@ -753,7 +770,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
           // ---- SLOT TYPE D: Standard FeedCard (Card 2 心愿单 & Card 4 二选一 & User-Published Cards) ----
           const card = slot.card;
-          const theme = getCardWaveTheme(card);
+          const theme = getPostCardWaveTheme(card);
+          const pkBadgeStyle = { backgroundColor: theme.usesPublishedColor ? theme.btnBorder : '#DCF3E6', color: theme.btnText };
           const totalVotes = card.buyVotes + card.skipVotes;
           const buyPct = totalVotes > 0 ? Math.round((card.buyVotes / totalVotes) * 100) : 50;
           const skipPct = 100 - buyPct;
@@ -861,7 +879,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   {card.type === 'pk' && card.optionA && card.optionB && (
                     <div className="pointer-events-none absolute bottom-[14px] left-1/2 -translate-x-1/2 z-20 w-[90%] rounded-full bg-white/90 backdrop-blur-md border border-white/60 shadow-sm px-2.5 py-1.5 grid grid-cols-2 items-center">
                       <div className="flex items-center justify-center gap-1.5 pr-2 border-r border-black/[0.08] min-w-0">
-                        <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                        <span style={pkBadgeStyle} className="w-5 h-5 rounded-full font-display text-[11px] font-bold flex items-center justify-center shrink-0">
                           A
                         </span>
                         <span className="font-display text-[12px] font-bold text-[#0D0E12] truncate tabular-nums">
@@ -870,7 +888,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                       </div>
 
                       <div className="flex items-center justify-center gap-1.5 pl-2 min-w-0">
-                        <span className="w-5 h-5 rounded-full bg-[#DCF3E6] text-[#1E7A50] font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                        <span style={pkBadgeStyle} className="w-5 h-5 rounded-full font-display text-[11px] font-bold flex items-center justify-center shrink-0">
                           B
                         </span>
                         <span className="font-display text-[12px] font-bold text-[#0D0E12] truncate tabular-nums">
@@ -977,8 +995,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   </div>
 
                   <div
-                    style={{ background: theme.liquidGradient }}
-                    className="relative px-5 pt-5 pb-6 text-white space-y-2.5"
+                    style={{ background: theme.liquidGradient, color: theme.liquidText }}
+                    className="relative px-5 pt-5 pb-6 space-y-2.5"
                   >
                     {/* Hollow bubble rings */}
                     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -989,10 +1007,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     {/* STRICTLY 2-Line Editorial Caption + Pure-White Action Circle */}
                     <div className="relative flex items-center justify-between gap-3">
                       <div onClick={handlePrimaryAction} className="min-w-0 flex-1 cursor-pointer">
-                        <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] leading-tight text-white truncate">
+                        <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em] leading-tight truncate">
                           {card.title}
                         </h2>
-                        <div className="mt-1.5 font-display text-[15px] font-bold tracking-[-0.01em] tabular-nums text-white/92 truncate">
+                        <div className="mt-1.5 font-display text-[15px] font-bold tracking-[-0.01em] tabular-nums opacity-92 truncate">
                           {coreAnchorText}
                         </div>
                       </div>
@@ -1010,17 +1028,17 @@ export const FeedView: React.FC<FeedViewProps> = ({
                     {/* Live vote consensus bar ONLY after user votes */}
                     {(card.type === 'wish' || card.type === 'pk') && card.userVote && (
                       <div className="space-y-1">
-                        <div className="flex justify-between font-display text-[11px] font-bold tabular-nums text-white">
+                        <div className="flex justify-between font-display text-[11px] font-bold tabular-nums">
                           <span>
                             {card.type === 'pk' ? '选 A' : '准'} {buyPct}%
                           </span>
-                          <span className="text-white/80">
+                          <span className="opacity-80">
                             {card.type === 'pk' ? '选 B' : '拆'} {skipPct}%
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-current/25 overflow-hidden">
                           <div
-                            className="h-full bg-white rounded-full transition-all duration-500"
+                            className="h-full bg-current rounded-full transition-all duration-500"
                             style={{ width: `${buyPct}%` }}
                           />
                         </div>
@@ -1076,6 +1094,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                   variant="primary-secondary"
                   leftLabel="下一条"
                   rightLabel="同款踩坑"
+                  tintSecondary={theme.usesPublishedColor}
                   onLeftClick={() => hasNext && onIndexChange(idx + 1)}
                   onRightClick={() => onResonateReceipt(card.id)}
                 />

@@ -9,6 +9,7 @@ interface DecisionButtonGroupProps {
   onLeftClick: () => void;
   onRightClick: () => void;
   selectedSide?: 'left' | 'right' | null;
+  tintSecondary?: boolean;
 }
 
 export const DecisionButtonGroup: React.FC<DecisionButtonGroupProps> = ({
@@ -19,6 +20,7 @@ export const DecisionButtonGroup: React.FC<DecisionButtonGroupProps> = ({
   onLeftClick,
   onRightClick,
   selectedSide = null,
+  tintSecondary = false,
 }) => {
   if (variant === 'equal') {
     const leftSelected = selectedSide === 'left';
@@ -78,6 +80,11 @@ export const DecisionButtonGroup: React.FC<DecisionButtonGroupProps> = ({
     <div className="relative z-10 flex items-center gap-3 pt-3.5">
       <button
         onClick={onLeftClick}
+        style={tintSecondary ? {
+          backgroundColor: theme.btnTintBg,
+          border: `1px solid ${theme.btnBorder}`,
+          color: theme.btnText,
+        } : undefined}
         className="flex-1 h-[50px] rounded-full bg-[#F5F5F7] text-[#666666] font-display font-medium text-[15px] transition-all duration-200 active:scale-95"
       >
         {leftLabel}

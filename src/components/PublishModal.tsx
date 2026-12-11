@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ChevronLeft, Sparkles, Upload, Wand2, Shuffle, Check, AlertTriangle } from 'lucide-react';
+import { PUBLISH_THEMES } from '../data/publishThemes';
 import { FeedCard } from '../types';
 import { polishStoryDeterministic } from '../utils/scoring';
 
@@ -11,19 +12,6 @@ interface PublishModalProps {
   onPublish: (card: FeedCard) => void;
   onAbortedWithClarity: (savedAmount: number) => void;
 }
-
-const SURFACES = [
-  { name: '柔雾天蓝', hex: '#EBF0FC' },
-  { name: '柔雾薰衣草', hex: '#F2EEFA' },
-  { name: '柔雾暖米', hex: '#F6F4EF' },
-  { name: '柔雾暖杏', hex: '#FCEFE4' },
-  { name: '玫瑰雾粉', hex: '#F6E8EB' },
-  { name: '暖雾蜜桃', hex: '#F7E7DF' },
-  { name: '燕麦奶茶', hex: '#F1E6D8' },
-  { name: '奶油麦黄', hex: '#F5EDD6' },
-  { name: '暖雾橄榄', hex: '#EDF0DF' },
-  { name: '雾面陶粉', hex: '#ECE1DF' },
-];
 
 const PREVIEW_LABEL_CLASS = 'text-[11px] font-semibold text-[#646A78]';
 
@@ -49,15 +37,15 @@ export const PublishModal: React.FC<PublishModalProps> = ({
 }) => {
   const [topicTag, setTopicTag] = useState<string>(initialTopicTag || '');
   const [theme, setTheme] = useState(() => ({
-    index: Math.floor(Math.random() * SURFACES.length),
+    index: Math.floor(Math.random() * PUBLISH_THEMES.length),
     random: true,
   }));
-  const surfaceIdx = theme.index;
+  const selectedTheme = PUBLISH_THEMES[theme.index];
 
   const chooseRandomTheme = () => {
-    const advance = 1 + Math.floor(Math.random() * (SURFACES.length - 1));
+    const advance = 1 + Math.floor(Math.random() * (PUBLISH_THEMES.length - 1));
     setTheme((selected) => ({
-      index: (selected.index + advance) % SURFACES.length,
+      index: (selected.index + advance) % PUBLISH_THEMES.length,
       random: true,
     }));
   };
@@ -137,7 +125,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
           : initialShell === 'receipt'
           ? `旧账单 · ¥${numPrice.toLocaleString()}`
           : `求拆/准 · ¥${numPrice.toLocaleString()}`,
-      surfaceColor: SURFACES[surfaceIdx].hex,
+      surfaceColor: selectedTheme.skyEdge,
       stickerType: uploadedUrl
         ? 'custom'
         : initialShell === 'pk'
@@ -190,7 +178,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
 
   return (
     <div
-      style={{ backgroundColor: SURFACES[surfaceIdx].hex }}
+      style={{ backgroundColor: selectedTheme.skyEdge }}
       className="absolute inset-0 z-50 flex flex-col overflow-hidden transition-colors duration-300"
     >
       <header className="relative flex h-[64px] shrink-0 items-center justify-center px-4">
@@ -457,7 +445,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="theme-title" className={PREVIEW_LABEL_CLASS}>主题色</h2>
             <p role="status" className="text-[11px] text-[#646A78]">
-              {SURFACES[surfaceIdx].name}
+              {selectedTheme.name}
             </p>
           </div>
           <div
@@ -478,19 +466,19 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 <Shuffle className="size-[17px]" aria-hidden="true" />
               </span>
             </button>
-            {SURFACES.map((surface, index) => {
-              const selected = !theme.random && index === surfaceIdx;
+            {PUBLISH_THEMES.map((preset, index) => {
+              const selected = !theme.random && index === theme.index;
               return (
                 <button
-                  key={surface.hex}
+                  key={preset.id}
                   type="button"
-                  aria-label={surface.name}
+                  aria-label={preset.name}
                   aria-pressed={selected}
                   onClick={() => setTheme({ index, random: false })}
                   className="group/color grid size-12 shrink-0 snap-start place-items-center rounded-full outline-offset-2"
                 >
                   <span
-                    style={{ backgroundColor: surface.hex }}
+                    style={{ backgroundColor: preset.skyEdge }}
                     className={`grid size-9 shrink-0 place-items-center rounded-full transition-transform group-active/color:scale-95 sm:size-10 ${
                       selected ? 'ring-2 ring-[#111318] ring-offset-2 ring-offset-white' : 'border border-black/12 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.7)]'
                     }`}
