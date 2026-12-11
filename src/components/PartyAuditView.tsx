@@ -8,6 +8,8 @@ import {
   GripVertical,
   KeyRound,
   RotateCcw,
+  Tag,
+  User,
   UserPlus,
   Users,
   X,
@@ -65,9 +67,19 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
   const [roomCode, setRoomCode] = useState('8429');
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [seatedBotIds, setSeatedBotIds] = useState<string[]>(['bot-xiaoman', 'bot-cola']);
+  const [lobbyBubbleStep, setLobbyBubbleStep] = useState(0);
 
   // Live match state
   const [stage, setStage] = useState<PartyStage>('lobby');
+
+  // Cycle live interactive bubbles around the multiplayer terminal in lobby
+  useEffect(() => {
+    if (stage !== 'lobby') return;
+    const tid = window.setInterval(() => {
+      setLobbyBubbleStep((s) => (s + 1) % 4);
+    }, 2400);
+    return () => window.clearInterval(tid);
+  }, [stage]);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [globalTimeLeft, setGlobalTimeLeft] = useState<number>(180);
   const [roundNo, setRoundNo] = useState(0);
@@ -407,157 +419,308 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
 
   const q5CurrentPts = q5Matches.reduce((a, b) => a + b.points, 0);
 
-  return (
-    <div className="relative w-full h-full overflow-hidden select-none bg-[#3B3960]">
-      {/* L1: Full-Bleed After-Hours Pixel Appraisal Club Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="./stickers/party-boutique-bg.jpg"
-          alt="闭门买手鉴定局"
-          className="w-full h-full object-cover"
-        />
-        <div
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(24,22,46,0.28) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 76%, rgba(24,22,46,0.34) 100%)',
-          }}
-          className="absolute inset-0"
-        />
-      </div>
+  const LOBBY_BUBBLES = [
+    { who: '林小满', text: '等开局！💬' },
+    { who: '可乐加冰', text: '在挑题！🔍' },
+    { who: '陆野', text: '等拉人！👋' },
+  ];
 
-      {/* ==================== STAGE 1: PARTY LOBBY ==================== */}
+  return (
+    <div
+      className={`relative w-full h-full overflow-hidden select-none ${
+        stage === 'lobby' ? 'bg-[#FAFAFC]' : 'bg-[#3B3960]'
+      }`}
+    >
+      {/* Full-Bleed After-Hours Pixel Appraisal Club Background (Active Gameplay & Summary Only!) */}
+      {stage !== 'lobby' && (
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src="./stickers/party-boutique-bg.jpg"
+            alt="闭门买手鉴定局"
+            className="w-full h-full object-cover"
+          />
+          <div
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(24,22,46,0.28) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 76%, rgba(24,22,46,0.34) 100%)',
+            }}
+            className="absolute inset-0"
+          />
+        </div>
+      )}
+
+      {/* ==================== STAGE 1: PARTY LOBBY (Soft Apricot-Peach Big Card Layout!) ==================== */}
       {stage === 'lobby' && (
-        <div className="absolute inset-x-0 bottom-[96px] z-20 flex flex-col items-center px-5">
-          {/* Retro Multiplayer Appraisal Terminal on Indigo Table */}
-          <div className="w-[292px]">
-            {/* Upper Monitor */}
-            <div className="rounded-t-[18px] rounded-b-[6px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-2.5 shadow-[inset_0_3px_0_#FFFFFF,0_10px_24px_rgba(20,22,52,0.28)]">
-              <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5">
-                <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] py-3.5 px-3 text-center overflow-hidden crt-scanlines">
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      background: 'radial-gradient(circle at 50% 38%, rgba(125,211,252,0.18) 0%, transparent 72%)',
-                    }}
-                    className="pointer-events-none absolute inset-0"
+        <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+          {/* Rounded Big Card with Light Creamy Apricot-Peach Radial Sky */}
+          <div
+            style={{
+              background: 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #FFF4EC 52%, #FFE5D6 100%)',
+            }}
+            className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(125,72,56,0.08)] flex flex-col overflow-hidden"
+          >
+            {/* Upper Stage: z-0 'Party' Watermark -> z-10 3D Clay Console + Live Buyer Avatars & Bubbles */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-3 px-2">
+              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Party' */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage: 'linear-gradient(180deg, rgba(240,148,122,0.30) 0%, rgba(240,148,122,0.06) 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  fontSize: '108px',
+                }}
+                className="pointer-events-none absolute top-[11%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+              >
+                Party
+              </div>
+
+              {/* Surrounding Live Buyer Avatars + Dynamic Floating Bubbles (Reference-Matched Positions) */}
+              {/* Upper-Left Small Ambient Avatar: 冷面阿哲 */}
+              <div className="pointer-events-none absolute top-[30%] left-[12%] z-20">
+                <UserAvatar seed="冷面阿哲" alt="冷面阿哲" className="w-6 h-6 ring-[1.5px] ring-white shadow-xs opacity-90" />
+              </div>
+
+              {/* Mid-Left Avatar + Bubble Above: 林小满 */}
+              <div className="absolute top-[41%] left-[10px] z-20 flex flex-col items-center gap-1.5">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
+                    lobbyBubbleStep % 3 === 0
+                      ? 'bg-white border-[#F08A6E]/45 text-[#B95238] scale-105'
+                      : 'bg-white/90 border-white text-[#6A524A]'
+                  }`}
+                >
+                  {LOBBY_BUBBLES[0].text}
+                </span>
+                <div className="relative">
+                  <UserAvatar seed="林小满" alt="林小满" className="w-8 h-8 ring-2 ring-white shadow-sm" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#34A873] ring-[1.5px] ring-white" />
+                </div>
+              </div>
+
+              {/* Upper-Right Avatar + Bubble Above: 可乐加冰 */}
+              <div className="absolute top-[29%] right-[10px] z-20 flex flex-col items-center gap-1.5">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
+                    lobbyBubbleStep % 3 === 1
+                      ? 'bg-white border-[#F08A6E]/45 text-[#B95238] scale-105'
+                      : 'bg-white/90 border-white text-[#6A524A]'
+                  }`}
+                >
+                  {LOBBY_BUBBLES[1].text}
+                </span>
+                <div className="relative">
+                  <UserAvatar seed="可乐加冰" alt="可乐加冰" className="w-8 h-8 ring-2 ring-white shadow-sm" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#34A873] ring-[1.5px] ring-white" />
+                </div>
+              </div>
+
+              {/* Mid-Right Avatar + Bubble Above: 陆野 */}
+              <div className="absolute top-[55%] right-[10px] z-20 flex flex-col items-center gap-1.5">
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shadow-xs border transition-all duration-300 ${
+                    lobbyBubbleStep % 3 === 2
+                      ? 'bg-white border-[#F08A6E]/45 text-[#B95238] scale-105'
+                      : 'bg-white/90 border-white text-[#6A524A]'
+                  }`}
+                >
+                  {LOBBY_BUBBLES[2].text}
+                </span>
+                <div className="relative">
+                  <UserAvatar seed="陆野" alt="陆野" className="w-8 h-8 ring-2 ring-white shadow-sm" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#34A873] ring-[1.5px] ring-white" />
+                </div>
+              </div>
+
+              {/* Layer 2 (z-10): Center 3D Clay Cream & Peach Multiplayer Console with Live Overlays */}
+              <div className="relative z-10 flex flex-col items-center w-full">
+                <div className="relative w-[308px] max-w-[95%]">
+                  <img
+                    src="./stickers/party-crt-3d.png"
+                    alt="闭门买手鉴定局终端"
+                    className="w-full h-auto block pointer-events-none select-none drop-shadow-[0_12px_20px_rgba(145,86,66,0.16)]"
                   />
-                  <div className="relative z-10 space-y-1">
-                    <div className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-[#9AC8FF]">
+
+                  {/* Overlay 1: Top Ticket Stub Content */}
+                  <div
+                    style={{ left: '35.5%', top: '2.2%', width: '29%', height: '8.5%' }}
+                    className="pointer-events-none absolute flex flex-col items-center justify-center px-1"
+                  >
+                    <div className="font-mono text-[7px] font-black tracking-[0.06em] text-[#5C443B] leading-none">
                       TAGLESS PARTY
                     </div>
-                    <div className="font-display text-[25px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                      闭门鉴定局
+                    <div className="w-full border-t border-dashed border-[#C9B3A6]/70 my-[2px]" />
+                    <div className="flex items-center justify-center gap-2 text-[#7A5E53]">
+                      <Tag className="w-[8px] h-[8px]" />
+                      <Users className="w-[8px] h-[8px]" />
+                      <User className="w-[8px] h-[8px]" />
                     </div>
-                    <div className="text-[12px] font-semibold text-[#C7D8FF] tracking-[0.08em]">
-                      限时积分战
+                  </div>
+
+                  {/* Overlay 2: Dark Espresso CRT Screen Content */}
+                  <div
+                    style={{ left: '28%', top: '24%', width: '44%', height: '39%' }}
+                    className="pointer-events-none absolute flex flex-col items-center justify-center text-center px-1.5"
+                  >
+                    <div className="font-mono text-[13.5px] font-black tracking-[0.06em] text-[#FFF6F0] drop-shadow-[0_0_8px_rgba(255,180,145,0.55)] leading-tight whitespace-nowrap">
+                      TAGLESS PARTY
+                    </div>
+                    <div className="text-[9.5px] font-semibold text-[#F6D6C7] tracking-[0.03em] mt-1 whitespace-nowrap">
+                      闭门鉴定局 · 限时积分战
+                    </div>
+                    {mode === 'single' && (
+                      <div className="mt-1.5 px-2 py-0.5 rounded-full bg-[#F5A187]/20 border border-[#F5A187]/40 text-[8.5px] font-bold text-[#FFE3D6] whitespace-nowrap">
+                        {PARTY_SPECIALTIES[specialty].label}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Overlay 3: Slanted Recessed Keyboard Deck (Interactive Mode & Duration Pill Keys!) */}
+                  <div
+                    style={{ left: '25.2%', top: '72.4%', width: '49.6%', height: '15.2%' }}
+                    className="absolute flex flex-col justify-between gap-[3px] px-1 py-[2px]"
+                  >
+                    {/* Row 1: Mode Pill Keys */}
+                    <div className="grid grid-cols-2 gap-[4px] flex-1">
+                      {(
+                        [
+                          ['mixed', '全能混合'],
+                          ['single', '单题专场'],
+                        ] as const
+                      ).map(([k, label]) => {
+                        const active = mode === k;
+                        return (
+                          <button
+                            key={k}
+                            onClick={() => setMode(k)}
+                            className={`w-full h-full rounded-full font-display text-[9.5px] font-extrabold transition-all active:scale-95 border ${
+                              active
+                                ? 'bg-[#F5B49E] border-[#E0957D] text-[#4C2C22] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1.5px_0_#D2866E]'
+                                : 'bg-[#FCF6EE] border-[#DFCFC0] text-[#5C463E] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8] hover:bg-white'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Row 2: Duration Pill Keys */}
+                    <div className="grid grid-cols-3 gap-[4px] flex-1">
+                      {(
+                        [
+                          [90, '90秒'],
+                          [180, '3分钟'],
+                          [300, '5分钟'],
+                        ] as const
+                      ).map(([sec, label]) => {
+                        const active = durationSec === sec;
+                        return (
+                          <button
+                            key={sec}
+                            onClick={() => setDurationSec(sec)}
+                            className={`w-full h-full rounded-full font-display text-[9px] font-extrabold transition-all active:scale-95 border ${
+                              active
+                                ? 'bg-[#F5B49E] border-[#E0957D] text-[#4C2C22] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1.5px_0_#D2866E]'
+                                : 'bg-[#FCF6EE] border-[#DFCFC0] text-[#5C463E] shadow-[inset_0_1px_0_#FFFFFF,0_1.5px_0_#D8C8B8] hover:bg-white'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
+
+                {/* Compact Specialty Sub-Picker Chip Bar when 单题专场 is active */}
+                {mode === 'single' && (
+                  <div className="mt-1.5 w-full max-w-[308px] flex items-center justify-center gap-1 overflow-x-auto no-scrollbar px-1">
+                    {PARTY_SPECIALTIES.map((sp) => {
+                      const active = specialty === sp.qType;
+                      return (
+                        <button
+                          key={sp.qType}
+                          onClick={() => setSpecialty(sp.qType)}
+                          className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-bold border transition-all ${
+                            active
+                              ? 'bg-[#EC876B] border-[#EC876B] text-white shadow-2xs'
+                              : 'bg-white/85 border-[#E8C8B8] text-[#6A4F46] hover:bg-white'
+                          }`}
+                        >
+                          {sp.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Integrated Retro Console Panel (Mode & Duration Toggles inside Terminal!) */}
-            <div className="-mt-[2px] rounded-b-[14px] bg-[#EAE2D3] border-[2.5px] border-[#34385A] px-3 py-2.5 space-y-2 shadow-[inset_0_2px_0_#FAF6EE,0_10px_20px_rgba(20,22,52,0.22)]">
-              {/* Row 1: Mode Toggle */}
-              <div className="grid grid-cols-2 gap-1.5">
-                {(
-                  [
-                    ['mixed', '全能混合'],
-                    ['single', '单题专场'],
-                  ] as const
-                ).map(([k, label]) => {
-                  const active = mode === k;
-                  return (
-                    <button
-                      key={k}
-                      onClick={() => setMode(k)}
-                      className={`h-7 rounded-[7px] font-display text-[11.5px] font-extrabold border transition-all active:scale-97 ${
-                        active
-                          ? 'bg-[#5358D6] border-[#2A2E6E] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
-                          : 'bg-[#FAF6EE] border-[#34385A]/25 text-[#3C415C] hover:bg-white'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Bottom Low-Amplitude Pastel Peach-Coral Wave */}
+            <div className="relative shrink-0">
+              <svg
+                viewBox="0 0 360 32"
+                preserveAspectRatio="none"
+                className="block w-full h-[26px] -mb-[1px]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="partyPeachWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#EC876B" />
+                    <stop offset="100%" stopColor="#F5A187" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
+                  fill="#FAD0C2"
+                  fillOpacity="0.65"
+                />
+                <path
+                  d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
+                  fill="url(#partyPeachWaveGrad)"
+                />
+              </svg>
 
-              {/* Optional Specialty Sub-Picker when 单题专场 is active */}
-              {mode === 'single' && (
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-                  {PARTY_SPECIALTIES.map((sp) => {
-                    const active = specialty === sp.qType;
-                    return (
-                      <button
-                        key={sp.qType}
-                        onClick={() => setSpecialty(sp.qType)}
-                        className={`shrink-0 px-2 py-1 rounded-[6px] text-[10px] font-bold border transition-all ${
-                          active
-                            ? 'bg-[#2A2E6E] border-[#2A2E6E] text-white'
-                            : 'bg-white/80 border-[#34385A]/15 text-[#4B5068]'
-                        }`}
-                      >
-                        {sp.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Row 2: Duration Toggle */}
-              <div className="grid grid-cols-3 gap-1.5">
-                {(
-                  [
-                    [90, '90秒'],
-                    [180, '3分钟'],
-                    [300, '5分钟'],
-                  ] as const
-                ).map(([sec, label]) => {
-                  const active = durationSec === sec;
-                  return (
-                    <button
-                      key={sec}
-                      onClick={() => setDurationSec(sec)}
-                      className={`h-7 rounded-[7px] font-display text-[11.5px] font-extrabold border transition-all active:scale-97 ${
-                        active
-                          ? 'bg-[#5358D6] border-[#2A2E6E] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
-                          : 'bg-[#FAF6EE] border-[#34385A]/25 text-[#3C415C] hover:bg-white'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+              <div
+                style={{ background: 'linear-gradient(90deg, #EC876B 0%, #F5A187 100%)' }}
+                className="px-5 pt-2.5 pb-5"
+              >
+                <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
+                  闭门买手鉴定局
+                </h2>
+                <p className="mt-1 text-[13px] font-medium text-white/90 truncate">
+                  2–6人同步积分战 · 自由配置题型与时长
+                </p>
               </div>
             </div>
           </div>
 
-          {/* ONLY 「邀请开房」 Primary Pixel Button (No 在线匹配!) + Lightweight Room Code Link */}
-          <div className="mt-4 flex flex-col items-center">
-            <button
-              onClick={() => {
-                setRoomCode('8429');
-                setShowInviteModal(true);
-              }}
-              className="pixel-btn-indigo w-[224px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center gap-2"
-            >
-              <Users className="w-4 h-4" />
-              <span>邀请开房</span>
-            </button>
-
+          {/* Bottom 1:1 Dual Pill Buttons: Left 输入房号加入 + Right 邀请开房 */}
+          <div className="mt-3 flex items-center gap-3 shrink-0">
             <button
               onClick={() => {
                 setJoinCodeInput('');
                 setShowJoinModal(true);
               }}
-              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 backdrop-blur-sm border border-[#34385A]/15 text-[12px] font-semibold text-[#2E3250] hover:bg-white/90 active:scale-95 transition-all"
+              className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold inline-flex items-center justify-center gap-1.5 active:scale-97 transition-all"
             >
-              <KeyRound className="w-3.5 h-3.5 text-[#5358D6]" />
+              <KeyRound className="w-4 h-4 text-[#7C5A50]" />
               <span>输入房号加入</span>
             </button>
+            <button
+              onClick={() => {
+                setRoomCode('8429');
+                setShowInviteModal(true);
+              }}
+              className="flex-1 h-[50px] rounded-full bg-[#F08A6E] hover:bg-[#E67E61] text-white font-display text-[15px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(240,138,110,0.28)] active:scale-97 transition-all"
+            >
+              <Users className="w-4 h-4" />
+              <span>邀请开房</span>
+            </button>
           </div>
-        </div>
+        </section>
       )}
 
       {/* ==================== STAGE 2 & 3: LIVE SYNCED PARTY GAME ==================== */}

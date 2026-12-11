@@ -966,14 +966,10 @@ export const App: React.FC = () => {
                 }`}
               >
                 <nav
-                  className={`flex-1 min-w-0 h-(--dock-height) rounded-full p-1.5 ${
+                  className={`flex-1 min-w-0 h-(--dock-height) rounded-full p-1.5 lumo-dock-glass ${
                     mainTab === 'explore' && isImmersiveExploreTab && isAuditPlaying
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'
-                  } ${
-                    mainTab === 'explore' && feedFilter === 'party'
-                      ? 'bg-white/78 backdrop-blur-xl border border-white/90 shadow-sm'
-                      : 'lumo-dock-glass'
                   }`}
                 >
                   <div className="relative w-full h-full flex items-center">

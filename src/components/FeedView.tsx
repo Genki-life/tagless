@@ -181,11 +181,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   }
 
   return (
-    <div
-      className={`flex-1 relative overflow-hidden select-none ${
-        isPartyTab ? 'bg-[#3B3960]' : 'bg-[#FAFAFC]'
-      }`}
-    >
+    <div className="flex-1 relative overflow-hidden select-none bg-[#FAFAFC]">
       {/* Top Floating 6-Tab Bar (z-50; smoothly slides up & hides during active audit/party gameplay) */}
       <div
         className={`absolute top-[40px] sm:top-[44px] left-0 right-0 z-50 px-3.5 flex items-center justify-between gap-1.5 transition-all duration-300 ${
@@ -205,8 +201,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[12.5px] font-display font-semibold transition-all active:scale-95 ${
                   active
                     ? 'bg-[#0D0E12] text-white shadow-[0_4px_12px_rgba(13,14,18,0.16)]'
-                    : isPartyTab
-                    ? 'bg-white/78 backdrop-blur-xl text-[#0D0E12]/85 shadow-sm hover:text-[#0D0E12]'
                     : 'bg-white text-[#0D0E12]/80 shadow-[0_2px_8px_rgba(17,19,24,0.04)] hover:text-[#0D0E12]'
                 }`}
               >
