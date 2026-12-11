@@ -848,9 +848,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Main Foreground Content (z-10, centered tightly over lower half of 'History' — ZERO blank gap!) */}
+                  {/* Main Foreground Content (z-10, centered tightly over lower half of 'History' — ZERO redundant copy!) */}
                   <div className="relative z-10 flex-1 flex flex-col justify-center pt-5 space-y-3">
-                    {issue.participated && typeof issue.totalPoints === 'number' ? (
+                    {issue.participated && typeof issue.totalPoints === 'number' && (
                       <div className="flex items-end justify-between gap-2">
                         <div className="flex items-baseline gap-1.5">
                           <span className="font-display text-[38px] font-black text-[#5358D6] tabular-nums leading-none">
@@ -858,7 +858,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                           </span>
                           <span className="text-[12.5px] font-bold text-[#7C8099]">PTS</span>
                           <span className="ml-1.5 text-[13px] font-extrabold text-[#2E3250]">
-                            {getRankEmoji(issue.rankTitle || '')} {issue.rankTitle}
+                            {issue.rankTitle}
                           </span>
                         </div>
                         <div className="flex items-center gap-1 pb-1">
@@ -876,18 +876,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                           })}
                         </div>
                       </div>
-                    ) : (
-                      <div>
-                        <div className="font-display text-[22px] font-black text-[#2E3250] leading-tight">
-                          这期未作答
-                        </div>
-                        <div className="text-[12.5px] text-[#646A78] mt-1">
-                          5 道往期题和参考答案都可以直接看
-                        </div>
-                      </div>
                     )}
 
-                    {/* Clean Hairline-Divided 5-Question List Directly on Sky Canvas */}
+                    {/* Clean Hairline-Divided 5-Question List (Strictly Q-No + Title [+ Score]) */}
                     <div className="divide-y divide-[#5358D6]/10 border-t border-[#5358D6]/10">
                       {issue.questions.map((q) => (
                         <div
@@ -895,7 +886,6 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                           className="py-2.5 flex items-center justify-between gap-2 text-[13.5px]"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[13.5px] shrink-0">{q.icon}</span>
                             <span className="font-mono text-[11.5px] font-bold text-[#7A8099] shrink-0">
                               Q{q.qIndex + 1}
                             </span>
@@ -946,14 +936,10 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
                     className="px-5 pt-2.5 pb-5"
                   >
                     <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                      {issue.participated
-                        ? `往日验货 · ${issue.dateLabel}战绩`
-                        : `往日验货 · ${issue.dateLabel}题库`}
+                      {issue.participated ? '往日验货战绩' : '往日验货题库'}
                     </h2>
                     <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                      {issue.participated
-                        ? `${issue.participantsText} · 超过 ${issue.beatPct}% 的人`
-                        : `${issue.participantsText} · 可直接看答案`}
+                      {issue.participantsText}
                     </p>
                   </div>
                 </div>
