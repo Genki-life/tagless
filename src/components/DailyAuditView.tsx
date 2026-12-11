@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowUpRight,
   GripVertical,
   RotateCcw,
   Share2,
   X,
   CornerDownLeft,
-  HelpCircle,
   RefreshCw,
   MessageCircle,
 } from 'lucide-react';
@@ -155,7 +153,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   onResetSession,
   onNominateAnswer: _onNominateAnswer,
   onGameActiveChange,
-  onSwitchToCommunity,
+  onSwitchToCommunity: _onSwitchToCommunity,
   onChatWithPeer,
   onToast,
 }) => {
@@ -190,18 +188,19 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
   // Summary & guide drawers/modals
   const [showPeerDrawer, setShowPeerDrawer] = useState(false);
+  const [showScoreModal, setShowScoreModal] = useState(false);
   const [peerMatch, setPeerMatch] = useState<SavedPeerMatchState>(() => loadPeerMatchState(todayDate));
   const [showGuide, setShowGuide] = useState(false);
 
   const feedbackTimerRef = useRef<number | null>(null);
   const submittedForQRef = useRef<number>(-1);
 
-  // Notify parent to hide/show top & bottom floating navbars (also slide out when peer drawer is open so bottom dock never overlaps)
+  // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
   useEffect(() => {
-    const active = stage === 'playing' || stage === 'feedback' || showPeerDrawer;
+    const active = stage === 'playing' || stage === 'feedback' || showPeerDrawer || showScoreModal;
     onGameActiveChange(active);
     return () => onGameActiveChange(false);
-  }, [stage, showPeerDrawer, onGameActiveChange]);
+  }, [stage, showPeerDrawer, showScoreModal, onGameActiveChange]);
 
   // Sync savedSession if reset externally
   useEffect(() => {
@@ -496,18 +495,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     };
     setPeerMatch(freshPeer);
     persistPeerMatchState(freshPeer);
+    setShowScoreModal(false);
     onResetSession();
     startNewGame();
-  };
-
-  const handleShareInviteOrReceipt = () => {
-    if (session) {
-      handleCopyReceipt();
-    } else {
-      const invite = '来「拆签」今日验货局拆解消费溢价，看看你能拿多少分 👉 https://genki-life.github.io/tagless/';
-      navigator.clipboard?.writeText(invite).catch(() => {});
-      onToast('已复制今日验货局邀请链接');
-    }
   };
 
   const isCardMode = stage === 'idle' || stage === 'summary';
@@ -518,257 +508,195 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
         isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
       }`}
     >
-      {/* ==================== CARD MODE (IDLE & SUMMARY — Matches Community Wishlist Card UI!) ==================== */}
+      {/* ==================== CARD MODE (IDLE & SUMMARY — Clean 3/4 3D CRT Card Layout!) ==================== */}
       {isCardMode && (
         <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
-          {/* Rounded Single Card with Soft Indigo-Lavender Radial Sky */}
+          {/* Rounded Single Card with Clean Soft Indigo-Lavender Radial Sky */}
           <div
             style={{
-              background: 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #EEF1FF 52%, #DCE3FF 100%)',
+              background: 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #EEF1FF 54%, #DCE3FF 100%)',
             }}
             className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
           >
-            {/* Upper 3-Layer Z-Axis Stage (z-0 Giant 'Daily' Watermark -> z-10 Centered CRT + Receipt -> z-20 Floating Pills) */}
-            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-3">
-              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Daily' */}
+            {/* Upper Clean Stage: z-0 'Challenge' Watermark -> z-10 3D 3/4 Skeuomorphic CRT + Optional Emerging Receipt (ZERO top corner badges!) */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-4">
+              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Challenge' */}
               <div
                 aria-hidden="true"
                 style={{
-                  backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.26) 0%, rgba(83,88,214,0.03) 100%)',
+                  backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.24) 0%, rgba(83,88,214,0.03) 100%)',
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   color: 'transparent',
-                  fontSize: '108px',
+                  fontSize: '74px',
                 }}
-                className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+                className="pointer-events-none absolute top-[20%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
               >
-                Daily
+                Challenge
               </div>
 
-              {/* Layer 3 (z-20): Top-Left Pill 「每日入账」 & Top-Right Action Icons */}
-              <span className="lumo-glass-pill absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full font-display text-[12px] font-bold text-[#0D0E12]">
-                每日入账
-              </span>
-
-              <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-                {stage === 'idle' ? (
-                  <button
-                    onClick={() => setShowGuide(true)}
-                    aria-label="玩法说明"
-                    className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
-                  >
-                    <HelpCircle className="w-4 h-4" strokeWidth={2.1} />
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleResetDemo}
-                    aria-label="再玩一次（演示用）"
-                    title="再玩一次（演示用）"
-                    className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.1} />
-                  </button>
-                )}
-                <button
-                  onClick={handleShareInviteOrReceipt}
-                  aria-label="分享"
-                  className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
-                >
-                  <Share2 className="w-4 h-4" strokeWidth={2} />
-                </button>
-              </div>
-
-              {/* Layer 2 (z-10): Hero Retro CRT Computer + Emerging Thermal Receipt (Toaster-Style Composition) */}
+              {/* Layer 2 (z-10): Hero 3D Skeuomorphic 3/4-View Retro CRT Monitor */}
               <div className="relative z-10 flex flex-col items-center">
-                {/* Summary State: Compact Thermal Receipt Emerging Out of Top Slot */}
-                {stage === 'summary' && session ? (
-                  <div className="animate-receipt-print relative z-0 mb-[-8px] w-[198px] drop-shadow-[0_4px_8px_rgba(32,36,78,0.1)]">
-                    <svg
-                      viewBox="0 0 198 8"
-                      preserveAspectRatio="none"
-                      className="block w-full h-[8px] overflow-visible"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M 0.75 8 L 0.75 6.8 L 8 1.4 L 15.5 6.8 L 23 1.4 L 30.5 6.8 L 38 1.4 L 45.5 6.8 L 53 1.4 L 60.5 6.8 L 68 1.4 L 75.5 6.8 L 83 1.4 L 90.5 6.8 L 98 1.4 L 105.5 6.8 L 113 1.4 L 120.5 6.8 L 128 1.4 L 135.5 6.8 L 143 1.4 L 150.5 6.8 L 158 1.4 L 165.5 6.8 L 173 1.4 L 180.5 6.8 L 188 1.4 L 195.5 6.8 L 197.25 5.4 L 197.25 8 Z"
-                        fill="#FFFDF7"
-                      />
-                      <path
-                        d="M 0.75 8 L 0.75 6.8 L 8 1.4 L 15.5 6.8 L 23 1.4 L 30.5 6.8 L 38 1.4 L 45.5 6.8 L 53 1.4 L 60.5 6.8 L 68 1.4 L 75.5 6.8 L 83 1.4 L 90.5 6.8 L 98 1.4 L 105.5 6.8 L 113 1.4 L 120.5 6.8 L 128 1.4 L 135.5 6.8 L 143 1.4 L 150.5 6.8 L 158 1.4 L 165.5 6.8 L 173 1.4 L 180.5 6.8 L 188 1.4 L 195.5 6.8 L 197.25 5.4 L 197.25 8"
-                        fill="none"
-                        stroke="#2D3154"
-                        strokeWidth="1.4"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <div className="relative bg-[#FFFDF7] border-x-[1.4px] border-[#2D3154] px-3 pt-1.5 pb-4 space-y-1.5 overflow-hidden">
-                      <div className="flex items-center justify-between border-b border-dashed border-[#DCD7C9] pb-1">
-                        <span className="font-display text-[11.5px] font-black text-[#1A1D33]">今日验货小票</span>
-                        <span className="font-mono text-[10px] font-extrabold text-[#5358D6] tabular-nums">
-                          {session.totalPoints} PTS
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-5 gap-1">
-                        {session.results.map((r) => {
-                          const blockBg =
-                            r.points >= 85
-                              ? 'bg-[#34A873] text-white'
-                              : r.points >= 45
-                              ? 'bg-[#5358D6] text-white'
-                              : r.points >= 15
-                              ? 'bg-[#F59E0B] text-white'
-                              : 'bg-[#EBE8DF] text-[#5B5F75]';
-                          return (
-                            <div
-                              key={r.qIndex}
-                              className={`rounded-[5px] py-0.5 flex flex-col items-center justify-center leading-tight ${blockBg}`}
-                            >
-                              <span className="text-[9px] leading-none">{r.icon}</span>
-                              <span className="font-mono text-[8px] font-extrabold tabular-nums">+{r.points}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className="flex items-center justify-between text-[9.5px] font-bold text-[#555A70]">
-                        <span>{getRankEmoji(session.rankTitle)} {session.rankTitle}</span>
-                        <span className="tabular-nums">击败 {session.beatPct}%</span>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          background: 'linear-gradient(0deg, rgba(45,49,84,0.16) 0%, transparent 100%)',
-                        }}
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-4"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  /* Idle State: Subtle Blank Thermal Paper Edge Peeking Out of Top Slot */
-                  <div
-                    aria-hidden="true"
-                    className="relative z-0 mb-[-5px] w-[160px] h-[11px] rounded-t-[3px] bg-[#FFFDF7] border-x-[1.4px] border-t-[1.4px] border-[#2D3154]/55 shadow-xs"
-                  />
-                )}
-
-                {/* Retro 3D-Feel Cream & Indigo CRT Computer */}
-                <div className="relative z-10 w-[244px]">
-                  <div className="relative rounded-[18px] bg-[#F2ECE1] border-[2.2px] border-[#34385A] p-2.5 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_12px_26px_rgba(38,42,96,0.18)]">
-                    {/* Top Paper-Output Slot Slit */}
+                <div className="relative w-[262px]">
+                  {/* Completed State ONLY: Compact Thermal Receipt Emerging at 3/4 Angle Out of Top Purple Slot */}
+                  {stage === 'summary' && session && (
                     <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-[2px] left-1/2 -translate-x-1/2 w-[198px] h-[3.5px] rounded-full bg-[#262A44]"
-                    />
-                    <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
-                      <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] min-h-[124px] px-3 py-2.5 flex flex-col justify-center items-center text-center overflow-hidden crt-scanlines">
+                      style={{
+                        left: '31%',
+                        bottom: '87.5%',
+                        width: '44%',
+                        transform: 'perspective(420px) rotateY(8deg) skewY(4.5deg) rotate(3deg)',
+                        transformOrigin: 'bottom center',
+                      }}
+                      className="animate-receipt-print absolute z-20 drop-shadow-[0_4px_10px_rgba(32,36,78,0.14)]"
+                    >
+                      <svg
+                        viewBox="0 0 120 7"
+                        preserveAspectRatio="none"
+                        className="block w-full h-[6px] overflow-visible"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M 0 7 L 0 5.5 L 6 1 L 12 5.5 L 18 1 L 24 5.5 L 30 1 L 36 5.5 L 42 1 L 48 5.5 L 54 1 L 60 5.5 L 66 1 L 72 5.5 L 78 1 L 84 5.5 L 90 1 L 96 5.5 L 102 1 L 108 5.5 L 114 1 L 120 5.5 L 120 7 Z"
+                          fill="#FFFDF7"
+                        />
+                      </svg>
+                      <div className="relative bg-[#FFFDF7] border-x border-[#2D3154]/18 px-2 pt-1 pb-2.5 space-y-1 overflow-hidden">
+                        <div className="text-center font-display text-[9.5px] font-black text-[#1A1D33] border-b border-dashed border-[#DCD7C9] pb-0.5">
+                          今日验货小票
+                        </div>
+                        <div className="flex items-center justify-between font-mono text-[8.5px] font-extrabold text-[#5358D6] tabular-nums">
+                          <span>总分</span>
+                          <span>{session.totalPoints} PTS</span>
+                        </div>
+                        <div className="grid grid-cols-5 gap-0.5">
+                          {session.results.map((r) => {
+                            const dotBg =
+                              r.points >= 85
+                                ? 'bg-[#34A873]'
+                                : r.points >= 45
+                                ? 'bg-[#5358D6]'
+                                : r.points >= 15
+                                ? 'bg-[#F59E0B]'
+                                : 'bg-[#D6D8E2]';
+                            return <span key={r.qIndex} className={`h-1.5 rounded-[2px] ${dotBg}`} />;
+                          })}
+                        </div>
+                        <div className="text-center text-[7.5px] font-bold text-[#646880] tabular-nums">
+                          击败 {session.beatPct}% 买手
+                        </div>
                         <div
                           aria-hidden="true"
                           style={{
-                            background:
-                              'radial-gradient(circle at 50% 40%, rgba(114, 214, 255, 0.16) 0%, transparent 72%)',
+                            background: 'linear-gradient(0deg, rgba(45,49,84,0.18) 0%, transparent 100%)',
                           }}
-                          className="pointer-events-none absolute inset-0"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-3"
                         />
-
-                        {stage === 'summary' && session ? (
-                          <div className="relative z-10 space-y-1">
-                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
-                              {todayDate}
-                            </div>
-                            <div className="font-display text-[21px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                              今日已验货
-                            </div>
-                            <div className="text-[12px] font-bold text-[#86EFAC] tabular-nums">
-                              已入账 {session.totalPoints} PTS
-                            </div>
-                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                              {[0, 1, 2, 3, 4].map((dot) => (
-                                <span
-                                  key={dot}
-                                  className="w-2 h-1.5 rounded-full bg-[#86EFAC] shadow-[0_0_6px_rgba(134,239,172,0.85)]"
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        ) : savedProgress ? (
-                          <div className="relative z-10 space-y-1">
-                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
-                              {todayDate}
-                            </div>
-                            <div className="font-display text-[17px] font-black text-[#F2FAFF] leading-snug">
-                              验货进行中 · 第 {savedProgress.qIndex + 1}/5 题
-                            </div>
-                            <div className="text-[12px] font-bold text-[#86EFAC] tabular-nums">
-                              已入账 {savedProgress.accScore} PTS
-                            </div>
-                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                              {[0, 1, 2, 3, 4].map((dot) => {
-                                const done = dot < savedProgress.results.length;
-                                const current = dot === savedProgress.qIndex;
-                                return (
-                                  <span
-                                    key={dot}
-                                    className={`h-1.5 rounded-full ${
-                                      done
-                                        ? 'w-2 bg-[#86EFAC]'
-                                        : current
-                                        ? 'w-3 bg-[#7DD3FC]'
-                                        : 'w-1.5 bg-[#7DD3FC]/35'
-                                    }`}
-                                  />
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="relative z-10 space-y-1">
-                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
-                              {todayDate}
-                            </div>
-                            <div className="font-display text-[23px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                              今日验货
-                            </div>
-                            <div className="text-[11.5px] font-medium text-[#D6E6FF] tabular-nums">
-                              🏷️ 14,208人已入账
-                            </div>
-                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                              {[0, 1, 2, 3, 4].map((dot) => (
-                                <span
-                                  key={dot}
-                                  className={`w-1.5 h-1.5 rounded-full ${
-                                    dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Lower Floppy Drive Base */}
-                  <div className="mx-1 -mt-1 rounded-b-[11px] rounded-t-[4px] bg-[#E8E0D2] border-[2.2px] border-[#34385A] px-3 py-2 flex items-center justify-between shadow-[inset_0_2px_0_#FAF6EE]">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-3.5 h-3.5 rounded-full bg-[#D5CBB8] border-[1.4px] border-[#34385A]" />
-                      <span className="w-3 h-3 rounded-full bg-[#D5CBB8] border-[1.4px] border-[#34385A]" />
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#646AE2] border border-[#2A2E6E]" />
-                    </div>
-                    <div className="w-[92px] h-3.5 rounded-[3px] bg-[#D8CEBE] border-[1.4px] border-[#34385A] flex items-center px-1.5 gap-1.5">
-                      <div className="flex-1 h-1 bg-[#262A44] rounded-full" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#34A873]" />
-                    </div>
+                  {/* 3D Skeuomorphic 3/4-View Retro CRT Image (Blank Screen & Empty Top Slot) */}
+                  <img
+                    src="./stickers/retro-crt-3d.png"
+                    alt="复古验货终端"
+                    draggable={false}
+                    className="relative z-10 w-full h-auto block select-none pointer-events-none"
+                  />
+
+                  {/* Live Perspective-Aligned Screen Typography Overlay on Blank CRT Glass */}
+                  <div
+                    style={{
+                      left: '11%',
+                      top: '27%',
+                      width: '53%',
+                      height: '43%',
+                      transform: 'perspective(480px) rotateY(10deg) skewY(5.8deg)',
+                    }}
+                    className="absolute z-20 flex flex-col items-center justify-center text-center px-1.5 pointer-events-none"
+                  >
+                    {stage === 'summary' && session ? (
+                      <div className="space-y-1">
+                        <div className="font-mono text-[8.5px] font-bold tracking-[0.14em] text-[#9AC8FF] tabular-nums">
+                          {todayDate}
+                        </div>
+                        <div className="font-display text-[17px] font-black tracking-[0.03em] text-[#F2FAFF] drop-shadow-[0_0_8px_rgba(125,211,252,0.5)] leading-tight">
+                          今日已验货
+                        </div>
+                        <div className="text-[10.5px] font-bold text-[#86EFAC] tabular-nums">
+                          已入账 {session.totalPoints} PTS
+                        </div>
+                        <div className="flex items-center justify-center gap-1 pt-0.5">
+                          {[0, 1, 2, 3, 4].map((dot) => (
+                            <span
+                              key={dot}
+                              className="w-1.5 h-1.5 rounded-full bg-[#86EFAC] shadow-[0_0_5px_rgba(134,239,172,0.9)]"
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ) : savedProgress ? (
+                      <div className="space-y-1">
+                        <div className="font-mono text-[8.5px] font-bold tracking-[0.14em] text-[#9AC8FF] tabular-nums">
+                          {todayDate}
+                        </div>
+                        <div className="font-display text-[17px] font-black tracking-[0.03em] text-[#F2FAFF] drop-shadow-[0_0_8px_rgba(125,211,252,0.5)] leading-tight">
+                          验货进行中
+                        </div>
+                        <div className="text-[10.5px] font-bold text-[#86EFAC] tabular-nums">
+                          已入账 {savedProgress.accScore} PTS
+                        </div>
+                        <div className="flex items-center justify-center gap-1 pt-0.5">
+                          {[0, 1, 2, 3, 4].map((dot) => {
+                            const done = dot < savedProgress.results.length;
+                            const current = dot === savedProgress.qIndex;
+                            return (
+                              <span
+                                key={dot}
+                                className={`h-1.5 rounded-full ${
+                                  done
+                                    ? 'w-1.5 bg-[#86EFAC]'
+                                    : current
+                                    ? 'w-2.5 bg-[#7DD3FC]'
+                                    : 'w-1.5 bg-[#7DD3FC]/35'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
+                        <div className="font-mono text-[9px] font-bold tracking-[0.14em] text-[#9AC8FF] tabular-nums">
+                          {todayDate}
+                        </div>
+                        <div className="font-display text-[19px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_8px_rgba(125,211,252,0.5)] leading-tight">
+                          今日验货
+                        </div>
+                        <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                          {[0, 1, 2, 3, 4].map((dot) => (
+                            <span
+                              key={dot}
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Soft Ground Contact Ellipse Shadow */}
                 <div
                   aria-hidden="true"
-                  className="w-[196px] h-[14px] rounded-full bg-[#3A408C]/16 blur-[8px] mt-1.5"
+                  className="w-[216px] h-[16px] rounded-full bg-[#3A408C]/18 blur-[9px] -mt-2"
                 />
               </div>
             </div>
 
-            {/* Bottom Low-Amplitude Indigo Wave (Strictly 2 Lines + Right Circular Arrow!) */}
+            {/* Bottom Low-Amplitude Indigo Wave (Strictly 2 Lines, NO Right Arrow Icon!) */}
             <div className="relative shrink-0">
               <svg
                 viewBox="0 0 360 32"
@@ -795,45 +723,31 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
               <div
                 style={{ background: 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)' }}
-                className="px-5 pt-2.5 pb-5 flex items-center justify-between gap-3"
+                className="px-5 pt-2.5 pb-5"
               >
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
-                    {stage === 'summary' && session
-                      ? '今日验货完成 · 寻找同温层'
-                      : '今日验货局 · 拆解消费溢价'}
-                  </h2>
-                  <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
-                    {stage === 'summary' && session
-                      ? `击败今日 ${session.beatPct}% 买手`
-                      : '14,208人已入账'}
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => {
-                    if (stage === 'summary' && session) setShowPeerDrawer(true);
-                    else if (savedProgress) resumeFromCheckpoint();
-                    else startNewGame();
-                  }}
-                  aria-label={stage === 'summary' ? '寻找同温层' : '开始验货'}
-                  className="w-11 h-11 rounded-full bg-white text-[#4F54D1] shadow-[0_8px_20px_rgba(24,28,78,0.18)] flex items-center justify-center shrink-0 active:scale-95 transition-transform"
-                >
-                  <ArrowUpRight className="w-5 h-5" strokeWidth={2.4} />
-                </button>
+                <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
+                  {stage === 'summary' && session
+                    ? '今日验货完成 · 寻找同温层'
+                    : '每日5题几分钟积分战'}
+                </h2>
+                <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
+                  {stage === 'summary' && session
+                    ? `击败今日 ${session.beatPct}% 买手`
+                    : '拆解消费溢价 · 测测你的买手眼光'}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Bottom 1:1 Dual Pill Buttons (Replaces 跳过 / 去下潜!) */}
+          {/* Bottom 1:1 Dual Pill Buttons */}
           <div className="mt-3 flex items-center gap-3 shrink-0">
             {stage === 'summary' && session ? (
               <>
                 <button
-                  onClick={handleCopyReceipt}
+                  onClick={() => setShowScoreModal(true)}
                   className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  晒今日小票
+                  查看战绩
                 </button>
                 <button
                   onClick={() => setShowPeerDrawer(true)}
@@ -845,16 +759,16 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
             ) : (
               <>
                 <button
-                  onClick={onSwitchToCommunity}
+                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
                   className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  暂不参与
+                  继续验货
                 </button>
                 <button
-                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
+                  onClick={startNewGame}
                   className="flex-1 h-[50px] rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
                 >
-                  {savedProgress ? '继续验货' : '开始验货'}
+                  开始验货
                 </button>
               </>
             )}
@@ -1410,6 +1324,113 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           </div>
         );
       })()}
+
+      {/* Centered Modal: 「查看战绩」 Full Detailed Thermal Receipt + 晒今日小票 CTA */}
+      {showScoreModal && session && (
+        <div
+          onClick={() => setShowScoreModal(false)}
+          className="absolute inset-0 z-[75] bg-black/45 backdrop-blur-sm flex items-center justify-center px-5 animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[324px] flex flex-col items-center space-y-3"
+          >
+            {/* Complete Jagged Thermal Receipt */}
+            <div className="relative w-full drop-shadow-[0_18px_40px_rgba(16,18,48,0.3)]">
+              {/* Top Sawtooth Edge */}
+              <svg viewBox="0 0 324 9" preserveAspectRatio="none" className="block w-full h-[9px]" aria-hidden="true">
+                <path
+                  d="M 1 9 L 1 7.5 L 11 1.5 L 21 7.5 L 31 1.5 L 41 7.5 L 51 1.5 L 61 7.5 L 71 1.5 L 81 7.5 L 91 1.5 L 101 7.5 L 111 1.5 L 121 7.5 L 131 1.5 L 141 7.5 L 151 1.5 L 161 7.5 L 171 1.5 L 181 7.5 L 191 1.5 L 201 7.5 L 211 1.5 L 221 7.5 L 231 1.5 L 241 7.5 L 251 1.5 L 261 7.5 L 271 1.5 L 281 7.5 L 291 1.5 L 301 7.5 L 311 1.5 L 323 7.5 L 323 9 Z"
+                  fill="#FFFDF7"
+                />
+              </svg>
+
+              <div className="relative bg-[#FFFDF7] px-5 pt-4 pb-5 rounded-b-[20px] space-y-3.5">
+                {/* Close × Button */}
+                <button
+                  onClick={() => setShowScoreModal(false)}
+                  aria-label="关闭战绩小票"
+                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F3F1EA] hover:bg-[#E9E6DC] text-[#5B5F75] flex items-center justify-center active:scale-90 transition-all"
+                >
+                  <X className="w-4 h-4" strokeWidth={2.3} />
+                </button>
+
+                {/* Header: Date, Title, Big Score, Rank Badge & Beat % */}
+                <div className="text-center pb-3 border-b border-dashed border-[#DCD7C9] space-y-1">
+                  <div className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-[#646A78] tabular-nums">
+                    {todayDate}
+                  </div>
+                  <div className="font-display text-[17px] font-black text-[#0D0E12]">今日验货小票</div>
+                  <div className="pt-1 font-display text-[36px] font-black text-[#5358D6] tabular-nums leading-none">
+                    {session.totalPoints}
+                    <span className="text-[14px] font-bold text-[#8E94A4]"> PTS</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF0FF] text-[#2E4DA7] text-[12px] font-bold mt-1">
+                    <span>
+                      {getRankEmoji(session.rankTitle)} {session.rankTitle}
+                    </span>
+                    <span>·</span>
+                    <span className="tabular-nums">击败今日 {session.beatPct}% 买手</span>
+                  </div>
+                </div>
+
+                {/* 5-Question Detailed Color-Coded Breakdown */}
+                <div className="space-y-2 py-0.5">
+                  {session.results.map((r) => {
+                    const blockBg =
+                      r.points >= 85
+                        ? 'bg-[#34A873] text-white'
+                        : r.points >= 45
+                        ? 'bg-[#5358D6] text-white'
+                        : r.points >= 15
+                        ? 'bg-[#F59E0B] text-white'
+                        : 'bg-[#E5E7EB] text-[#646A78]';
+                    return (
+                      <div key={r.qIndex} className="flex items-center justify-between gap-2 text-[12.5px]">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span>{r.icon}</span>
+                          <span className="font-mono font-bold text-[#4B505E]">Q{r.qIndex + 1}</span>
+                          <span className="font-semibold text-[#0D0E12] truncate">{r.typeLabel}</span>
+                          <span className="text-[10.5px] text-[#7A8099] truncate">· {r.badge}</span>
+                        </div>
+                        <span
+                          className={`shrink-0 px-2.5 py-0.5 rounded-[6px] font-mono text-[11px] font-bold tabular-nums ${blockBg}`}
+                        >
+                          +{r.points} PTS
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Barcode Decoration */}
+                <div className="h-4 w-full flex items-stretch justify-between gap-[1.5px] opacity-65 pt-0.5">
+                  {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1, 2].map((w, i) => (
+                    <div key={i} className="bg-[#0D0E12]" style={{ flex: w }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Full-Width Solid Primary Button Directly Below Full Receipt: 晒今日小票 */}
+            <button
+              onClick={handleCopyReceipt}
+              className="w-full h-12 rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(83,88,214,0.36)] active:scale-97 transition-all"
+            >
+              <Share2 className="w-4 h-4" />
+              <span>晒今日小票</span>
+            </button>
+
+            <button
+              onClick={handleResetDemo}
+              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-white/80 hover:text-white active:scale-95"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>再玩一次（演示用）</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 5-Page Swipeable Gameplay Guide Modal */}
       {showGuide && <AuditGuideModal onClose={() => setShowGuide(false)} />}
