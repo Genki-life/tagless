@@ -969,7 +969,7 @@ export const App: React.FC = () => {
                       ? 'pointer-events-none'
                       : 'pointer-events-auto'
                   } ${
-                    mainTab === 'explore' && isImmersiveExploreTab
+                    mainTab === 'explore' && feedFilter === 'party'
                       ? 'bg-white/78 backdrop-blur-xl border border-white/90 shadow-sm'
                       : 'lumo-dock-glass'
                   }`}

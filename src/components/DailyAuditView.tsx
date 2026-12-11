@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpRight,
   GripVertical,
   RotateCcw,
   Share2,
@@ -154,7 +155,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   onResetSession,
   onNominateAnswer: _onNominateAnswer,
   onGameActiveChange,
-  onSwitchToCommunity: _onSwitchToCommunity,
+  onSwitchToCommunity,
   onChatWithPeer,
   onToast,
 }) => {
@@ -485,356 +486,482 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   const isUrgent = stage === 'playing' && timeLeft <= 5;
   const peers = session ? getAuditPeers(session) : [];
 
+  const handleResetDemo = () => {
+    const freshPeer: SavedPeerMatchState = {
+      dateKey: todayDate,
+      batchIndex: 0,
+      remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
+      shareUnlocked: false,
+      greetedPeerIds: [],
+    };
+    setPeerMatch(freshPeer);
+    persistPeerMatchState(freshPeer);
+    onResetSession();
+    startNewGame();
+  };
+
+  const handleShareInviteOrReceipt = () => {
+    if (session) {
+      handleCopyReceipt();
+    } else {
+      const invite = '来「拆签」今日验货局拆解消费溢价，看看你能拿多少分 👉 https://genki-life.github.io/tagless/';
+      navigator.clipboard?.writeText(invite).catch(() => {});
+      onToast('已复制今日验货局邀请链接');
+    }
+  };
+
+  const isCardMode = stage === 'idle' || stage === 'summary';
+
   return (
-    <div className="relative w-full h-full overflow-hidden select-none bg-[#E6E3F0]">
-      {/* L1 (z-0): Full-Bleed Pastel Pixel Boutique Scene Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="./stickers/boutique-bg.jpg"
-          alt="复古像素精品店"
-          className="w-full h-full object-cover"
-        />
-        {/* Subtle top/bottom vignette for floating frosted pill legibility */}
-        <div
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(240,238,248,0.28) 0%, rgba(255,255,255,0) 20%, rgba(255,255,255,0) 80%, rgba(236,232,244,0.34) 100%)',
-          }}
-          className="absolute inset-0"
-        />
-      </div>
-
-      {/* L2 (z-20): Retro Cream & Indigo CRT Computer Terminal on Counter */}
-      <div
-        className={`absolute inset-x-0 z-20 flex flex-col items-center px-5 transition-all duration-300 ${
-          stage === 'playing'
-            ? inputFocused
-              ? 'bottom-[-170px] opacity-40 scale-95 pointer-events-none'
-              : 'bottom-[18px]'
-            : stage === 'summary'
-            ? 'bottom-[calc(var(--dock-height)+38px)]'
-            : 'bottom-[calc(var(--dock-height)+54px)]'
-        }`}
-      >
-        {/* Persistent Compact 「今日验货小票」 Emerging Behind CRT Top Slot (82% CRT Width = 232px) */}
-        {stage === 'summary' && session && (
-          <div className="animate-receipt-print relative z-0 mb-[-8px] w-[232px] drop-shadow-[0_4px_8px_rgba(32,36,78,0.1)]">
-            {/* Top-Only Retro Inked Sawtooth Tear Edge */}
-            <svg
-              viewBox="0 0 232 9"
-              preserveAspectRatio="none"
-              className="block w-full h-[9px] overflow-visible"
-              aria-hidden="true"
-            >
-              <path
-                d="M 0.75 9 L 0.75 7.5 L 8.5 1.5 L 16.5 7.5 L 24.5 1.5 L 32.5 7.5 L 40.5 1.5 L 48.5 7.5 L 56.5 1.5 L 64.5 7.5 L 72.5 1.5 L 80.5 7.5 L 88.5 1.5 L 96.5 7.5 L 104.5 1.5 L 112.5 7.5 L 120.5 1.5 L 128.5 7.5 L 136.5 1.5 L 144.5 7.5 L 152.5 1.5 L 160.5 7.5 L 168.5 1.5 L 176.5 7.5 L 184.5 1.5 L 192.5 7.5 L 200.5 1.5 L 208.5 7.5 L 216.5 1.5 L 224.5 7.5 L 231.25 2.5 L 231.25 9 Z"
-                fill="#FFFDF7"
-              />
-              <path
-                d="M 0.75 9 L 0.75 7.5 L 8.5 1.5 L 16.5 7.5 L 24.5 1.5 L 32.5 7.5 L 40.5 1.5 L 48.5 7.5 L 56.5 1.5 L 64.5 7.5 L 72.5 1.5 L 80.5 7.5 L 88.5 1.5 L 96.5 7.5 L 104.5 1.5 L 112.5 7.5 L 120.5 1.5 L 128.5 7.5 L 136.5 1.5 L 144.5 7.5 L 152.5 1.5 L 160.5 7.5 L 168.5 1.5 L 176.5 7.5 L 184.5 1.5 L 192.5 7.5 L 200.5 1.5 L 208.5 7.5 L 216.5 1.5 L 224.5 7.5 L 231.25 2.5 L 231.25 9"
-                fill="none"
-                stroke="#2D3154"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            {/* Warm Thermal Paper Body (Flat Bottom Tucked Behind Monitor Top Bezel) */}
-            <div className="relative bg-[#FFFDF7] border-x-[1.5px] border-[#2D3154] px-3.5 pt-2 pb-5 space-y-2 overflow-hidden">
-              {/* Top Header Row: Title + Lightweight Share Pill */}
-              <div className="flex items-center justify-between gap-1.5 pb-1.5 border-b border-dashed border-[#DCD7C9]">
-                <span className="font-display text-[13px] font-black text-[#1A1D33] tracking-[0.02em] whitespace-nowrap">
-                  今日验货小票
-                </span>
-                <button
-                  onClick={handleCopyReceipt}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3EFE4] hover:bg-[#EAE4D5] border border-[#2D3154]/12 text-[#3F4361] text-[10.5px] font-bold active:scale-95 transition-all shrink-0"
-                >
-                  <Share2 className="w-2.5 h-2.5" />
-                  <span>晒小票</span>
-                </button>
-              </div>
-
-              {/* Core Score + Rank Badge */}
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="font-display text-[23px] font-black text-[#5358D6] tabular-nums leading-none whitespace-nowrap">
-                  {session.totalPoints}
-                  <span className="text-[10.5px] font-bold text-[#7C8099] ml-0.5">PTS</span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#EEF0FF] border border-[#5358D6]/15 text-[#2E4DA7] text-[10.5px] font-extrabold whitespace-nowrap shrink-0">
-                  {getRankEmoji(session.rankTitle)} {session.rankTitle}
-                </span>
-              </div>
-
-              {/* 5-Question Compact Zero-Spoiler Color Blocks */}
-              <div className="grid grid-cols-5 gap-1">
-                {session.results.map((r) => {
-                  const blockBg =
-                    r.points >= 85
-                      ? 'bg-[#34A873] text-white'
-                      : r.points >= 45
-                      ? 'bg-[#5358D6] text-white'
-                      : r.points >= 15
-                      ? 'bg-[#F59E0B] text-white'
-                      : 'bg-[#EBE8DF] text-[#5B5F75]';
-                  return (
-                    <div
-                      key={r.qIndex}
-                      className={`rounded-[6px] py-1 px-0.5 flex flex-col items-center justify-center leading-tight ${blockBg}`}
-                    >
-                      <span className="text-[10px] leading-none">{r.icon}</span>
-                      <span className="font-mono text-[8.5px] font-extrabold tabular-nums mt-0.5 whitespace-nowrap">
-                        +{r.points}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Beat Percentage */}
-              <div className="text-center text-[10.5px] font-semibold text-[#646880] tabular-nums">
-                击败今日 {session.beatPct}% 买手
-              </div>
-
-              {/* Subtle Upward Slot-Contact Shadow at Bottom Edge */}
+    <div
+      className={`relative w-full h-full overflow-hidden select-none ${
+        isCardMode ? 'bg-[#FAFAFC]' : 'bg-[#EAEBF9]'
+      }`}
+    >
+      {/* ==================== CARD MODE (IDLE & SUMMARY — Matches Community Wishlist Card UI!) ==================== */}
+      {isCardMode && (
+        <section className="h-full w-full relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+          {/* Rounded Single Card with Soft Indigo-Lavender Radial Sky */}
+          <div
+            style={{
+              background: 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #EEF1FF 52%, #DCE3FF 100%)',
+            }}
+            className="relative z-10 flex-1 rounded-[32px] ring-1 ring-white/90 shadow-[0_20px_48px_rgba(17,19,24,0.08)] flex flex-col overflow-hidden"
+          >
+            {/* Upper 3-Layer Z-Axis Stage (z-0 Giant 'Daily' Watermark -> z-10 Centered CRT + Receipt -> z-20 Floating Pills) */}
+            <div className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-end pb-3">
+              {/* Layer 1 (z-0): Giant Vertical-Gradient Background Word 'Daily' */}
               <div
                 aria-hidden="true"
                 style={{
-                  background: 'linear-gradient(0deg, rgba(45,49,84,0.16) 0%, rgba(45,49,84,0.04) 55%, transparent 100%)',
+                  backgroundImage: 'linear-gradient(180deg, rgba(83,88,214,0.26) 0%, rgba(83,88,214,0.03) 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  fontSize: '108px',
                 }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-5"
-              />
-            </div>
-          </div>
-        )}
+                className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 z-0 font-display font-extrabold tracking-[-0.03em] leading-none select-none whitespace-nowrap"
+              >
+                Daily
+              </div>
 
-        {/* CRT Monitor Shell (z-10 ABOVE Receipt Bottom Edge + Top Paper Slot Slit) */}
-        <div
-          className={`relative z-10 w-[282px] transition-all duration-300 ${
-            stage === 'feedback' && lastResult?.shake ? 'animate-shake' : ''
-          }`}
-        >
-          {/* Upper Monitor Housing */}
-          <div className="relative rounded-[18px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-3 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_10px_24px_rgba(32,36,78,0.22)]">
-            {/* Subtle Centered Paper-Output Slot Slit on Top Edge of CRT */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[2px] left-1/2 -translate-x-1/2 w-[236px] h-[3.5px] rounded-full bg-[#262A44] shadow-[inset_0_1px_1px_rgba(0,0,0,0.65)]"
-            />
-            {/* Inner Indigo Bezel */}
-            <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
-              {/* Deep Blue-Black CRT Pixel Screen */}
-              <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] min-h-[144px] px-3.5 py-3 flex flex-col justify-center items-center text-center overflow-hidden crt-scanlines">
-                {/* Subtle screen glow */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background: 'radial-gradient(circle at 50% 40%, rgba(114, 214, 255, 0.16) 0%, transparent 72%)',
-                  }}
-                  className="pointer-events-none absolute inset-0"
-                />
+              {/* Layer 3 (z-20): Top-Left Pill 「每日入账」 & Top-Right Action Icons */}
+              <span className="lumo-glass-pill absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full font-display text-[12px] font-bold text-[#0D0E12]">
+                每日入账
+              </span>
 
-                {/* Stage: IDLE (Fresh OR Checkpoint Resume) */}
-                {stage === 'idle' && (
-                  <div className="relative z-10 space-y-1.5">
-                    <div className="font-mono text-[11px] font-bold tracking-[0.18em] text-[#9AC8FF] tabular-nums">
-                      {todayDate}
-                    </div>
-                    {savedProgress ? (
-                      <>
-                        <div className="font-display text-[18px] font-black tracking-[0.02em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-snug">
-                          验货进行中 · 第 {savedProgress.qIndex + 1} / 5 题
-                        </div>
-                        <div className="text-[12.5px] font-bold text-[#86EFAC] tabular-nums">
-                          已入账 {savedProgress.accScore} PTS
-                        </div>
-                        <div className="flex items-center justify-center gap-1.5 pt-1">
-                          {[0, 1, 2, 3, 4].map((dot) => {
-                            const done = dot < savedProgress.results.length;
-                            const current = dot === savedProgress.qIndex;
-                            return (
-                              <span
-                                key={dot}
-                                className={`h-1.5 rounded-full transition-all ${
-                                  done
-                                    ? 'w-2 bg-[#86EFAC]'
-                                    : current
-                                    ? 'w-3 bg-[#7DD3FC] shadow-[0_0_6px_rgba(125,211,252,0.9)]'
-                                    : 'w-1.5 bg-[#7DD3FC]/35'
-                                }`}
-                              />
-                            );
-                          })}
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="font-display text-[26px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                          今日验货
-                        </div>
-                        <div className="text-[12px] font-medium text-[#D6E6FF] tabular-nums">
-                          🏷️ 14,208人已入账
-                        </div>
-                        <div className="flex items-center justify-center gap-1.5 pt-1">
-                          {[0, 1, 2, 3, 4].map((dot) => (
-                            <span
-                              key={dot}
-                              className={`w-1.5 h-1.5 rounded-full ${dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'}`}
-                            />
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
+              <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+                {stage === 'idle' ? (
+                  <button
+                    onClick={() => setShowGuide(true)}
+                    aria-label="玩法说明"
+                    className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
+                  >
+                    <HelpCircle className="w-4 h-4" strokeWidth={2.1} />
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleResetDemo}
+                    aria-label="再玩一次（演示用）"
+                    title="再玩一次（演示用）"
+                    className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.1} />
+                  </button>
                 )}
+                <button
+                  onClick={handleShareInviteOrReceipt}
+                  aria-label="分享"
+                  className="lumo-glass-pill w-9 h-9 rounded-full text-[#0D0E12] flex items-center justify-center active:scale-95 transition-transform"
+                >
+                  <Share2 className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </div>
 
-                {/* Stage: PLAYING (Compact Live HUD!) */}
-                {stage === 'playing' && (
-                  <div className="relative z-10 w-full space-y-2.5 text-left">
-                    <div className="flex items-center justify-between font-mono text-[11px] font-bold">
-                      <span className="text-[#93C5FD]">ITEM 0{qIndex + 1} / 05</span>
-                      <span className="text-[#86EFAC] tabular-nums">ACC: {accScore} PTS</span>
-                    </div>
-                    {/* Pixel Countdown Bar */}
-                    <div className="space-y-1">
-                      <div className="h-3 w-full rounded-[4px] bg-[#0B0F1D] border border-[#32406E] p-0.5 overflow-hidden">
-                        <div
-                          style={{ width: `${timerPct}%` }}
-                          className={`h-full rounded-[2px] transition-all duration-500 ${
-                            isUrgent ? 'bg-[#E53E70] animate-pulse' : 'bg-[#60A5FA]'
-                          }`}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between font-mono text-[10px]">
-                        <span className="text-[#9AC8FF]/80">验货终端运行中</span>
-                        <span className={`font-bold tabular-nums ${isUrgent ? 'text-[#FF6B9A]' : 'text-white'}`}>
-                          {timeLeft}s
+              {/* Layer 2 (z-10): Hero Retro CRT Computer + Emerging Thermal Receipt (Toaster-Style Composition) */}
+              <div className="relative z-10 flex flex-col items-center">
+                {/* Summary State: Compact Thermal Receipt Emerging Out of Top Slot */}
+                {stage === 'summary' && session ? (
+                  <div className="animate-receipt-print relative z-0 mb-[-8px] w-[198px] drop-shadow-[0_4px_8px_rgba(32,36,78,0.1)]">
+                    <svg
+                      viewBox="0 0 198 8"
+                      preserveAspectRatio="none"
+                      className="block w-full h-[8px] overflow-visible"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 0.75 8 L 0.75 6.8 L 8 1.4 L 15.5 6.8 L 23 1.4 L 30.5 6.8 L 38 1.4 L 45.5 6.8 L 53 1.4 L 60.5 6.8 L 68 1.4 L 75.5 6.8 L 83 1.4 L 90.5 6.8 L 98 1.4 L 105.5 6.8 L 113 1.4 L 120.5 6.8 L 128 1.4 L 135.5 6.8 L 143 1.4 L 150.5 6.8 L 158 1.4 L 165.5 6.8 L 173 1.4 L 180.5 6.8 L 188 1.4 L 195.5 6.8 L 197.25 5.4 L 197.25 8 Z"
+                        fill="#FFFDF7"
+                      />
+                      <path
+                        d="M 0.75 8 L 0.75 6.8 L 8 1.4 L 15.5 6.8 L 23 1.4 L 30.5 6.8 L 38 1.4 L 45.5 6.8 L 53 1.4 L 60.5 6.8 L 68 1.4 L 75.5 6.8 L 83 1.4 L 90.5 6.8 L 98 1.4 L 105.5 6.8 L 113 1.4 L 120.5 6.8 L 128 1.4 L 135.5 6.8 L 143 1.4 L 150.5 6.8 L 158 1.4 L 165.5 6.8 L 173 1.4 L 180.5 6.8 L 188 1.4 L 195.5 6.8 L 197.25 5.4 L 197.25 8"
+                        fill="none"
+                        stroke="#2D3154"
+                        strokeWidth="1.4"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <div className="relative bg-[#FFFDF7] border-x-[1.4px] border-[#2D3154] px-3 pt-1.5 pb-4 space-y-1.5 overflow-hidden">
+                      <div className="flex items-center justify-between border-b border-dashed border-[#DCD7C9] pb-1">
+                        <span className="font-display text-[11.5px] font-black text-[#1A1D33]">今日验货小票</span>
+                        <span className="font-mono text-[10px] font-extrabold text-[#5358D6] tabular-nums">
+                          {session.totalPoints} PTS
                         </span>
                       </div>
+                      <div className="grid grid-cols-5 gap-1">
+                        {session.results.map((r) => {
+                          const blockBg =
+                            r.points >= 85
+                              ? 'bg-[#34A873] text-white'
+                              : r.points >= 45
+                              ? 'bg-[#5358D6] text-white'
+                              : r.points >= 15
+                              ? 'bg-[#F59E0B] text-white'
+                              : 'bg-[#EBE8DF] text-[#5B5F75]';
+                          return (
+                            <div
+                              key={r.qIndex}
+                              className={`rounded-[5px] py-0.5 flex flex-col items-center justify-center leading-tight ${blockBg}`}
+                            >
+                              <span className="text-[9px] leading-none">{r.icon}</span>
+                              <span className="font-mono text-[8px] font-extrabold tabular-nums">+{r.points}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between text-[9.5px] font-bold text-[#555A70]">
+                        <span>{getRankEmoji(session.rankTitle)} {session.rankTitle}</span>
+                        <span className="tabular-nums">击败 {session.beatPct}%</span>
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          background: 'linear-gradient(0deg, rgba(45,49,84,0.16) 0%, transparent 100%)',
+                        }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-4"
+                      />
                     </div>
                   </div>
-                )}
-
-                {/* Stage: FEEDBACK (Cash-register score rollup + Quip!) */}
-                {stage === 'feedback' && lastResult && (
+                ) : (
+                  /* Idle State: Subtle Blank Thermal Paper Edge Peeking Out of Top Slot */
                   <div
-                    onClick={() => advanceAfterFeedback(results, accScore)}
-                    className="relative z-10 w-full space-y-1.5 cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between font-mono text-[10px]">
-                      <span className="px-2 py-0.5 rounded bg-[#5358D6] text-white font-bold">
-                        {lastResult.badge}
-                      </span>
-                      <span
-                        className={`font-black text-[13px] tabular-nums ${
-                          lastResult.points > 0 ? 'text-[#86EFAC]' : 'text-[#FDA4AF]'
-                        }`}
-                      >
-                        +{lastResult.points} PTS
-                      </span>
-                    </div>
-                    <div className="font-mono text-[22px] font-black text-white tabular-nums tracking-tight">
-                      ACC: {displayScore} PTS
-                    </div>
-                    <p className="text-[11px] leading-[1.45] text-[#D6E6FF] line-clamp-2">
-                      {lastResult.quip}
-                    </p>
-                    <div className="text-[9px] font-mono text-[#93C5FD]/65 pt-0.5">轻点屏幕立即下一题 ›</div>
-                  </div>
+                    aria-hidden="true"
+                    className="relative z-0 mb-[-5px] w-[160px] h-[11px] rounded-t-[3px] bg-[#FFFDF7] border-x-[1.4px] border-t-[1.4px] border-[#2D3154]/55 shadow-xs"
+                  />
                 )}
 
-                {/* Stage: SUMMARY (Persistent 「今日已验货」 CRT status) */}
-                {stage === 'summary' && session && (
-                  <div className="relative z-10 space-y-1.5">
-                    <div className="font-mono text-[10.5px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
-                      {todayDate}
-                    </div>
-                    <div className="font-display text-[22px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
-                      今日已验货
-                    </div>
-                    <div className="text-[12.5px] font-bold text-[#86EFAC] tabular-nums">
-                      已入账 {session.totalPoints} PTS
-                    </div>
-                    <div className="flex items-center justify-center gap-1.5 pt-1">
-                      {[0, 1, 2, 3, 4].map((dot) => (
-                        <span
-                          key={dot}
-                          className="w-2 h-1.5 rounded-full bg-[#86EFAC] shadow-[0_0_6px_rgba(134,239,172,0.85)]"
+                {/* Retro 3D-Feel Cream & Indigo CRT Computer */}
+                <div className="relative z-10 w-[244px]">
+                  <div className="relative rounded-[18px] bg-[#F2ECE1] border-[2.2px] border-[#34385A] p-2.5 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_12px_26px_rgba(38,42,96,0.18)]">
+                    {/* Top Paper-Output Slot Slit */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-[2px] left-1/2 -translate-x-1/2 w-[198px] h-[3.5px] rounded-full bg-[#262A44]"
+                    />
+                    <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+                      <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] min-h-[124px] px-3 py-2.5 flex flex-col justify-center items-center text-center overflow-hidden crt-scanlines">
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 50% 40%, rgba(114, 214, 255, 0.16) 0%, transparent 72%)',
+                          }}
+                          className="pointer-events-none absolute inset-0"
                         />
-                      ))}
+
+                        {stage === 'summary' && session ? (
+                          <div className="relative z-10 space-y-1">
+                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
+                              {todayDate}
+                            </div>
+                            <div className="font-display text-[21px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
+                              今日已验货
+                            </div>
+                            <div className="text-[12px] font-bold text-[#86EFAC] tabular-nums">
+                              已入账 {session.totalPoints} PTS
+                            </div>
+                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                              {[0, 1, 2, 3, 4].map((dot) => (
+                                <span
+                                  key={dot}
+                                  className="w-2 h-1.5 rounded-full bg-[#86EFAC] shadow-[0_0_6px_rgba(134,239,172,0.85)]"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ) : savedProgress ? (
+                          <div className="relative z-10 space-y-1">
+                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
+                              {todayDate}
+                            </div>
+                            <div className="font-display text-[17px] font-black text-[#F2FAFF] leading-snug">
+                              验货进行中 · 第 {savedProgress.qIndex + 1}/5 题
+                            </div>
+                            <div className="text-[12px] font-bold text-[#86EFAC] tabular-nums">
+                              已入账 {savedProgress.accScore} PTS
+                            </div>
+                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                              {[0, 1, 2, 3, 4].map((dot) => {
+                                const done = dot < savedProgress.results.length;
+                                const current = dot === savedProgress.qIndex;
+                                return (
+                                  <span
+                                    key={dot}
+                                    className={`h-1.5 rounded-full ${
+                                      done
+                                        ? 'w-2 bg-[#86EFAC]'
+                                        : current
+                                        ? 'w-3 bg-[#7DD3FC]'
+                                        : 'w-1.5 bg-[#7DD3FC]/35'
+                                    }`}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="relative z-10 space-y-1">
+                            <div className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#9AC8FF] tabular-nums">
+                              {todayDate}
+                            </div>
+                            <div className="font-display text-[23px] font-black tracking-[0.04em] text-[#F2FAFF] drop-shadow-[0_0_10px_rgba(125,211,252,0.45)] leading-tight">
+                              今日验货
+                            </div>
+                            <div className="text-[11.5px] font-medium text-[#D6E6FF] tabular-nums">
+                              🏷️ 14,208人已入账
+                            </div>
+                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                              {[0, 1, 2, 3, 4].map((dot) => (
+                                <span
+                                  key={dot}
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    dot === 0 ? 'bg-[#7DD3FC]' : 'bg-[#7DD3FC]/35'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                )}
+
+                  {/* Lower Floppy Drive Base */}
+                  <div className="mx-1 -mt-1 rounded-b-[11px] rounded-t-[4px] bg-[#E8E0D2] border-[2.2px] border-[#34385A] px-3 py-2 flex items-center justify-between shadow-[inset_0_2px_0_#FAF6EE]">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-3.5 h-3.5 rounded-full bg-[#D5CBB8] border-[1.4px] border-[#34385A]" />
+                      <span className="w-3 h-3 rounded-full bg-[#D5CBB8] border-[1.4px] border-[#34385A]" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#646AE2] border border-[#2A2E6E]" />
+                    </div>
+                    <div className="w-[92px] h-3.5 rounded-[3px] bg-[#D8CEBE] border-[1.4px] border-[#34385A] flex items-center px-1.5 gap-1.5">
+                      <div className="flex-1 h-1 bg-[#262A44] rounded-full" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#34A873]" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Soft Ground Contact Ellipse Shadow */}
+                <div
+                  aria-hidden="true"
+                  className="w-[196px] h-[14px] rounded-full bg-[#3A408C]/16 blur-[8px] mt-1.5"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Low-Amplitude Indigo Wave (Strictly 2 Lines + Right Circular Arrow!) */}
+            <div className="relative shrink-0">
+              <svg
+                viewBox="0 0 360 32"
+                preserveAspectRatio="none"
+                className="block w-full h-[26px] -mb-[1px]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="dailyAuditWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#4F54D1" />
+                    <stop offset="100%" stopColor="#6369E6" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,18 C65,4 135,28 215,12 C275,0 325,18 360,10 L360,32 L0,32 Z"
+                  fill="#B8C2F8"
+                  fillOpacity="0.6"
+                />
+                <path
+                  d="M0,20 C80,30 155,6 245,18 C295,24 335,12 360,16 L360,32 L0,32 Z"
+                  fill="url(#dailyAuditWaveGrad)"
+                />
+              </svg>
+
+              <div
+                style={{ background: 'linear-gradient(90deg, #4F54D1 0%, #6369E6 100%)' }}
+                className="px-5 pt-2.5 pb-5 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display text-[19px] font-black text-white tracking-[-0.015em] truncate">
+                    {stage === 'summary' && session
+                      ? '今日验货完成 · 寻找同温层'
+                      : '今日验货局 · 拆解消费溢价'}
+                  </h2>
+                  <p className="mt-1 text-[13px] font-medium text-white/85 tabular-nums truncate">
+                    {stage === 'summary' && session
+                      ? `击败今日 ${session.beatPct}% 买手`
+                      : '14,208人已入账'}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    if (stage === 'summary' && session) setShowPeerDrawer(true);
+                    else if (savedProgress) resumeFromCheckpoint();
+                    else startNewGame();
+                  }}
+                  aria-label={stage === 'summary' ? '寻找同温层' : '开始验货'}
+                  className="w-11 h-11 rounded-full bg-white text-[#4F54D1] shadow-[0_8px_20px_rgba(24,28,78,0.18)] flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+                >
+                  <ArrowUpRight className="w-5 h-5" strokeWidth={2.4} />
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Lower Retro Floppy Drive Base */}
-          <div className="mx-1 -mt-1 rounded-b-[12px] rounded-t-[4px] bg-[#E8E0D2] border-[2.5px] border-[#34385A] px-3.5 py-2.5 flex items-center justify-between shadow-[inset_0_2px_0_#FAF6EE,0_8px_16px_rgba(32,36,78,0.18)]">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
-              <span className="w-3.5 h-3.5 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
-              <span className="w-2.5 h-2.5 rounded-[3px] bg-[#646AE2] border border-[#2A2E6E]" />
-            </div>
-            {/* Floppy Drive Slot */}
-            <div className="w-[106px] h-4 rounded-[3px] bg-[#D8CEBE] border-[1.5px] border-[#34385A] flex items-center px-1.5 gap-1.5">
-              <div className="flex-1 h-1 bg-[#262A44] rounded-full" />
-              <span className="w-2 h-2 rounded-full bg-[#34A873]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Main Pixel 3D Tactile Button Below CRT (Visible in idle & summary!) */}
-        {(stage === 'idle' || stage === 'summary') && (
-          <div className="mt-4 flex flex-col items-center">
+          {/* Bottom 1:1 Dual Pill Buttons (Replaces 跳过 / 去下潜!) */}
+          <div className="mt-3 flex items-center gap-3 shrink-0">
             {stage === 'summary' && session ? (
               <>
                 <button
-                  onClick={() => setShowPeerDrawer(true)}
-                  className="pixel-btn-indigo w-[216px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
+                  onClick={handleCopyReceipt}
+                  className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  寻找同温层
+                  晒今日小票
                 </button>
                 <button
-                  onClick={() => {
-                    const freshPeer: SavedPeerMatchState = {
-                      dateKey: todayDate,
-                      batchIndex: 0,
-                      remainingRefreshes: MAX_DAILY_PEER_REFRESHES,
-                      shareUnlocked: false,
-                      greetedPeerIds: [],
-                    };
-                    setPeerMatch(freshPeer);
-                    persistPeerMatchState(freshPeer);
-                    onResetSession();
-                    startNewGame();
-                  }}
-                  className="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/45 backdrop-blur-xs text-[11.5px] font-medium text-[#5B5675] hover:text-[#1E2235] active:scale-95 transition-all"
+                  onClick={() => setShowPeerDrawer(true)}
+                  className="flex-1 h-[50px] rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>再玩一次（演示用）</span>
+                  寻找同温层
                 </button>
               </>
             ) : (
               <>
                 <button
-                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
-                  className="pixel-btn-indigo w-[210px] h-[52px] rounded-[12px] text-white font-display text-[17px] font-extrabold tracking-[0.06em] flex items-center justify-center"
+                  onClick={onSwitchToCommunity}
+                  className="flex-1 h-[50px] rounded-full bg-[#ECECE8] hover:bg-[#E4E4DF] text-[#2E313B] font-display text-[15px] font-bold active:scale-97 transition-all"
                 >
-                  {savedProgress ? '继续验货' : '开始验货'}
+                  暂不参与
                 </button>
                 <button
-                  onClick={() => setShowGuide(true)}
-                  className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm border border-[#34385A]/15 text-[12.5px] font-semibold text-[#464259] hover:bg-white/75 active:scale-95 transition-all"
+                  onClick={savedProgress ? resumeFromCheckpoint : startNewGame}
+                  className="flex-1 h-[50px] rounded-full bg-[#5358D6] hover:bg-[#484DC6] text-white font-display text-[15px] font-bold shadow-[0_10px_22px_rgba(83,88,214,0.28)] active:scale-97 transition-all"
                 >
-                  <HelpCircle className="w-[14px] h-[14px] text-[#5B5675]" strokeWidth={2.2} />
-                  <span>玩法说明</span>
+                  {savedProgress ? '继续验货' : '开始验货'}
                 </button>
               </>
             )}
           </div>
-        )}
-      </div>
+        </section>
+      )}
+
+      {/* ==================== ACTIVE GAMEPLAY MODE (PLAYING & FEEDBACK — Full-Screen Focused Quiz + CRT HUD) ==================== */}
+      {!isCardMode && (
+        <>
+          <div
+            aria-hidden="true"
+            style={{
+              background: 'radial-gradient(circle at 50% 24%, #F8F9FF 0%, #E8ECFD 58%, #D8DFFA 100%)',
+            }}
+            className="absolute inset-0 z-0 pointer-events-none"
+          />
+
+          {/* Lower CRT HUD / Cash-Register Feedback Terminal */}
+          <div
+            className={`absolute inset-x-0 z-20 flex flex-col items-center px-5 transition-all duration-300 ${
+              stage === 'playing'
+                ? inputFocused
+                  ? 'bottom-[-170px] opacity-40 scale-95 pointer-events-none'
+                  : 'bottom-[18px]'
+                : 'bottom-[calc(50%-110px)]'
+            }`}
+          >
+            <div
+              className={`relative z-10 w-[282px] transition-all duration-300 ${
+                stage === 'feedback' && lastResult?.shake ? 'animate-shake' : ''
+              }`}
+            >
+              <div className="relative rounded-[18px] bg-[#F2ECE1] border-[2.5px] border-[#34385A] p-3 shadow-[inset_0_3px_0_#FFFFFF,inset_0_-4px_0_#D8CEBE,0_10px_24px_rgba(32,36,78,0.2)]">
+                <div className="rounded-[12px] bg-[#646AE2] border-[2px] border-[#2A2E6E] p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]">
+                  <div className="relative rounded-[8px] bg-[#141A2E] border border-[#2C365E] min-h-[144px] px-3.5 py-3 flex flex-col justify-center items-center text-center overflow-hidden crt-scanlines">
+                    {/* Stage: PLAYING (Compact Live HUD!) */}
+                    {stage === 'playing' && (
+                      <div className="relative z-10 w-full space-y-2.5 text-left">
+                        <div className="flex items-center justify-between font-mono text-[11px] font-bold">
+                          <span className="text-[#93C5FD]">ITEM 0{qIndex + 1} / 05</span>
+                          <span className="text-[#86EFAC] tabular-nums">ACC: {accScore} PTS</span>
+                        </div>
+                        <div className="space-y-1">
+                          <div className="h-3 w-full rounded-[4px] bg-[#0B0F1D] border border-[#32406E] p-0.5 overflow-hidden">
+                            <div
+                              style={{ width: `${timerPct}%` }}
+                              className={`h-full rounded-[2px] transition-all duration-500 ${
+                                isUrgent ? 'bg-[#E53E70] animate-pulse' : 'bg-[#60A5FA]'
+                              }`}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between font-mono text-[10px]">
+                            <span className="text-[#9AC8FF]/80">验货终端运行中</span>
+                            <span className={`font-bold tabular-nums ${isUrgent ? 'text-[#FF6B9A]' : 'text-white'}`}>
+                              {timeLeft}s
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Stage: FEEDBACK (Cash-register score rollup + Quip!) */}
+                    {stage === 'feedback' && lastResult && (
+                      <div
+                        onClick={() => advanceAfterFeedback(results, accScore)}
+                        className="relative z-10 w-full space-y-1.5 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between font-mono text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-[#5358D6] text-white font-bold">
+                            {lastResult.badge}
+                          </span>
+                          <span
+                            className={`font-black text-[13px] tabular-nums ${
+                              lastResult.points > 0 ? 'text-[#86EFAC]' : 'text-[#FDA4AF]'
+                            }`}
+                          >
+                            +{lastResult.points} PTS
+                          </span>
+                        </div>
+                        <div className="font-mono text-[22px] font-black text-white tabular-nums tracking-tight">
+                          ACC: {displayScore} PTS
+                        </div>
+                        <p className="text-[11px] leading-[1.45] text-[#D6E6FF] line-clamp-2">
+                          {lastResult.quip}
+                        </p>
+                        <div className="text-[9px] font-mono text-[#93C5FD]/65 pt-0.5">轻点屏幕立即下一题 ›</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="mx-1 -mt-1 rounded-b-[12px] rounded-t-[4px] bg-[#E8E0D2] border-[2.5px] border-[#34385A] px-3.5 py-2.5 flex items-center justify-between shadow-[inset_0_2px_0_#FAF6EE,0_8px_16px_rgba(32,36,78,0.16)]">
+                <div className="flex items-center gap-2">
+                  <span className="w-4 h-4 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#D5CBB8] border-[1.5px] border-[#34385A]" />
+                  <span className="w-2.5 h-2.5 rounded-[3px] bg-[#646AE2] border border-[#2A2E6E]" />
+                </div>
+                <div className="w-[106px] h-4 rounded-[3px] bg-[#D8CEBE] border-[1.5px] border-[#34385A] flex items-center px-1.5 gap-1.5">
+                  <div className="flex-1 h-1 bg-[#262A44] rounded-full" />
+                  <span className="w-2 h-2 rounded-full bg-[#34A873]" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Top-Left Exit Pill + Compact Progress/Timer Strip during Playing (Cleanly below iOS Status Bar) */}
       {stage === 'playing' && (
