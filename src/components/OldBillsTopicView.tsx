@@ -27,7 +27,7 @@ export interface BillTopicItem {
   entries: BillEntryComment[];
 }
 
-const EDITOR_BILL_TOPICS: BillTopicItem[] = [
+export const EDITOR_BILL_TOPICS: BillTopicItem[] = [
   {
     id: 'topic-upcycle-tax',
     topicTitle: '晒出你在经济上行期购买的智商税宝贝',
@@ -161,11 +161,15 @@ const BARCODE_WIDTHS = [2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1,
 interface OldBillsTopicViewProps {
   onOpenReceiptPublisher: (topicTag: string) => void;
   onDetailOpenChange?: (open: boolean) => void;
+  autoOpenTopicId?: string | null;
+  onConsumeAutoOpenTopic?: () => void;
 }
 
 export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
   onOpenReceiptPublisher,
   onDetailOpenChange,
+  autoOpenTopicId,
+  onConsumeAutoOpenTopic,
 }) => {
   const [activeDetail, setActiveDetail] = useState<BillTopicItem | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -176,6 +180,16 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
       onDetailOpenChange?.(false);
     };
   }, [onDetailOpenChange]);
+
+  useEffect(() => {
+    if (!autoOpenTopicId) return;
+    const topic = EDITOR_BILL_TOPICS.find((t) => t.id === autoOpenTopicId);
+    if (topic) {
+      openDetail(topic);
+    }
+    onConsumeAutoOpenTopic?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpenTopicId]);
 
   const openDetail = (topic: BillTopicItem) => {
     setIsClosing(false);

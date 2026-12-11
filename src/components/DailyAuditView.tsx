@@ -31,8 +31,12 @@ import {
   scoreQ4,
 } from '../data/dailyAuditData';
 
+export type AuditLaunchAction = 'play' | 'receipt' | 'peer';
+
 interface DailyAuditViewProps {
   savedSession: AuditSessionResult | null;
+  launchAction?: AuditLaunchAction | null;
+  onConsumeLaunchAction?: () => void;
   onCompleteSession: (session: AuditSessionResult) => void;
   onResetSession: () => void;
   onNominateAnswer: (qIndex: number, answerText: string) => void;
@@ -106,7 +110,7 @@ function persistPeerMatchState(state: SavedPeerMatchState) {
   }
 }
 
-interface SavedAuditProgress {
+export interface SavedAuditProgress {
   dateKey: string;
   qIndex: number;
   timeLeft: number;
@@ -118,7 +122,7 @@ interface SavedAuditProgress {
   q5Matches: { canonical: string; points: 10 | 20 }[];
 }
 
-function formatTodayDate(): string {
+export function formatTodayDate(): string {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -126,7 +130,7 @@ function formatTodayDate(): string {
   return `${y}.${m}.${d}`;
 }
 
-function loadSavedProgress(todayDate: string): SavedAuditProgress | null {
+export function loadSavedProgress(todayDate: string): SavedAuditProgress | null {
   try {
     const raw = localStorage.getItem(AUDIT_PROGRESS_STORAGE_KEY);
     if (!raw) return null;
@@ -153,6 +157,8 @@ function persistProgress(progress: SavedAuditProgress | null) {
 
 export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   savedSession,
+  launchAction,
+  onConsumeLaunchAction,
   onCompleteSession,
   onResetSession,
   onNominateAnswer: _onNominateAnswer,
@@ -212,6 +218,24 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
     onGameActiveChange(active);
     return () => onGameActiveChange(false);
   }, [stage, showPeerDrawer, showScoreModal, activePastIssue, onGameActiveChange]);
+
+  // Auto-launch requested action when jumped from 「拆签」 main feed Card 1
+  useEffect(() => {
+    if (!launchAction) return;
+    if (launchAction === 'play') {
+      if (savedProgress) {
+        resumeFromCheckpoint();
+      } else {
+        startNewGame();
+      }
+    } else if (launchAction === 'receipt') {
+      setShowScoreModal(true);
+    } else if (launchAction === 'peer') {
+      setShowPeerDrawer(true);
+    }
+    onConsumeLaunchAction?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [launchAction]);
 
   // Sync savedSession if reset externally
   useEffect(() => {

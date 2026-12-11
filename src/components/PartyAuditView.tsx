@@ -38,6 +38,8 @@ import { UserAvatar } from './UserAvatar';
 interface PartyAuditViewProps {
   myName: string;
   myAvatarSeed: string;
+  autoJoinRoomId?: string | null;
+  onConsumeAutoJoinRoom?: () => void;
   onGameActiveChange: (isFullscreenPlaying: boolean) => void;
   onAddFriendFromParty: (player: { name: string; avatarSeed: string; highlightTag: string; score: number; roomCode: string }) => void;
   onToast: (msg: string) => void;
@@ -55,6 +57,8 @@ function formatClock(sec: number): string {
 export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
   myName,
   myAvatarSeed,
+  autoJoinRoomId,
+  onConsumeAutoJoinRoom,
   onGameActiveChange,
   onAddFriendFromParty,
   onToast,
@@ -118,6 +122,23 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
     onGameActiveChange(active);
     return () => onGameActiveChange(false);
   }, [stage, showInviteModal, showJoinModal, onGameActiveChange]);
+
+  useEffect(() => {
+    if (!autoJoinRoomId) return;
+    const room = WAITING_PARTY_ROOMS.find((r) => r.id === autoJoinRoomId);
+    if (room) {
+      setJoinedWaitingRoom(room);
+      setRoomCode(room.code);
+      setMode(room.mode);
+      setSpecialty(room.specialty);
+      setDurationSec(room.durationSec);
+      setSeatedBotIds(room.botIds);
+      setShowInviteModal(true);
+      onToast(`已加入房间 #${room.code}（${room.modeLabel} · ${room.durationLabel}）`);
+    }
+    onConsumeAutoJoinRoom?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoJoinRoomId]);
 
   const sortedPlayers = useMemo(
     () => [...players].sort((a, b) => b.score - a.score || (a.isMe ? -1 : 1)),
