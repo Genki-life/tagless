@@ -134,7 +134,7 @@ export function PostCommentBar({ open, replyTarget, onOpenChange, watched, watch
         className="absolute inset-x-0 bottom-[var(--keyboard-inset,0px)] max-h-[calc(100%-var(--keyboard-inset,0px))] overflow-y-auto rounded-t-[22px] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(17,19,24,0.08)]">
         <textarea ref={input} rows={2} value={content} aria-label="评论内容" placeholder={replyTarget ? `回复 @${replyTarget.author}…` : "评一句…"} enterKeyHint="send"
           onChange={e => setContent(e.target.value)}
-          className="block w-full resize-none rounded-[16px] bg-[#F5F5F7] px-3.5 py-3 text-[16px] leading-snug outline-none" />
+          className="block h-[calc(2lh+1.5rem)] w-full resize-none overflow-y-auto overscroll-y-contain rounded-[16px] bg-[#F5F5F7] px-3.5 py-3 text-[16px] leading-snug outline-none" />
         {!replyTarget && stance === 'dupe' && <div className="mt-2 flex gap-2">
           <input value={dupeName} onChange={e => setDupeName(e.target.value)} aria-label="平替名" placeholder="平替名"
             className="min-w-0 flex-1 rounded-xl bg-[#F5F5F7] px-3 py-2 text-[16px]" />
@@ -157,6 +157,7 @@ export function PostCommentBar({ open, replyTarget, onOpenChange, watched, watch
           </div>
         </div>
       </form>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--keyboard-inset,0px)] bg-white" />
     </div>
   );
 }
