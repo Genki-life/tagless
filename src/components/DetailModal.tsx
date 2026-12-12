@@ -1,19 +1,17 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ChevronLeft,
-  MessageSquarePlus,
+  MessageCircleMore,
   Users,
   Stethoscope,
-  ThumbsUp,
-  Award,
-  Flag,
-  MessageCircle,
   CheckCircle2,
-  BadgeCheck,
 } from 'lucide-react';
-import { CommentItem, FeedCard } from '../types';
+import { CommentReplyTarget, FeedCard } from '../types';
 import { getPostCardWaveTheme } from '../utils/cardTheme';
-import { UserAvatar } from './UserAvatar';
+import { CommentThread } from './CommentThread';
+import { commentCount } from '../utils/comments';
+import { flushSync } from 'react-dom';
+import { PostCommentBar, type CommentDraft } from './PostCommentBar';
 import { StickerArt } from './StickerArt';
 
 interface DetailModalProps {
@@ -21,16 +19,11 @@ interface DetailModalProps {
   onClose: () => void;
   onOpenGroup: (groupId?: string) => void;
   onCallEmergency: (card: FeedCard) => void;
-  onAddComment: (
-    cardId: string,
-    payload: { stance: 'buy' | 'skip' | 'dupe'; content: string; dupeName?: string; dupePrice?: number }
-  ) => void;
+  onToggleWatch: () => void;
+  onAddComment: (cardId: string, payload: CommentDraft, target?: CommentReplyTarget) => void;
   onAddAuthorUpdate: (cardId: string, text: string) => void;
   onSettleCard: (cardId: string, outcome: 'saved' | 'bought_happy' | 'regret') => void;
-  onLikeComment: (cardId: string, commentId: string) => void;
-  onAwardGodAdvice: (cardId: string, commentId: string) => void;
-  onMarkCliche: (cardId: string, commentId: string) => void;
-  onChatWithAuthor: (comment: CommentItem, cardTitle: string) => void;
+  onLikeComment: (cardId: string, rootId: string, replyId?: string) => void;
 }
 
 export const DetailModal: React.FC<DetailModalProps> = ({
@@ -39,12 +32,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   onOpenGroup,
   onCallEmergency,
   onAddComment,
+  onToggleWatch,
   onAddAuthorUpdate,
   onSettleCard,
   onLikeComment,
-  onAwardGodAdvice,
-  onMarkCliche,
-  onChatWithAuthor,
 }) => {
   const theme = getPostCardWaveTheme(card);
   const liquidStyle = { background: theme.liquidGradient, color: theme.liquidText };
@@ -52,10 +43,13 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   const [storyExpanded, setStoryExpanded] = useState(false);
   const [commentFilter, setCommentFilter] = useState<'all' | 'buy' | 'skip' | 'dupe'>('all');
   const [showCommentForm, setShowCommentForm] = useState(false);
-  const [stance, setStance] = useState<'buy' | 'skip' | 'dupe'>('skip');
-  const [commentText, setCommentText] = useState('');
-  const [dupeName, setDupeName] = useState('');
-  const [dupePrice, setDupePrice] = useState('');
+  const [replyTarget, setReplyTarget] = useState<CommentReplyTarget>();
+  const commentsSection = useRef<HTMLDivElement>(null);
+  // Commit the composer during the tap so iOS can focus its textarea and show the keyboard.
+  const openComposer = (target?: CommentReplyTarget) => flushSync(() => {
+    setReplyTarget(target);
+    setShowCommentForm(true);
+  });
 
   const [showUpdateInput, setShowUpdateInput] = useState(false);
   const [updateText, setUpdateText] = useState('');
@@ -78,18 +72,11 @@ export const DetailModal: React.FC<DetailModalProps> = ({
     }, 330);
   };
 
-  const handlePostComment = () => {
-    if (!commentText.trim()) return;
-    onAddComment(card.id, {
-      stance,
-      content: commentText.trim(),
-      dupeName: stance === 'dupe' ? dupeName.trim() || undefined : undefined,
-      dupePrice: stance === 'dupe' && dupePrice ? Number(dupePrice) : undefined,
-    });
-    setCommentText('');
-    setDupeName('');
-    setDupePrice('');
-    setShowCommentForm(false);
+  const handlePostComment = (draft: CommentDraft) => {
+    onAddComment(card.id, draft, replyTarget);
+    if (replyTarget) return;
+    setCommentFilter('all');
+    requestAnimationFrame(() => commentsSection.current?.scrollIntoView({ block: 'start' }));
   };
 
   const handleAddUpdate = () => {
@@ -102,7 +89,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   return (
     <div
       style={{ background: theme.skyRadial }}
-      className={`absolute inset-0 z-40 flex flex-col overflow-hidden ${
+      className={`post-detail absolute inset-0 z-40 flex flex-col overflow-hidden ${
         closing ? 'animate-lumo-backdrop-out pointer-events-none' : 'animate-lumo-backdrop'
       }`}
     >
@@ -127,16 +114,16 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         >
           <Users className="w-4 h-4" strokeWidth={2.1} />
           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0D0E12] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-            {card.comments.length}
+            {commentCount(card.comments)}
           </span>
         </button>
       </div>
 
       {/* Scrollable Two-Part Layout: Airy Light Top Half -> Full-Bleed Wave Story -> Pure-White Clean Comments */}
-      <div className="flex-1 overflow-y-auto no-scrollbar pb-24">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-none no-scrollbar">
         {/* Top Title Row — Directly on Light Gradient, ZERO outer box! */}
-        <div className="px-5 pt-4 pb-1 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-display font-bold tracking-[0.08em] uppercase text-[#646A78]">
+        <div className="shrink-0 px-5 pt-4 pb-1 space-y-1">
+          <div className="flex items-center justify-between detail-label font-display font-bold tracking-[0.08em] uppercase text-[#646A78]">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.waveFront }} />
               <span>{card.category}</span>
@@ -144,11 +131,11 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             {card.price && <span>预算</span>}
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <h1 className="font-display text-[23px] font-black tracking-[-0.025em] text-[#0D0E12] leading-tight truncate">
+            <h1 className="font-display detail-title font-black tracking-[-0.025em] text-[#0D0E12] leading-tight truncate">
               {card.title}
             </h1>
             {card.price && (
-              <span className="shrink-0 font-display text-[24px] font-black tracking-[-0.02em] text-[#0D0E12] tabular-nums">
+              <span className="shrink-0 font-display detail-price font-black tracking-[-0.02em] text-[#0D0E12] tabular-nums">
                 ¥{card.price.toLocaleString()}
               </span>
             )}
@@ -156,7 +143,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         </div>
 
         {/* Middle Hero Visual + Floating Left Specs + Floating Right Gauge (ZERO white box!) */}
-        <div className="relative h-[220px] px-5 flex items-center justify-between overflow-visible -mb-7">
+        <div className="relative h-[220px] shrink-0 px-5 flex items-center justify-between overflow-x-clip -mb-7">
           {/* Fully-Visible Colored Gradient Watermark Typography */}
           <div
             aria-hidden="true"
@@ -181,21 +168,21 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             }`}
           >
             <div>
-              <div className="text-[11px] font-medium text-[#646A78]">剩余</div>
+              <div className="detail-label font-medium text-[#646A78]">剩余</div>
               <div className="font-display text-[15px] font-extrabold text-[#0D0E12] tabular-nums leading-tight">
                 {card.timeLeft ? card.timeLeft.replace('剩 ', '').replace('截止', '') : '进行中'}
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-medium text-[#646A78]">参与</div>
+              <div className="detail-label font-medium text-[#646A78]">参与</div>
               <div className="font-display text-[15px] font-extrabold text-[#0D0E12] tabular-nums leading-tight">
                 {totalVotes > 0 ? `${totalVotes}人` : '1.4万人'}
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-medium text-[#646A78]">理由</div>
+              <div className="detail-label font-medium text-[#646A78]">理由</div>
               <div className="font-display text-[15px] font-extrabold text-[#0D0E12] tabular-nums leading-tight">
-                {card.comments.length}条
+                {commentCount(card.comments)}条
               </div>
             </div>
           </div>
@@ -250,12 +237,12 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             <div className="font-display text-[14px] font-black text-[#0D0E12] tabular-nums mt-1">
               {totalVotes > 0 ? `${skipPct}%` : '高热'}
             </div>
-            <div className="text-[11px] font-medium text-[#646A78]">劝退率</div>
+            <div className="detail-label font-medium text-[#646A78]">劝退率</div>
           </div>
         </div>
 
         {/* Full-Bleed Primary-Color Wave Section (Carries Author Story with line-clamp-3) */}
-        <div className={`relative z-[18] ${closing ? 'animate-lumo-wave-out' : 'animate-lumo-wave-rise'}`}>
+        <div className={`relative z-[18] flex grow shrink-0 flex-col overflow-x-clip [--comment-radius:28px] ${closing ? 'animate-lumo-wave-out' : 'animate-lumo-wave-rise'}`}>
           <div className="pointer-events-none relative h-[42px] w-[112%] -ml-[6%] -mb-[1px]" aria-hidden="true">
             <svg viewBox="0 0 420 46" preserveAspectRatio="none" className="absolute inset-0 w-full h-full animate-wave-slow">
               <path
@@ -275,14 +262,14 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </svg>
           </div>
 
-          <div style={liquidStyle} className="w-full px-5 pt-4 pb-6 space-y-3">
+          <div style={liquidStyle} className="w-full px-5 pt-4 pb-[calc(0.75rem+var(--comment-radius))] space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-display text-[13px] font-bold opacity-90">@{card.author}</span>
               <div className="flex items-center gap-1.5">
                 {card.price && card.price >= 500 && (
                   <button
                     onClick={() => onCallEmergency(card)}
-                    className="px-2.5 py-1 rounded-full bg-white/18 text-[11px] font-semibold inline-flex items-center gap-1 active:scale-95"
+                    className="px-2.5 py-1 rounded-full bg-white/18 detail-label font-semibold inline-flex items-center gap-1 active:scale-95"
                   >
                     <Stethoscope className="w-3 h-3" />
                     <span>急诊</span>
@@ -290,19 +277,19 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 )}
                 <button
                   onClick={() => setShowUpdateInput((v) => !v)}
-                  className="px-2.5 py-1 rounded-full bg-white/18 text-[11px] font-semibold active:scale-95"
+                  className="px-2.5 py-1 rounded-full bg-white/18 detail-label font-semibold active:scale-95"
                 >
                   补充
                 </button>
                 {!card.settlement ? (
                   <button
                     onClick={() => setShowSettleSheet((v) => !v)}
-                    className="px-2.5 py-1 rounded-full bg-white text-[#0D0E12] text-[11px] font-bold active:scale-95"
+                    className="px-2.5 py-1 rounded-full bg-white text-[#0D0E12] detail-label font-bold active:scale-95"
                   >
                     结案
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 detail-label font-bold">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>已结案</span>
                   </span>
@@ -311,10 +298,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             </div>
 
             <div>
-              <p className={`text-[14px] leading-[1.65] opacity-95 ${storyExpanded ? '' : 'line-clamp-3'}`}>
+              <p className={`detail-body leading-[1.65] opacity-95 ${storyExpanded ? '' : 'line-clamp-3'}`}>
                 {card.story}
               </p>
-              {card.story.length > 60 && (
+              {(card.story.length > 60 || card.authorUpdates.length > 0) && (
                 <button
                   onClick={() => setStoryExpanded((v) => !v)}
                   className="mt-1.5 text-[12px] font-bold opacity-80 underline underline-offset-4"
@@ -385,172 +372,62 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           </div>
 
           {/* Seamless Pure-White Clean Comments Section (ZERO box-in-box nesting!) */}
-          <div className="bg-white rounded-t-[28px] -mt-3 px-5 pt-5 pb-8 space-y-5 min-h-[340px]">
-            {showCommentForm && (
-              <div className="rounded-[20px] bg-[#F5F5F7] p-4 space-y-3">
-                <div className="flex items-center gap-2">
-                  {(['skip', 'buy', 'dupe'] as const).map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setStance(s)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold ${
-                        stance === s ? 'bg-[#0D0E12] text-white' : 'bg-white text-[#646A78]'
-                      }`}
-                    >
-                      {s === 'buy' ? '准' : s === 'skip' ? '拆' : '平替'}
-                    </button>
-                  ))}
+          <div ref={commentsSection} className="grow bg-white rounded-t-[var(--comment-radius)] -mt-[var(--comment-radius)] px-5 pt-5 pb-32 space-y-5 min-h-[340px]">
+            {card.comments.length === 0 ? (
+              <div className="flex min-h-44 flex-col items-center justify-center gap-3">
+                <div aria-hidden="true" className="relative flex h-12 w-20 items-center justify-center text-[#B8BBC3]">
+                  <div className="absolute bottom-1 h-6 w-16 rounded-full bg-[#F0F1F3]" />
+                  <MessageCircleMore size={40} strokeWidth={1.3} fill="white" className="relative -rotate-6" />
                 </div>
-                {stance === 'dupe' && (
-                  <div className="grid grid-cols-3 gap-2">
-                    <input
-                      value={dupeName}
-                      onChange={(e) => setDupeName(e.target.value)}
-                      placeholder="平替名"
-                      className="col-span-2 h-9 px-3 rounded-[12px] bg-white text-[13px] focus:outline-none"
-                    />
-                    <input
-                      type="number"
-                      value={dupePrice}
-                      onChange={(e) => setDupePrice(e.target.value)}
-                      placeholder="¥"
-                      className="h-9 px-3 rounded-[12px] bg-white text-[13px] focus:outline-none"
-                    />
-                  </div>
-                )}
-                <textarea
-                  rows={2}
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="写一句理由..."
-                  className="w-full p-3 rounded-[14px] bg-white text-[13px] focus:outline-none resize-none"
-                />
-                <div className="flex justify-end gap-2">
-                  <button onClick={() => setShowCommentForm(false)} className="px-3 py-1.5 text-[12px] text-[#646A78]">
-                    取消
-                  </button>
+                <p className="detail-action text-[#757B87]">还没有评论哦</p>
+                <button onClick={() => openComposer()} aria-haspopup="dialog" className="rounded-full border border-black/15 px-5 py-2 detail-action font-semibold">抢首屏</button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                {(
+                  [
+                    ['all', `全部 ${commentCount(card.comments)}`],
+                    ['skip', `拆 ${commentCount(card.comments.filter((c) => c.stance === 'skip'))}`],
+                    ['buy', `准 ${commentCount(card.comments.filter((c) => c.stance === 'buy'))}`],
+                    ['dupe', `平替 ${commentCount(card.comments.filter((c) => c.stance === 'dupe'))}`],
+                  ] as const
+                ).map(([k, label]) => (
                   <button
-                    onClick={handlePostComment}
-                    style={liquidStyle}
-                    className="px-4 py-1.5 rounded-full text-[12px] font-bold"
+                    key={k}
+                    onClick={() => setCommentFilter(k)}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-full font-display text-[12px] font-semibold transition-colors tabular-nums ${
+                      commentFilter === k ? 'bg-[#0D0E12] text-white' : 'bg-[#F5F5F7] text-[#646A78]'
+                    }`}
                   >
-                    发布
+                    {label}
                   </button>
-                </div>
+                ))}
               </div>
             )}
 
-            {/* Clean Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              {(
-                [
-                  ['all', `全部 ${card.comments.length}`],
-                  ['skip', `拆 ${card.comments.filter((c) => c.stance === 'skip').length}`],
-                  ['buy', `准 ${card.comments.filter((c) => c.stance === 'buy').length}`],
-                  ['dupe', `平替 ${card.comments.filter((c) => c.stance === 'dupe').length}`],
-                ] as const
-              ).map(([k, label]) => (
-                <button
-                  key={k}
-                  onClick={() => setCommentFilter(k)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full font-display text-[12px] font-semibold transition-colors tabular-nums ${
-                    commentFilter === k ? 'bg-[#0D0E12] text-white' : 'bg-[#F5F5F7] text-[#646A78]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {card.comments.length > 0 && filteredComments.length === 0 && (
+              <p className="py-6 text-center detail-action text-[#757B87]">这个立场还没有评论</p>
+            )}
 
-            {/* Clean Airy Comments List */}
-            <div className="divide-y divide-[#F2F3F7]">
-              {filteredComments.map((cm) => (
-                <div
-                  key={cm.id}
-                  className={`py-4 space-y-2 ${cm.isGodAdvice ? 'bg-[#FEF8E8]/70 -mx-5 px-5' : ''}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <UserAvatar
-                        seed={cm.author || cm.avatarChar}
-                        alt={cm.author}
-                        className="w-8 h-8 ring-1 ring-black/5"
-                      />
-                      <span className="text-[14px] font-bold text-[#0D0E12]">{cm.author}</span>
-                      <BadgeCheck className="w-3.5 h-3.5 text-[#0D0E12] shrink-0" />
-                      <span className="px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[11px] font-bold text-[#0D0E12]">
-                        {cm.stance === 'buy' ? '准' : cm.stance === 'skip' ? '拆' : '平替'}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => onChatWithAuthor(cm, card.title)}
-                      className="shrink-0 px-3 py-1 rounded-full bg-[#F5F5F7] text-[#0D0E12] text-[12px] font-semibold inline-flex items-center gap-1"
-                    >
-                      <MessageCircle className="w-3 h-3" strokeWidth={2} />
-                      <span>聊</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[14px] leading-[1.6] text-[#1D2029]">{cm.content}</p>
-
-                  {cm.dupeName && (
-                    <div className="flex items-center justify-between text-[13px] pt-0.5 text-[#4B505E]">
-                      <span className="font-semibold text-[#0D0E12]">平替 · {cm.dupeName}</span>
-                      {cm.dupePrice && <span className="font-display font-bold text-[#0D0E12] tabular-nums">¥{cm.dupePrice}</span>}
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between pt-1 text-[12px] text-[#8E94A4]">
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => onLikeComment(card.id, cm.id)}
-                        className={`inline-flex items-center gap-1 ${cm.liked ? 'text-[#0D0E12] font-bold' : ''}`}
-                      >
-                        <ThumbsUp className="w-3.5 h-3.5" />
-                        <span className="tabular-nums">{cm.likes}</span>
-                      </button>
-                      <button
-                        onClick={() => onAwardGodAdvice(card.id, cm.id)}
-                        className={`inline-flex items-center gap-1 ${cm.isGodAdvice ? 'text-[#0D0E12] font-bold' : ''}`}
-                      >
-                        <Award className="w-3.5 h-3.5" />
-                        <span>神建议</span>
-                      </button>
-                      <button
-                        onClick={() => onMarkCliche(card.id, cm.id)}
-                        className={`inline-flex items-center gap-1 ${cm.markedCliche ? 'text-[#E35B87]' : ''}`}
-                      >
-                        <Flag className="w-3.5 h-3.5" />
-                        <span>凑数</span>
-                      </button>
-                    </div>
-                    <span>{cm.time}</span>
-                  </div>
-                </div>
+            <div>
+              {filteredComments.map(comment => (
+                <CommentThread key={comment.id} comment={comment} onReply={openComposer}
+                  onLike={(rootId, replyId) => onLikeComment(card.id, rootId, replyId)} />
               ))}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Clean Sticky Bottom Bar (2-3 char buttons) */}
-      <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-2xl px-5 py-3.5 flex items-center gap-3 z-30 shadow-[0_-8px_24px_rgba(17,19,24,0.04)]">
-        <button
-          onClick={() => setShowCommentForm((v) => !v)}
-          style={liquidStyle}
-          className="flex-1 h-11 rounded-full font-display text-[14px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_rgba(17,19,24,0.14)] active:scale-[0.98] transition-transform"
-        >
-          <MessageSquarePlus className="w-4 h-4" strokeWidth={2.2} />
-          <span>写理由</span>
-        </button>
-        <button
-          onClick={() => onOpenGroup(card.groupId)}
-          className="h-11 px-5 rounded-full bg-[#0D0E12] text-white font-display text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-[0_8px_18px_rgba(13,14,18,0.16)] active:scale-[0.98]"
-        >
-          <Users className="w-4 h-4" strokeWidth={2} />
-          <span>进群</span>
-        </button>
-      </div>
+      <PostCommentBar
+        open={showCommentForm}
+        replyTarget={showCommentForm ? replyTarget : undefined}
+        onOpenChange={open => open ? openComposer() : setShowCommentForm(false)}
+        watched={Boolean(card.userWatching)}
+        watchCount={card.watchCount ?? 0}
+        onToggleWatch={onToggleWatch}
+        onSend={handlePostComment}
+      />
     </div>
   );
 };

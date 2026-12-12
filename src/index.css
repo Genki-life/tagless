@@ -17,6 +17,29 @@
   }
 }
 
+/* Scale detail typography over the 402–440px content-width range. */
+.post-detail {
+  container-type: inline-size;
+  --detail-type-step: clamp(0px, (100cqw - 402px) / 38, 1px);
+}
+
+.detail-title { font-size: calc(23px + 2 * var(--detail-type-step)); }
+.detail-price { font-size: calc(24px + 2 * var(--detail-type-step)); }
+.detail-body { font-size: calc(var(--detail-body-base, 14px) + 2 * var(--detail-type-step)); }
+.detail-label { font-size: calc(var(--detail-label-base, 11px) + var(--detail-type-step)); }
+.detail-action { font-size: calc(var(--detail-action-base, 14px) + var(--detail-type-step)); }
+
+.comment-avatar {
+  width: calc(32px + 8 * var(--detail-type-step));
+  aspect-ratio: 1;
+  align-self: flex-start;
+}
+.comment-reply-avatar {
+  width: calc(24px + 6 * var(--detail-type-step));
+  aspect-ratio: 1;
+  align-self: flex-start;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

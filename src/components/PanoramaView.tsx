@@ -1,3 +1,4 @@
+import { commentCount } from '../utils/comments';
 import React from 'react';
 import { ArrowRight, ArrowUpRight, ChevronLeft, Users, Compass, MessageCircle, User } from 'lucide-react';
 import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
@@ -214,7 +215,7 @@ export const PanoramaView: React.FC<PanoramaViewProps> = ({
                 <div>
                   <div className="text-[9px] text-[#646A78]">理由</div>
                   <div className="font-display text-[12px] font-extrabold text-[#0D0E12] tabular-nums">
-                    {wishCard.comments.length} 条
+                    {commentCount(wishCard.comments)} 条
                   </div>
                 </div>
               </div>

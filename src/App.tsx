@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Compass, MessageCircle, User, Plus, RotateCcw, X } from 'lucide-react';
 import {
   ChatThread,
-  CommentItem,
+  CommentMessage,
+  CommentReplyTarget,
   FeedCard,
   FeedFilter,
   HistoryDiveCard,
@@ -25,6 +26,7 @@ import { AuditMatchPeer, AuditSessionResult } from './data/dailyAuditData';
 import { FeedView } from './components/FeedView';
 import { DailyDiveDrawer } from './components/DailyDiveDrawer';
 import { ScorecardModal } from './components/ScorecardModal';
+import type { CommentDraft } from './components/PostCommentBar';
 import { DetailModal } from './components/DetailModal';
 import { PublishModal } from './components/PublishModal';
 import { PublishArcPicker, type PublishChoice } from './components/PublishArcPicker';
@@ -56,7 +58,23 @@ function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw) as PersistedState;
+      const saved = JSON.parse(raw) as PersistedState;
+      // Merge demo additions by ID so cached replies and their like states survive upgrades.
+      for (const card of saved.cards) {
+        const seedCard = INITIAL_FEEDS.find(seed => seed.id === card.id);
+        if (!seedCard) continue;
+        for (const comment of card.comments) {
+          const seed = seedCard.comments.find(item => item.id === comment.id);
+          if (!seed) continue;
+          comment.location ??= seed.location;
+          if (seed.replies?.length) {
+            const existing = comment.replies ?? [];
+            const missing = seed.replies.filter(reply => !existing.some(item => item.id === reply.id));
+            if (missing.length) comment.replies = [...missing, ...existing];
+          }
+        }
+      }
+      return saved;
     }
   } catch {
     // fallback
@@ -72,7 +90,7 @@ function loadState(): PersistedState {
 }
 
 export const App: React.FC = () => {
-  const initial = loadState();
+  const [initial] = useState(loadState);
   const urlScreen = new URLSearchParams(window.location.search).get('screen');
   const [viewMode, setViewMode] = useState<ViewMode>(urlScreen === 'panorama' ? 'panorama' : 'single');
   const [mainTab, setMainTab] = useState<MainTab>(
@@ -393,25 +411,35 @@ export const App: React.FC = () => {
 
   const handleAddComment = (
     cardId: string,
-    payload: { stance: 'buy' | 'skip' | 'dupe'; content: string; dupeName?: string; dupePrice?: number }
+    payload: CommentDraft,
+    target?: CommentReplyTarget
   ) => {
-    const newComment: CommentItem = {
-      id: `cm-${Date.now()}`,
+    const now = new Date();
+    const message: CommentMessage = {
+      id: `cm-${now.getTime()}-${Math.random().toString(36).slice(2, 9)}`,
       author: user.name,
       avatarChar: user.avatarChar,
-      avatarBg: '#111318',
-      badge: `${user.rankTitle} · 帮省¥${user.helpedSavedAmount.toLocaleString()}`,
-      stance: payload.stance,
       content: payload.content,
-      dupeName: payload.dupeName,
-      dupePrice: payload.dupePrice,
-      likes: 1,
-      clicheCount: 0,
-      time: '刚刚',
+      likes: target ? 0 : 1,
+      time: `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+      location: user.city,
     };
-    setCards((prev) =>
-      prev.map((c) => (c.id === cardId ? { ...c, comments: [newComment, ...c.comments] } : c))
-    );
+    if (target) {
+      const reply = { ...message, replyToId: target.messageId, replyToAuthor: target.author };
+      setCards(prev => prev.map(card => card.id !== cardId ? card : {
+        ...card,
+        comments: card.comments.map(comment => comment.id !== target.rootId ? comment : {
+          ...comment, replies: [...(comment.replies ?? []), reply],
+        }),
+      }));
+      showToast('回复已发送');
+      return;
+    }
+    const newComment = {
+      ...message, ...payload, avatarBg: '#111318',
+      badge: `${user.rankTitle} · 帮省¥${user.helpedSavedAmount.toLocaleString()}`,
+    };
+    setCards(prev => prev.map(card => card.id === cardId ? { ...card, comments: [newComment, ...card.comments] } : card));
     setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 15 }));
     showToast('审判理由已发布 · +15 清醒值');
   };
@@ -458,59 +486,18 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleLikeComment = (cardId: string, commentId: string) => {
-    setCards((prev) =>
-      prev.map((c) =>
-        c.id !== cardId
-          ? c
-          : {
-              ...c,
-              comments: c.comments.map((cm) =>
-                cm.id === commentId
-                  ? { ...cm, liked: !cm.liked, likes: cm.likes + (cm.liked ? -1 : 1) }
-                  : cm
-              ),
-            }
-      )
-    );
-  };
-
-  const handleAwardGodAdvice = (cardId: string, commentId: string) => {
-    setCards((prev) =>
-      prev.map((c) =>
-        c.id !== cardId
-          ? c
-          : {
-              ...c,
-              comments: c.comments.map((cm) => ({
-                ...cm,
-                isGodAdvice: cm.id === commentId,
-              })),
-            }
-      )
-    );
-    showToast('已授予「千里挑一神建议」· 可点右侧找 TA 聊聊');
-  };
-
-  const handleMarkCliche = (cardId: string, commentId: string) => {
-    setCards((prev) =>
-      prev.map((c) =>
-        c.id !== cardId
-          ? c
-          : {
-              ...c,
-              comments: c.comments.map((cm) =>
-                cm.id === commentId
-                  ? {
-                      ...cm,
-                      markedCliche: !cm.markedCliche,
-                      clicheCount: cm.clicheCount + (cm.markedCliche ? -1 : 1),
-                    }
-                  : cm
-              ),
-            }
-      )
-    );
+  const handleLikeComment = (cardId: string, rootId: string, replyId?: string) => {
+    function toggleLike<T extends CommentMessage>(message: T) {
+      return { ...message, liked: !message.liked, likes: message.likes + (message.liked ? -1 : 1) };
+    }
+    setCards(prev => prev.map(card => card.id !== cardId ? card : {
+      ...card,
+      comments: card.comments.map(comment => {
+        if (comment.id !== rootId) return comment;
+        if (!replyId) return toggleLike(comment);
+        return { ...comment, replies: comment.replies?.map(r => r.id === replyId ? toggleLike(r) : r) };
+      }),
+    }));
   };
 
   const handlePublishCard = (newCard: FeedCard) => {
@@ -999,6 +986,7 @@ export const App: React.FC = () => {
                 user={user}
                 historyDives={historyDives}
                 myCards={cards.filter((c) => c.type === 'wish' || c.type === 'pk')}
+                watchedCards={cards.filter(c => c.userWatching)}
                 buddies={threads.filter((t) => t.isBuddy)}
                 onRedeem={handleRedeem}
                 onCompleteCategoryQuiz={(cat) => {
@@ -1128,7 +1116,13 @@ export const App: React.FC = () => {
 
             {detailCard && (
               <DetailModal
+                key={detailCard.id}
                 card={detailCard}
+                onToggleWatch={() => setCards(prev => prev.map(c => c.id === detailCard.id ? {
+                  ...c,
+                  userWatching: !c.userWatching,
+                  watchCount: Math.max(0, (c.watchCount ?? 0) + (c.userWatching ? -1 : 1)),
+                } : c))}
                 onClose={() => setDetailCardId(null)}
                 onOpenGroup={handleOpenGroup}
                 onCallEmergency={handleCallEmergency}
@@ -1136,18 +1130,6 @@ export const App: React.FC = () => {
                 onAddAuthorUpdate={handleAddAuthorUpdate}
                 onSettleCard={handleSettleCard}
                 onLikeComment={handleLikeComment}
-                onAwardGodAdvice={handleAwardGodAdvice}
-                onMarkCliche={handleMarkCliche}
-                onChatWithAuthor={(cm, cardTitle) =>
-                  openOrCreateDm({
-                    name: cm.author,
-                    char: cm.avatarChar,
-                    bg: cm.avatarBg,
-                    relationTag: cm.isGodAdvice ? '神建议结缘' : '同帖审批结缘',
-                    aiContext: `你们在「${cardTitle}」中因一条高共鸣理由结缘：「${cm.content.slice(0, 26)}…」`,
-                    icebreakers: ['刚才你的建议太戳心了！', '方便帮我看下我购物车另一件吗？'],
-                  })
-                }
               />
             )}
 

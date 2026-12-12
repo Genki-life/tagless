@@ -1,3 +1,4 @@
+import { commentCount } from '../utils/comments';
 import React, { useState } from 'react';
 import { Award, ShoppingBag, MessageCircle, X, GraduationCap, Check, Flame } from 'lucide-react';
 import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
@@ -8,6 +9,7 @@ interface ProfileViewProps {
   user: UserProfile;
   historyDives: HistoryDiveCard[];
   myCards: FeedCard[];
+  watchedCards: FeedCard[];
   buddies: ChatThread[];
   onRedeem: (item: 'boost' | 'emergency' | 'pk', cost: number) => void;
   onCompleteCategoryQuiz: (cat: string) => void;
@@ -30,6 +32,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   user,
   historyDives,
   myCards,
+  watchedCards,
   buddies,
   onRedeem,
   onCompleteCategoryQuiz,
@@ -37,7 +40,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onOpenBuddyChat,
   onOpenBombParty,
 }) => {
-  const [subTab, setSubTab] = useState<'dives' | 'wishes' | 'buddies'>('dives');
+  const [subTab, setSubTab] = useState<'dives' | 'wishes' | 'watching' | 'buddies'>('dives');
   const [showStore, setShowStore] = useState(false);
   const [showCertModal, setShowCertModal] = useState(false);
   const [previewDive, setPreviewDive] = useState<HistoryDiveCard | null>(null);
@@ -136,18 +139,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {/* Sub-Tabs */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {(
             [
               ['dives', `战绩 ${historyDives.length}`],
               ['wishes', `心愿 ${myCards.length}`],
+              ['watching', `插眼 ${watchedCards.length}`],
               ['buddies', `搭子 ${buddies.length}`],
             ] as const
           ).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setSubTab(k)}
-              className={`px-4 py-1.5 rounded-full font-display text-[13px] font-semibold transition-colors ${
+              className={`shrink-0 px-3 py-1.5 rounded-full font-display text-[13px] font-semibold transition-colors ${
                 subTab === k ? 'bg-[#0D0E12] text-white' : 'lumo-glass-pill text-[#646A78]'
               }`}
             >
@@ -204,6 +208,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <span className="shrink-0 px-3 py-1 rounded-full bg-[#111318] text-white text-[11px] font-medium">
                   {c.settlement ? c.settlement.label : '去结案'}
                 </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {subTab === 'watching' && (
+          <div className="space-y-2.5 pb-2">
+            {watchedCards.length === 0 && <p className="py-5 text-center text-sm text-[#646A78]">还没有插眼的帖子</p>}
+            {watchedCards.map(card => (
+              <button key={card.id} onClick={() => onOpenCardDetail(card)}
+                className="block w-full rounded-[18px] border border-[#EAECEF] bg-white p-3.5 text-left">
+                <div className="truncate text-[14px] font-semibold">{card.title}</div>
+                <div className="mt-1 truncate text-[12px] text-[#646A78]">
+                  {card.settlement?.label || card.category}
+                  {card.authorUpdates.length > 0 && ` · 作者补充：${card.authorUpdates[card.authorUpdates.length - 1].text}`}
+                </div>
+                {card.comments[0] && (
+                  <div className="mt-1 truncate text-[12px] text-[#646A78]">最新评论：{card.comments[0].content}</div>
+                )}
+                <div className="mt-1 text-[12px] text-[#646A78]">@{card.author} · {commentCount(card.comments)} 条评论</div>
               </button>
             ))}
           </div>

@@ -328,7 +328,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
           style={{
             background: 'radial-gradient(circle at 50% 34%, #FFFDF7 0%, #FFF4D9 52%, #FBE4B0 100%)',
           }}
-          className={`absolute inset-0 z-[70] flex flex-col overflow-hidden ${
+          className={`post-detail absolute inset-0 z-[70] flex flex-col overflow-hidden ${
             isClosing ? 'animate-lumo-backdrop-out pointer-events-none' : 'animate-lumo-backdrop'
           }`}
         >
@@ -367,7 +367,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
           <div className="flex-1 overflow-y-auto no-scrollbar pb-[92px]">
             {/* Top Title Row — Directly on Light Gradient, Exact DetailModal Typography */}
             <div className="px-5 pt-4 pb-1 space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-display font-bold tracking-[0.08em] uppercase text-[#646A78]">
+              <div className="flex items-center justify-between detail-label font-display font-bold tracking-[0.08em] uppercase text-[#646A78]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#D98D32]" />
                   <span>晒账单</span>
@@ -375,10 +375,10 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                 <span>入手价</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <h1 className="font-display text-[23px] font-black tracking-[-0.025em] text-[#0D0E12] leading-tight truncate">
+                <h1 className="font-display detail-title font-black tracking-[-0.025em] text-[#0D0E12] leading-tight truncate">
                   {activeDetail.itemName}
                 </h1>
-                <span className="shrink-0 font-display text-[24px] font-black tracking-[-0.02em] text-[#0D0E12] tabular-nums">
+                <span className="shrink-0 font-display detail-price font-black tracking-[-0.02em] text-[#0D0E12] tabular-nums">
                   {activeDetail.itemPrice}
                 </span>
               </div>
@@ -403,13 +403,13 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
 
               <div className="relative z-10 space-y-2.5 text-[11.5px] font-semibold text-[#646A78] w-[86px] shrink-0">
                 <div>
-                  <div className="text-[10.5px] text-[#7D8291]">下单</div>
+                  <div className="detail-label [--detail-label-base:10.5px] text-[#7D8291]">下单</div>
                   <div className="font-mono text-[12.5px] font-extrabold text-[#0D0E12] mt-0.5">
                     {activeDetail.itemDate}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10.5px] text-[#7D8291]">状态</div>
+                  <div className="detail-label [--detail-label-base:10.5px] text-[#7D8291]">状态</div>
                   <div className="font-display text-[13px] font-extrabold text-[#0D0E12] mt-0.5">
                     {activeDetail.itemStamp}
                   </div>
@@ -428,7 +428,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                 <div className="font-display text-[24px] font-black text-[#C97C1E] tabular-nums leading-none">
                   96%
                 </div>
-                <div className="text-[11px] font-bold text-[#646A78]">吃灰指数</div>
+                <div className="detail-label font-bold text-[#646A78]">吃灰指数</div>
               </div>
             </div>
 
@@ -455,10 +455,10 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                 style={{ background: 'linear-gradient(90deg, #D98D32 0%, #CC8026 100%)' }}
                 className="px-5 pt-2 pb-5 text-white space-y-1.5"
               >
-                <div className="font-display text-[17px] font-black leading-snug">
+                <div className="font-display detail-body [--detail-body-base:17px] font-black leading-snug">
                   {activeDetail.topicTitle}
                 </div>
-                <p className="text-[12.5px] text-white/90 leading-relaxed">
+                <p className="detail-body [--detail-body-base:12.5px] text-white/90 leading-relaxed">
                   {activeDetail.topicSummary}
                 </p>
               </div>
@@ -467,10 +467,10 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
             {/* Stage 3: Pure White Clean Discussion Stream of User Old Bills */}
             <div className="bg-white px-5 pt-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-extrabold text-[#181B24]">
+                <h2 className="font-display detail-body [--detail-body-base:15px] font-extrabold text-[#181B24]">
                   买手旧账单实录（{activeDetail.entries.length}）
                 </h2>
-                <span className="text-[11.5px] font-semibold text-[#8A909E]">按共鸣排序</span>
+                <span className="detail-label [--detail-label-base:11.5px] font-semibold text-[#8A909E]">按共鸣排序</span>
               </div>
 
               <div className="divide-y divide-black/6">
@@ -490,23 +490,23 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                             <div className="text-[13.5px] font-bold text-[#181B24] truncate">
                               {entry.author}
                             </div>
-                            <div className="text-[11px] text-[#8A909E]">{entry.dateLabel}</div>
+                            <div className="detail-label text-[#8A909E]">{entry.dateLabel}</div>
                           </div>
                         </div>
 
-                        <span className="px-2.5 py-1 rounded-full bg-[#FFF6E6] text-[#B56E14] font-display text-[11.5px] font-extrabold tabular-nums shrink-0">
+                        <span className="px-2.5 py-1 rounded-full bg-[#FFF6E6] text-[#B56E14] font-display detail-label [--detail-label-base:11.5px] font-extrabold tabular-nums shrink-0">
                           {entry.itemName} · {entry.price}
                         </span>
                       </div>
 
-                      <p className="text-[13.5px] text-[#353945] leading-relaxed pl-[46px]">
+                      <p className="detail-body [--detail-body-base:13.5px] text-[#353945] leading-relaxed pl-[46px]">
                         {entry.note}
                       </p>
 
                       <div className="pl-[46px] flex items-center justify-end">
                         <button
                           onClick={() => toggleResonate(entry.id)}
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-bold transition-all active:scale-95 ${
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full detail-label [--detail-label-base:11.5px] font-bold transition-all active:scale-95 ${
                             resonated
                               ? 'bg-[#D98D32] text-white'
                               : 'bg-[#F6F4EF] text-[#7A6B58] hover:bg-[#EFEAE0]'
@@ -532,7 +532,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
                 onDetailOpenChange?.(false);
                 onOpenReceiptPublisher(tag);
               }}
-              className="w-full h-[48px] rounded-full bg-[#D98D32] hover:bg-[#CB8026] text-white font-display text-[15px] font-extrabold shadow-[0_10px_22px_rgba(217,141,50,0.28)] active:scale-98 transition-all"
+              className="w-full h-[48px] rounded-full bg-[#D98D32] hover:bg-[#CB8026] text-white font-display detail-action [--detail-action-base:15px] font-extrabold shadow-[0_10px_22px_rgba(217,141,50,0.28)] active:scale-98 transition-all"
             >
               晒出我的旧账单
             </button>

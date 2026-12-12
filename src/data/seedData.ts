@@ -54,6 +54,7 @@ export const INITIAL_FEEDS: FeedCard[] = [
     comments: [
       {
         id: 'dc-1',
+        location: '上海',
         author: '林小满',
         avatarChar: '满',
         avatarBg: '#98B5FF',
@@ -61,11 +62,11 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'skip',
         content: '超声波洗眼镜机！前三天把眼镜手表全洗了一遍，第四天因为懒得接水彻底吃灰。',
         likes: 128,
-        clicheCount: 0,
         time: '12分钟前',
       },
       {
         id: 'dc-2',
+        location: '杭州',
         author: '冷面阿哲',
         avatarChar: '哲',
         avatarBg: '#111318',
@@ -73,7 +74,6 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'skip',
         content: '家用电动酸奶机，算上买菌粉和洗内胆的时间，不如楼下便利店直接买。',
         likes: 94,
-        clicheCount: 1,
         time: '26分钟前',
       },
     ],
@@ -115,6 +115,7 @@ export const INITIAL_FEEDS: FeedCard[] = [
     comments: [
       {
         id: 'c-h1',
+        location: '杭州',
         author: '冷面阿哲',
         avatarChar: '哲',
         avatarBg: '#111318',
@@ -124,11 +125,31 @@ export const INITIAL_FEEDS: FeedCard[] = [
         dupeName: '漫步者 W820NB 空间音频版',
         dupePrice: 369,
         likes: 64,
-        clicheCount: 0,
         time: '8分钟前',
+        replies: [
+          {
+            id: 'c-h1-r1', author: '小溪', avatarChar: '溪',
+            content: '我也在看这款，戴眼镜剪两小时片子会夹耳朵吗？',
+            likes: 7, time: '6分钟前', location: '广州',
+            replyToId: 'c-h1', replyToAuthor: '冷面阿哲',
+          },
+          {
+            id: 'c-h1-r2', author: '冷面阿哲', avatarChar: '哲',
+            content: '我戴细框眼镜，两小时还好。最好带上自己的眼镜去店里试十分钟。',
+            likes: 12, time: '4分钟前', location: '杭州',
+            replyToId: 'c-h1-r1', replyToAuthor: '小溪',
+          },
+          {
+            id: 'c-h1-r3', author: '林小满', avatarChar: '满',
+            content: '我先租了一周，发现自己更在意闷不闷，最后留了入耳式。',
+            likes: 4, time: '2分钟前', location: '上海',
+            replyToId: 'c-h1', replyToAuthor: '冷面阿哲',
+          },
+        ],
       },
       {
         id: 'c-h2',
+        location: '成都',
         author: '周屿',
         avatarChar: '屿',
         avatarBg: '#98B5FF',
@@ -136,11 +157,19 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'buy',
         content: 'Gap 期间每天去咖啡馆都要戴 5 小时，安静的环境比喝十杯咖啡都值，而且这代二手 1450 秒出。',
         likes: 41,
-        clicheCount: 0,
         time: '19分钟前',
+        replies: [
+          {
+            id: 'c-h2-r1', author: '陈默', avatarChar: '默',
+            content: '二手记得看耳罩和头梁，换一套的费用也算进预算里。',
+            likes: 6, time: '11分钟前', location: '苏州',
+            replyToId: 'c-h2', replyToAuthor: '周屿',
+          },
+        ],
       },
       {
         id: 'c-h3',
+        location: '武汉',
         author: '路人甲',
         avatarChar: '甲',
         avatarBg: '#E4E7EE',
@@ -148,7 +177,6 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'buy',
         content: '千金难买我乐意，喜欢就冲！',
         likes: 3,
-        clicheCount: 9,
         time: '31分钟前',
       },
     ],
@@ -198,6 +226,7 @@ export const INITIAL_FEEDS: FeedCard[] = [
     comments: [
       {
         id: 'c-k1',
+        location: '广州',
         author: '林溪',
         avatarChar: '溪',
         avatarBg: '#F59E3F',
@@ -205,11 +234,11 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'skip',
         content: '强烈建议选 B！我上次花 150 租了一个周末，挂脖子上两小时就嫌沉，直接帮我省了三千多。',
         likes: 52,
-        clicheCount: 0,
         time: '14分钟前',
       },
       {
         id: 'c-k2',
+        location: '苏州',
         author: '陈默',
         avatarChar: '默',
         avatarBg: '#E79EFF',
@@ -217,7 +246,6 @@ export const INITIAL_FEEDS: FeedCard[] = [
         stance: 'buy',
         content: '3299 如果成色真有 95 新其实很香，拍完今年秋天挂闲鱼 3200 秒出，四舍五入免费租一季。',
         likes: 37,
-        clicheCount: 0,
         time: '28分钟前',
       },
     ],
@@ -262,6 +290,7 @@ export const INITIAL_FEEDS: FeedCard[] = [
     comments: [
       {
         id: 'c-r1',
+        location: '南京',
         author: '鹿屿',
         avatarChar: '鹿',
         avatarBg: '#98B5FF',
@@ -271,7 +300,6 @@ export const INITIAL_FEEDS: FeedCard[] = [
         dupeName: '超市软毛纳米鞋刷',
         dupePrice: 19,
         likes: 88,
-        clicheCount: 0,
         time: '1小时前',
       },
     ],

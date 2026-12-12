@@ -29,22 +29,35 @@ export interface AvatarChip {
   name?: string;
 }
 
-export interface CommentItem {
+export interface CommentMessage {
   id: string;
   author: string;
   avatarChar: string;
+  content: string;
+  likes: number;
+  liked?: boolean;
+  time: string;
+  location?: string;
+}
+
+export interface CommentReply extends CommentMessage {
+  replyToId: string;
+  replyToAuthor: string;
+}
+
+export interface CommentItem extends CommentMessage {
   avatarBg: string;
   badge: string;
   stance: 'buy' | 'skip' | 'dupe';
-  content: string;
   dupeName?: string;
   dupePrice?: number;
-  likes: number;
-  liked?: boolean;
-  isGodAdvice?: boolean;
-  clicheCount: number;
-  markedCliche?: boolean;
-  time: string;
+  replies?: CommentReply[];
+}
+
+export interface CommentReplyTarget {
+  rootId: string;
+  messageId: string;
+  author: string;
 }
 
 export interface AuthorUpdate {
@@ -97,6 +110,8 @@ export interface FeedCard {
   receiptStamp?: string;
   resonateCount?: number;
   userResonated?: boolean;
+  userWatching?: boolean;
+  watchCount?: number;
   // Shared detail data
   avatars: AvatarChip[];
   aiSummaryBuy: string;
