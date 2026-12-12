@@ -1,3 +1,4 @@
+import type { GuestQuizScore } from '../data/guestQuizScores';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Compass,
@@ -37,6 +38,7 @@ interface FeedViewProps {
   onNominateAuditAnswer: (qIndex: number, answerText: string) => void;
   onAuditGameActiveChange: (active: boolean) => void;
   onChatWithAuditPeer: (peer: AuditMatchPeer, icebreaker: string) => void;
+  onCompletePartyQuiz: (scores: GuestQuizScore[]) => void;
   onAddFriendFromParty: (player: {
     name: string;
     avatarSeed: string;
@@ -109,6 +111,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onNominateAuditAnswer,
   onAuditGameActiveChange,
   onChatWithAuditPeer,
+  onCompletePartyQuiz,
   onAddFriendFromParty,
   myName,
   myAvatarSeed,
@@ -323,6 +326,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             autoJoinRoomId={partyAutoJoinRoomId}
             onConsumeAutoJoinRoom={() => setPartyAutoJoinRoomId(null)}
             onGameActiveChange={onAuditGameActiveChange}
+            onCompletePartyQuiz={onCompletePartyQuiz}
             onAddFriendFromParty={onAddFriendFromParty}
             onToast={onToast}
           />

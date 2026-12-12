@@ -203,6 +203,7 @@ export interface HistoryDiveCard {
 
 export interface UserProfile {
   name: string;
+  followingNames?: string[];
   handle: string;
   city: string;
   avatarChar: string;

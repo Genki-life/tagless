@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { OpenProfile } from '../utils/profileNavigation';
 
 const FIXED_AVATAR_MAP: Record<string, string> = {
   // Primary user & known personas
@@ -59,15 +60,21 @@ interface UserAvatarProps {
   seed?: string;
   alt?: string;
   className?: string;
+  passive?: boolean;
+  profileName?: string;
 }
 
-export const UserAvatar: React.FC<UserAvatarProps> = ({ seed, alt = '用户头像', className = 'w-10 h-10' }) => {
+export const UserAvatar: React.FC<UserAvatarProps> = ({ seed, alt, className = 'w-10 h-10', passive, profileName }) => {
+  const openProfile = useContext(OpenProfile);
+  const name = profileName || alt || seed;
+  const style = `rounded-full shrink-0 select-none ${className}`;
+  if (!openProfile || passive || !name) {
+    return <img src={getFixedAvatarSrc(seed)} alt={alt ?? '用户头像'} draggable={false} className={`object-cover ${style}`} />;
+  }
   return (
-    <img
-      src={getFixedAvatarSrc(seed)}
-      alt={alt}
-      draggable={false}
-      className={`rounded-full object-cover shrink-0 select-none ${className}`}
-    />
+    <button type="button" aria-label={`查看${name}的个人页`} className={`block pointer-events-auto ${style}`}
+      onClick={event => { event.stopPropagation(); openProfile(name); }}>
+      <img src={getFixedAvatarSrc(seed)} alt="" draggable={false} className="block size-full rounded-[inherit] object-cover" />
+    </button>
   );
 };

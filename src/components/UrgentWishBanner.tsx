@@ -110,7 +110,7 @@ export const UrgentWishBanner: React.FC<UrgentWishBannerProps> = ({
 
         {/* Row 2: User Avatar + Full Non-Truncated Request Copy (Allows Natural Wrap) */}
         <div className="flex items-center gap-2.5">
-          <UserAvatar
+          <UserAvatar passive
             seed={notice.avatarSeed}
             alt={notice.author}
             className="w-7 h-7 ring-[1.5px] ring-white shadow-2xs shrink-0"

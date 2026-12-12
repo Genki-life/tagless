@@ -246,7 +246,7 @@ export const AuditGuideModal: React.FC<AuditGuideModalProps> = ({ onClose }) => 
                       {/* Upper rival bar */}
                       <div className="rounded-[12px] bg-[#1D223B] text-white px-3 py-2 flex items-center justify-between shadow-xs">
                         <div className="flex items-center gap-1.5">
-                          <UserAvatar seed="可乐加冰" alt="可乐加冰" className="w-5 h-5 ring-1 ring-white/30" />
+                          <UserAvatar passive seed="可乐加冰" alt="可乐加冰" className="w-5 h-5 ring-1 ring-white/30" />
                           <span className="text-[10.5px] font-semibold text-[#C7D2FE]">@可乐加冰</span>
                         </div>
                         <span className="font-mono text-[11px] font-bold text-[#FDE68A]">耐克 · 1964</span>

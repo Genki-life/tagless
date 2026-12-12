@@ -1,3 +1,4 @@
+import type { GuestQuizScore } from '../data/guestQuizScores';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -42,6 +43,7 @@ interface PartyAuditViewProps {
   autoJoinRoomId?: string | null;
   onConsumeAutoJoinRoom?: () => void;
   onGameActiveChange: (isFullscreenPlaying: boolean) => void;
+  onCompletePartyQuiz: (scores: GuestQuizScore[]) => void;
   onAddFriendFromParty: (player: { name: string; avatarSeed: string; highlightTag: string; score: number; roomCode: string }) => void;
   onToast: (msg: string) => void;
 }
@@ -61,6 +63,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
   autoJoinRoomId,
   onConsumeAutoJoinRoom,
   onGameActiveChange,
+  onCompletePartyQuiz,
   onAddFriendFromParty,
   onToast,
 }) => {
@@ -166,7 +169,19 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
     setQ5Feedback(null);
   };
 
+  const matchId = useRef<string | null>(null);
+  useEffect(() => {
+    const id = matchId.current;
+    if (stage !== 'summary' || !id) return;
+    matchId.current = null;
+    onCompletePartyQuiz(sortedPlayers.flatMap((player, index) => player.isMe ? [] : [{
+      id, name: player.name, title: `鉴定局 #${roomCode}`, points: player.score,
+      rankTitle: `第 ${index + 1} 名 · ${getPartyHighlightTag(player, index)}`,
+    }]));
+  }, [stage, roomCode, sortedPlayers, onCompletePartyQuiz]);
+
   const startMatch = () => {
+    matchId.current = `party-${Date.now()}`;
     if (revealTimerRef.current) window.clearTimeout(revealTimerRef.current);
     const initialBots = ALL_PARTY_BOTS.filter((b) => seatedBotIds.includes(b.id));
     const activeBots = initialBots.length > 0 ? initialBots : [DEFAULT_PARTY_BOTS[0], DEFAULT_PARTY_BOTS[1]];
@@ -1433,7 +1448,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
                             : 'bg-[#F5F1EE] border-dashed border-[#D6C6BD] opacity-60'
                         }`}
                       >
-                        <UserAvatar seed={bot.avatarSeed} alt={bot.name} className="w-9 h-9 ring-2 ring-white" />
+                        <UserAvatar passive seed={bot.avatarSeed} alt={bot.name} className="w-9 h-9 ring-2 ring-white" />
                         <span className="text-[10.5px] font-bold text-[#2D221E] truncate max-w-full">
                           {seated ? bot.shortName : `+${bot.shortName}`}
                         </span>

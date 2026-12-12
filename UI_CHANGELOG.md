@@ -5,6 +5,19 @@
 
 ---
 
+## 增量批次 #44：独立个人主页、客态答题成绩与底部私聊关注（2026-12-13）
+
+- **对比基线 Commit**：`56e1fcd`
+- **涉及文件**：`src/App.tsx`、`src/types.ts`、`src/utils/profileNavigation.ts`、`src/data/guestQuizScores.ts`、`src/components/PersonPage.tsx`、`src/components/ProfileSummary.tsx`、`src/components/ProfileView.tsx`、`src/components/UserAvatar.tsx`、`src/components/CommentThread.tsx`、`src/components/MessagesView.tsx`、`src/components/FeedView.tsx`、`src/components/PartyAuditView.tsx`、`src/components/AuditGuideModal.tsx`、`src/components/UrgentWishBanner.tsx`
+- **改动摘要**：
+  1. **头像进入独立个人页**。点击他人头像打开客态主页，点击本人头像打开独立的「我的个人页」。从主页进入帖子或私聊后可逐级返回，支持浏览器后退和左边缘右滑。群成员卡等已有专属交互的入口沿用原操作。
+  2. **客态主页与答题成绩**。主客态复用个人资料卡。客态展示发布数、评论数、评论获赞和参与品类，可按「答题成绩」「发布」「评论」浏览该用户的记录。成绩卡展示往期验货、当期验货和已结算鉴定局的个人分数与称号。
+  3. **发消息与关注**。客态主页底部增加两个悬浮按钮，沿用首页底部导航的毛玻璃和黑白配色。「发消息」打开与对方的私聊并复用已有会话。「关注」支持取消，状态随浏览器本地数据保存。滚动区域为按钮及底部安全区预留空间。
+  4. **评论称号**。恢复主评论昵称后已有的称号及帮省金额，长文本可换行。
+  5. **验证**。生产构建通过。浏览器已验证客态成绩、关注切换及刷新保留、私聊复用和返回。覆盖 320px、390px、430px 屏宽及桌面预览，核对了悬浮按钮的位置与列表末项的滚动空间。
+
+---
+
 ## 增量批次 #43：帖子详情与晒账单字号适配、两级评论和帖子插眼（2026-12-13）
 
 - **对比基线 Commit**：`07ed9d4`。本批首版提交为 `907ead7`，后续补修基于该提交。

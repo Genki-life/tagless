@@ -10,10 +10,11 @@ interface CommentThreadProps {
   onLike: (rootId: string, replyId?: string) => void;
 }
 
-function CommentRow({ message, reply, onReply, onLike, children, addressedTo, detail }: {
+function CommentRow({ message, reply, onReply, onLike, children, addressedTo, badge, detail }: {
   message: CommentMessage;
   reply?: boolean;
   addressedTo?: string;
+  badge?: string;
   detail?: ReactNode;
   onReply: () => void;
   onLike: () => void;
@@ -24,7 +25,10 @@ function CommentRow({ message, reply, onReply, onLike, children, addressedTo, de
       <UserAvatar alt="" seed={message.author || message.avatarChar}
         className={reply ? 'comment-reply-avatar' : 'comment-avatar'} />
       <div className="min-w-0 flex-1">
-        <div className="detail-label [--detail-label-base:13px] font-semibold text-[#727783] wrap-anywhere">{message.author}</div>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="detail-label [--detail-label-base:13px] font-semibold text-[#727783] wrap-anywhere">{message.author}</span>
+          {badge && <span className="detail-label text-[#797F8B] wrap-anywhere">{badge}</span>}
+        </div>
         <p className="mt-0.5 detail-body whitespace-pre-wrap wrap-anywhere leading-[1.6] text-[#1D2029]">
           {addressedTo && <span className="text-[#62677A]">回复 @{addressedTo}：</span>}{message.content}
         </p>
@@ -54,7 +58,7 @@ export function CommentThread({ comment, expanded, onToggle, onReply, onLike }: 
   }
   return (
     <article className="py-3">
-      <CommentRow message={comment} onLike={() => onLike(comment.id)} onReply={() => replyTo(comment)}
+      <CommentRow message={comment} badge={comment.badge} onLike={() => onLike(comment.id)} onReply={() => replyTo(comment)}
         detail={comment.dupeName && <div className="mt-1 text-[13px] text-[#62677A]">
           平替 · {comment.dupeName}{comment.dupePrice != null && ` · ¥${comment.dupePrice}`}
         </div>}>

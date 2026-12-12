@@ -33,6 +33,9 @@ import { PublishModal } from './components/PublishModal';
 import { PublishArcPicker, type PublishChoice } from './components/PublishArcPicker';
 import { MessagesView } from './components/MessagesView';
 import { BombPartyModal } from './components/BombPartyModal';
+import { OpenProfile, useProfileNavigation } from './utils/profileNavigation';
+import { guestQuizScores, type GuestQuizScore } from './data/guestQuizScores';
+import { GuestProfile, PersonPageHeader, ProfilePageFrame } from './components/PersonPage';
 import { ProfileView } from './components/ProfileView';
 import { PanoramaView } from './components/PanoramaView';
 import { UserAvatar } from './components/UserAvatar';
@@ -53,6 +56,7 @@ interface PersistedState {
   user: UserProfile;
   diveResult: RarityResult | null;
   auditSession?: AuditSessionResult | null;
+  partyScores?: GuestQuizScore[];
 }
 
 function loadState(): PersistedState {
@@ -93,6 +97,8 @@ function loadState(): PersistedState {
 
 export const App: React.FC = () => {
   const [initial] = useState(loadState);
+  const { pages, push, back } = useProfileNavigation();
+  const visiting = pages.length > 0;
   const urlScreen = new URLSearchParams(window.location.search).get('screen');
   const [viewMode, setViewMode] = useState<ViewMode>(urlScreen === 'panorama' ? 'panorama' : 'single');
   const [mainTab, setMainTab] = useState<MainTab>(
@@ -123,6 +129,7 @@ export const App: React.FC = () => {
   const [historyDives, setHistoryDives] = useState<HistoryDiveCard[]>(initial.historyDives);
   const [user, setUser] = useState<UserProfile>(initial.user);
   const [diveResult, setDiveResult] = useState<RarityResult | null>(initial.diveResult);
+  const [partyScores, setPartyScores] = useState<GuestQuizScore[]>(initial.partyScores ?? []);
   const [auditSession, setAuditSession] = useState<AuditSessionResult | null>(initial.auditSession || null);
   const [auditResetEpoch, setAuditResetEpoch] = useState(0);
   const [isAuditPlaying, setIsAuditPlaying] = useState(false);
@@ -190,12 +197,12 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     try {
-      const payload: PersistedState = { cards, threads, radar, historyDives, user, diveResult, auditSession };
+      const payload: PersistedState = { cards, threads, radar, historyDives, user, diveResult, auditSession, partyScores };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore quota errors
     }
-  }, [cards, threads, radar, historyDives, user, diveResult, auditSession]);
+  }, [cards, threads, radar, historyDives, user, diveResult, auditSession, partyScores]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -216,6 +223,7 @@ export const App: React.FC = () => {
     setUser(INITIAL_USER);
     setDiveResult(null);
     setAuditSession(null);
+    setPartyScores([]);
     setAuditResetEpoch((n) => n + 1);
     setIsAuditPlaying(false);
     setActiveCardIdx(0);
@@ -343,12 +351,12 @@ export const App: React.FC = () => {
     kind?: 'dm' | 'emergency';
   }) => {
     const existing = threads.find((t) => t.title === opts.name && t.kind === (opts.kind || 'dm'));
+    const threadId = existing?.id ?? `dm-${Date.now()}`;
     if (existing) {
       setThreads((prev) => prev.map((t) => (t.id === existing.id ? { ...t, unread: 0 } : t)));
-      setActiveThreadId(existing.id);
     } else {
       const newThread: ChatThread = {
-        id: `dm-${Date.now()}`,
+        id: threadId,
         kind: opts.kind || 'dm',
         title: opts.name,
         subtitle: opts.relationTag,
@@ -379,8 +387,12 @@ export const App: React.FC = () => {
         ],
       };
       setThreads((prev) => [newThread, ...prev]);
-      setActiveThreadId(newThread.id);
     }
+    if (visiting) {
+      push({ kind: 'chat', id: threadId });
+      return;
+    }
+    setActiveThreadId(threadId);
     setDetailCardId(null);
     setShowScorecard(false);
     setShowReceiptVictims(false);
@@ -390,6 +402,10 @@ export const App: React.FC = () => {
   const handleOpenGroup = (groupId?: string) => {
     const targetId = groupId || 'grp-headphones';
     setThreads((prev) => prev.map((t) => (t.id === targetId ? { ...t, unread: 0 } : t)));
+    if (visiting) {
+      push({ kind: 'chat', id: targetId });
+      return;
+    }
     setDetailCardId(null);
     setMainTab('messages');
     setActiveThreadId(targetId);
@@ -805,10 +821,135 @@ export const App: React.FC = () => {
   const isImmersiveExploreTab = feedFilter === 'audit' || feedFilter === 'party' || feedFilter === 'receipt';
   const hideBottomNav = Boolean(activeThreadId || detailCard || publishPicker || publishShell || showBombParty);
 
+  const renderMessages = (threadId: string | null, standalone: boolean) => (
+    <MessagesView
+      myName={user.name}
+      threads={threads}
+      radar={radar}
+      cards={cards}
+      activeThreadId={threadId}
+      onSelectThread={(id) => {
+        if (id) {
+          setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: 0 } : t)));
+        }
+        if (!standalone) setActiveThreadId(id);
+        else if (id) push({ kind: 'chat', id });
+        else back();
+      }}
+      onGreetRadar={(cand) =>
+        openOrCreateDm({
+          name: cand.name,
+          char: cand.char,
+          bg: cand.bg,
+          relationTag: cand.matchLabel,
+          aiContext: cand.aiContext,
+          icebreakers: cand.icebreakers,
+        })
+      }
+      onRotateRadar={() => setRadar((prev) => [...prev.slice(1), prev[0]])}
+      onSendMessage={handleSendMessage}
+      onSendProductCard={handleSendProductCard}
+      onSendQuizCard={handleSendQuizCard}
+      onAnswerQuizCard={handleAnswerQuizCard}
+      onSendBuddyInvite={handleSendBuddyInvite}
+      onToggleGroupStance={handleToggleGroupStance}
+      onJumpMemberToDm={(name, char, bg, ctx) =>
+        openOrCreateDm({
+          name,
+          char,
+          bg,
+          relationTag: '同群审批结缘',
+          aiContext: `你们在「${ctx}」中一起参与了消费决策`,
+          icebreakers: ['刚才看你在群里说的太有道理了！', '平时也经常看二手数码吗？'],
+        })
+      }
+    />
+  );
+
+  const renderMyProfile = (standalone: boolean) => (
+    <ProfileView
+      standalone={standalone}
+      user={user}
+      historyDives={historyDives}
+      myCards={cards.filter((c) => standalone ? c.author === user.name : c.type === 'wish' || c.type === 'pk')}
+      watchedCards={cards.filter(c => c.userWatching)}
+      buddies={threads.filter((t) => t.isBuddy)}
+      onRedeem={handleRedeem}
+      onCompleteCategoryQuiz={(cat) => {
+        setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 25 }));
+        showToast(`通过「${cat}」认证题包 · +25 清醒值`);
+      }}
+      onOpenCardDetail={c => standalone ? push({ kind: 'post', id: c.id }) : setDetailCardId(c.id)}
+      onOpenBuddyChat={(tid) => {
+        if (standalone) push({ kind: 'chat', id: tid });
+        else {
+          setMainTab('messages');
+          setActiveThreadId(tid);
+        }
+      }}
+      onOpenBombParty={() => standalone ? push({ kind: 'party', id: 'bomb' }) : setShowBombParty(true)}
+    />
+  );
+
+  const renderPost = (card: FeedCard, onClose: () => void) => (
+    <DetailModal
+      key={card.id}
+      card={card}
+      onToggleWatch={() => setCards(prev => prev.map(c => c.id === card.id ? {
+        ...c,
+        userWatching: !c.userWatching,
+        watchCount: Math.max(0, (c.watchCount ?? 0) + (c.userWatching ? -1 : 1)),
+      } : c))}
+      onClose={onClose}
+      onOpenGroup={handleOpenGroup}
+      onCallEmergency={handleCallEmergency}
+      onAddComment={handleAddComment}
+      onAddAuthorUpdate={handleAddAuthorUpdate}
+      onSettleCard={handleSettleCard}
+      collapsedThreads={collapsedThreads.get(card.id)}
+      onToggleThread={commentId => toggleThread(card.id, commentId)}
+      onLikeComment={handleLikeComment}
+    />
+  );
+
+  const toggleFollowing = (name: string) => setUser(previous => {
+    const names = previous.followingNames ?? [];
+    return { ...previous, followingNames: names.includes(name) ? names.filter(item => item !== name) : [...names, name] };
+  });
+
+  const profilePages = pages.map((page, index) => {
+    const mine = page.id === user.name;
+    const card = page.kind === 'post' ? cards.find(item => item.id === page.id) : undefined;
+    return (
+      <ProfilePageFrame key={`${index}-${page.kind}-${page.id}`} onBack={back} hidden={index < pages.length - 1}>
+        <div className="relative flex h-full flex-col">
+          {page.kind === 'person' && <>
+            <PersonPageHeader title={mine ? '我的个人页' : '个人主页'} onBack={back} />
+            {mine ? renderMyProfile(true) : <GuestProfile name={page.id} cards={cards}
+              scores={guestQuizScores(page.id, auditSession, partyScores)}
+              following={user.followingNames?.includes(page.id) ?? false}
+              onToggleFollow={() => toggleFollowing(page.id)}
+              onMessage={() => openOrCreateDm({
+                name: page.id, char: page.id.slice(-1), bg: '#EAECEF', relationTag: '私聊',
+                aiContext: '从个人主页发起的对话', icebreakers: [],
+              })}
+              onOpenPost={id => push({ kind: 'post', id })} />}
+          </>}
+          {page.kind === 'post' && (card ? renderPost(card, back) : <PersonPageHeader title="帖子已不存在" onBack={back} />)}
+          {page.kind === 'chat' && (threads.some(thread => thread.id === page.id)
+            ? renderMessages(page.id, true) : <PersonPageHeader title="会话已不存在" onBack={back} />)}
+          {page.kind === 'party' && <BombPartyModal onClose={back} onToast={showToast} />}
+        </div>
+      </ProfilePageFrame>
+    );
+  });
+  const covered = { inert: visiting ? '' : undefined };
+
   return (
+    <OpenProfile.Provider value={name => push({ kind: 'person', id: name })}>
     <div className="h-screen w-screen overflow-hidden flex flex-col">
       {/* Desktop Top Control Bar (hidden on narrow mobile) */}
-      <header className="hidden sm:flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur-md border-b border-black/6 shrink-0 z-30">
+      <header {...covered} className="hidden sm:flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur-md border-b border-black/6 shrink-0 z-30">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-[#111318] text-white flex items-center justify-center text-[13px] font-bold">
             拆
@@ -847,6 +988,8 @@ export const App: React.FC = () => {
 
       {/* Main Content Area */}
       {viewMode === 'panorama' ? (
+        <>
+        <div className="contents" {...covered}>
         <PanoramaView
           cards={cards}
           threads={threads}
@@ -871,6 +1014,9 @@ export const App: React.FC = () => {
             }
           }}
         />
+        </div>
+        {visiting && <div className="fixed inset-0 z-[100] bg-white sm:inset-y-8 sm:inset-x-auto sm:left-1/2 sm:w-[390px] sm:-translate-x-1/2 sm:overflow-hidden sm:rounded-[30px] sm:shadow-2xl">{profilePages}</div>}
+        </>
       ) : (
         <main className="flex-1 flex items-center justify-center sm:p-3 overflow-hidden">
           {/* Mobile Phone Frame — Strictly locked 390x844 (iPhone 15 Pro) aspect ratio with proportional desktop scaling */}
@@ -882,6 +1028,7 @@ export const App: React.FC = () => {
             }
             className="w-full h-full sm:w-[390px] sm:h-[844px] sm:shrink-0 bg-white sm:rounded-[46px] sm:shadow-[0_24px_70px_rgba(17,19,24,0.16)] sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-transform duration-150"
           >
+            <div className="contents" {...covered}>
             {/* iOS Status Bar — Clean dark text over airy Lumo canvas */}
             <div
               className={`hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold shrink-0 select-none z-30 text-[#111318] ${
@@ -921,6 +1068,7 @@ export const App: React.FC = () => {
                 onNominateAuditAnswer={handleNominateAuditAnswer}
                 onAuditGameActiveChange={setIsAuditPlaying}
                 onChatWithAuditPeer={handleChatWithAuditPeer}
+                onCompletePartyQuiz={results => setPartyScores(previous => [...results, ...previous])}
                 onAddFriendFromParty={handleAddFriendFromParty}
                 myName={user.name}
                 myAvatarSeed={user.name || user.avatarChar}
@@ -952,68 +1100,9 @@ export const App: React.FC = () => {
               />
             </div>
 
-            {mainTab === 'messages' && (
-              <MessagesView
-                threads={threads}
-                radar={radar}
-                cards={cards}
-                activeThreadId={activeThreadId}
-                onSelectThread={(id) => {
-                  if (id) {
-                    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: 0 } : t)));
-                  }
-                  setActiveThreadId(id);
-                }}
-                onGreetRadar={(cand) =>
-                  openOrCreateDm({
-                    name: cand.name,
-                    char: cand.char,
-                    bg: cand.bg,
-                    relationTag: cand.matchLabel,
-                    aiContext: cand.aiContext,
-                    icebreakers: cand.icebreakers,
-                  })
-                }
-                onRotateRadar={() => setRadar((prev) => [...prev.slice(1), prev[0]])}
-                onSendMessage={handleSendMessage}
-                onSendProductCard={handleSendProductCard}
-                onSendQuizCard={handleSendQuizCard}
-                onAnswerQuizCard={handleAnswerQuizCard}
-                onSendBuddyInvite={handleSendBuddyInvite}
-                onToggleGroupStance={handleToggleGroupStance}
-                onJumpMemberToDm={(name, char, bg, ctx) =>
-                  openOrCreateDm({
-                    name,
-                    char,
-                    bg,
-                    relationTag: '同群审批结缘',
-                    aiContext: `你们在「${ctx}」中一起参与了消费决策`,
-                    icebreakers: ['刚才看你在群里说的太有道理了！', '平时也经常看二手数码吗？'],
-                  })
-                }
-              />
-            )}
+            {mainTab === 'messages' && renderMessages(activeThreadId, false)}
 
-            {mainTab === 'profile' && (
-              <ProfileView
-                user={user}
-                historyDives={historyDives}
-                myCards={cards.filter((c) => c.type === 'wish' || c.type === 'pk')}
-                watchedCards={cards.filter(c => c.userWatching)}
-                buddies={threads.filter((t) => t.isBuddy)}
-                onRedeem={handleRedeem}
-                onCompleteCategoryQuiz={(cat) => {
-                  setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 25 }));
-                  showToast(`通过「${cat}」认证题包 · +25 清醒值`);
-                }}
-                onOpenCardDetail={(c) => setDetailCardId(c.id)}
-                onOpenBuddyChat={(tid) => {
-                  setMainTab('messages');
-                  setActiveThreadId(tid);
-                }}
-                onOpenBombParty={() => setShowBombParty(true)}
-              />
-            )}
+            {mainTab === 'profile' && renderMyProfile(false)}
 
             {/* Floating Lumo Liquid-Glass Bottom Navigation — z-50, smoothly slides down & hides during active audit/party gameplay */}
             {!hideBottomNav && (
@@ -1127,26 +1216,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {detailCard && (
-              <DetailModal
-                key={detailCard.id}
-                card={detailCard}
-                onToggleWatch={() => setCards(prev => prev.map(c => c.id === detailCard.id ? {
-                  ...c,
-                  userWatching: !c.userWatching,
-                  watchCount: Math.max(0, (c.watchCount ?? 0) + (c.userWatching ? -1 : 1)),
-                } : c))}
-                onClose={() => setDetailCardId(null)}
-                onOpenGroup={handleOpenGroup}
-                onCallEmergency={handleCallEmergency}
-                onAddComment={handleAddComment}
-                onAddAuthorUpdate={handleAddAuthorUpdate}
-                onSettleCard={handleSettleCard}
-                collapsedThreads={collapsedThreads.get(detailCard.id)}
-                onToggleThread={commentId => toggleThread(detailCard.id, commentId)}
-                onLikeComment={handleLikeComment}
-              />
-            )}
+            {detailCard && renderPost(detailCard, () => setDetailCardId(null))}
 
             {publishPicker && (
               <PublishArcPicker
@@ -1243,9 +1313,11 @@ export const App: React.FC = () => {
               </div>
             )}
 
+            </div>
+            {profilePages}
             {/* Non-overlapping Top Center Toast */}
             {toast && (
-              <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#111318] text-white text-[12px] font-medium shadow-lg whitespace-nowrap pointer-events-none">
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-[#111318] text-white text-[12px] font-medium shadow-lg whitespace-nowrap pointer-events-none">
                 {toast}
               </div>
             )}
@@ -1253,6 +1325,7 @@ export const App: React.FC = () => {
         </main>
       )}
     </div>
+    </OpenProfile.Provider>
   );
 };
 

@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import { Award, ShoppingBag, MessageCircle, X, GraduationCap, Check, Flame } from 'lucide-react';
 import { ChatThread, FeedCard, HistoryDiveCard, UserProfile } from '../types';
 import { BellCurveSvg } from './BellCurveSvg';
+import { ProfileSummary } from './ProfileSummary';
 import { UserAvatar } from './UserAvatar';
 
 interface ProfileViewProps {
+  standalone?: boolean;
   user: UserProfile;
   historyDives: HistoryDiveCard[];
   myCards: FeedCard[];
@@ -30,6 +32,7 @@ const WEEK_TREND = [
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   user,
+  standalone,
   historyDives,
   myCards,
   watchedCards,
@@ -48,15 +51,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-[#F5F5F7] overflow-y-auto no-scrollbar pb-[calc(var(--dock-height)+44px)] relative">
       <div className="px-5 pt-4 space-y-6">
-        {/* Minimal Airy Header: Avatar + Core Metrics + Short 2-3 Char Action Pills */}
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <h1 className="font-display text-[24px] font-black tracking-[-0.025em] text-[#0D0E12]">{user.name}</h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#0D0E12] text-white text-[11px] font-bold">
-                {user.rankTitle}
-              </span>
-            </div>
+        <ProfileSummary name={user.name} title={user.rankTitle} passiveAvatar={standalone}
+          stats={[
+            { label: '清醒值', value: user.clarityPoints, onClick: () => setShowStore(true) },
+            { label: '帮省', value: `¥${user.helpedSavedAmount.toLocaleString()}` },
+            { label: '搭子', value: buddies.length },
+          ]}
+          headerAction={
             <button
               onClick={onOpenBombParty}
               className="lumo-glass-pill px-3.5 py-1.5 rounded-full text-[#0D0E12] font-display text-[12px] font-bold inline-flex items-center gap-1 active:scale-95"
@@ -64,36 +65,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <Flame className="w-3.5 h-3.5 text-[#E8A328]" />
               <span>炸弹房</span>
             </button>
-          </div>
-
-          <div className="flex items-center gap-5">
-            <UserAvatar
-              seed={user.name || user.avatarChar}
-              alt={user.name}
-              className="w-15 h-15 ring-2 ring-white shadow-[0_8px_20px_rgba(13,14,18,0.12)]"
-            />
-            <div className="flex-1 grid grid-cols-3 gap-2">
-              <button onClick={() => setShowStore(true)} className="text-left">
-                <div className="text-[11px] text-[#646A78]">清醒值</div>
-                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
-                  {user.clarityPoints}
-                </div>
-              </button>
-              <div className="text-left">
-                <div className="text-[11px] text-[#646A78]">帮省</div>
-                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
-                  ¥{user.helpedSavedAmount.toLocaleString()}
-                </div>
-              </div>
-              <div className="text-left">
-                <div className="text-[11px] text-[#646A78]">搭子</div>
-                <div className="font-display text-[20px] font-black text-[#0D0E12] tabular-nums mt-0.5">
-                  {buddies.length}
-                </div>
-              </div>
-            </div>
-          </div>
-
+          }>
           {/* Dual Minimal Action Pills */}
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -111,7 +83,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <span>认证</span>
             </button>
           </div>
-        </div>
+        </ProfileSummary>
 
         {/* Deduplicated 7-Day Dive Check-in Dots ONLY (Zero redundant polyline chart, zero heavy border!) */}
         <div className="rounded-[24px] bg-white p-5 space-y-4 shadow-[0_8px_24px_rgba(17,19,24,0.03)]">
@@ -192,6 +164,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Sub-Tab 2: My Wishes & Settlement */}
         {subTab === 'wishes' && (
           <div className="space-y-2.5 pb-2">
+            {standalone && !myCards.length && <p className="py-5 text-center text-sm text-[#646A78]">还没有发布帖子</p>}
             {myCards.map((c) => (
               <button
                 key={c.id}

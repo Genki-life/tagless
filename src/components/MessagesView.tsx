@@ -16,6 +16,7 @@ import { ChatThread, FeedCard, RadarCandidate } from '../types';
 import { UserAvatar } from './UserAvatar';
 
 interface MessagesViewProps {
+  myName: string;
   threads: ChatThread[];
   radar: RadarCandidate[];
   cards: FeedCard[];
@@ -33,6 +34,7 @@ interface MessagesViewProps {
 }
 
 export const MessagesView: React.FC<MessagesViewProps> = ({
+  myName,
   threads,
   radar,
   cards,
@@ -94,13 +96,14 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           <div className="flex flex-col items-center text-center px-12">
             <div className="flex items-center -space-x-2 mb-1">
               <UserAvatar
+                passive={activeThread.kind === 'group'}
                 seed={activeThread.title || activeThread.avatarChar}
                 alt={activeThread.title}
                 className="w-9 h-9 ring-2 ring-white"
               />
               {activeThread.kind !== 'group' && (
                 <UserAvatar
-                  seed="晚"
+                  seed={myName} profileName={myName}
                   alt="我"
                   className="w-6 h-6 ring-2 ring-white self-end"
                 />
@@ -158,21 +161,24 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             return (
               <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                 <div className={`flex items-end gap-2 max-w-[84%] ${isMe ? 'flex-row-reverse' : ''}`}>
-                  {!isMe && (
+                  {!isMe && (activeThread.kind === 'group' ? (
                     <button
                       onClick={() =>
-                        activeThread.kind === 'group' &&
                         setSelectedMember({ name: msg.senderName, char: msg.senderChar, bg: msg.senderBg })
                       }
                       className="rounded-full shrink-0 active:scale-95 transition-transform"
                     >
                       <UserAvatar
+                        passive
                         seed={msg.senderName || msg.senderChar}
                         alt={msg.senderName}
                         className="w-7 h-7 ring-1 ring-black/5"
                       />
                     </button>
-                  )}
+                  ) : (
+                    <UserAvatar seed={msg.senderName} alt={msg.senderName} passive={msg.sender === 'system'}
+                      className="w-7 h-7 ring-1 ring-black/5" />
+                  ))}
 
                   {msg.text && (
                     <div
@@ -452,6 +458,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             >
               <div className="relative">
                 <UserAvatar
+                  passive
                   seed={cand.name || cand.char}
                   alt={cand.name}
                   className="w-16 h-16 shadow-[0_8px_20px_rgba(17,19,24,0.08)] ring-2 ring-white"
@@ -498,13 +505,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             <div className="py-12 text-center text-[13px] text-[#8E94A4]">暂无会话</div>
           ) : (
             filteredThreads.map((t) => (
-              <button
+              <div
                 key={t.id}
-                onClick={() => onSelectThread(t.id)}
-                className="w-full py-4 flex items-center gap-3.5 text-left active:opacity-75"
+                className="relative w-full py-4 flex items-center gap-3.5 text-left active:opacity-75"
               >
-                <div className="relative shrink-0">
+                <div className={`relative shrink-0 ${t.kind === 'group' ? 'pointer-events-none' : 'z-10'}`}>
                   <UserAvatar
+                    passive={t.kind === 'group'}
                     seed={t.kind === 'group' ? t.avatarChar : t.title || t.avatarChar}
                     alt={t.title}
                     className={`w-14 h-14 ring-1 ring-black/5 ${
@@ -512,20 +519,20 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     }`}
                   />
                   {t.unread > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+                    <span className="pointer-events-none absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E35B87] text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
                       {t.unread}
                     </span>
                   )}
                 </div>
 
-                <div className="flex-1 min-w-0">
+                <button onClick={() => onSelectThread(t.id)} className="flex-1 min-w-0 text-left after:absolute after:inset-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display text-[17px] font-bold text-[#0D0E12] truncate">{t.title}</span>
                     <span className="text-[11px] text-[#9AA0AE] shrink-0">{t.lastTime}</span>
                   </div>
                   <div className="text-[14px] text-[#646A78] truncate mt-1">{t.subtitle}</div>
-                </div>
-              </button>
+                </button>
+              </div>
             ))
           )}
         </div>
