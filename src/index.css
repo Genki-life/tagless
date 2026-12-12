@@ -17,6 +17,36 @@
   }
 }
 
+.feed-pager {
+  --feed-top: 92px;
+  --feed-bottom: calc(var(--dock-height) + 30px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding-block: var(--feed-top) var(--feed-bottom);
+  scroll-padding-block: var(--feed-top) var(--feed-bottom);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  background: #fafafc;
+}
+
+.feed-page {
+  position: relative;
+  flex: 0 0 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-inline: 1rem;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  visibility: hidden;
+}
+
 /* Scale detail typography over the 402–440px content-width range. */
 .post-detail {
   container-type: inline-size;

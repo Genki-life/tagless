@@ -1,3 +1,4 @@
+import { FeedPager } from './FeedPager';
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, Flame, Users } from 'lucide-react';
 import { UserAvatar } from './UserAvatar';
@@ -215,11 +216,11 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
   return (
     <div className="relative h-full w-full overflow-hidden">
       {/* Vertical Snap Feed of Old Bills Topic Cards */}
-      <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+      <FeedPager>
         {EDITOR_BILL_TOPICS.map((topic) => (
           <section
             key={topic.id}
-            className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+            className="feed-page"
           >
             {/* Rounded Big Card with Warm Honey-Amber Radial Sky */}
             <div
@@ -320,7 +321,7 @@ export const OldBillsTopicView: React.FC<OldBillsTopicViewProps> = ({
             </div>
           </section>
         ))}
-      </div>
+      </FeedPager>
 
       {/* ==================== LEVEL-2 DETAIL PAGE: OLD BILLS TOPIC & CONFESSIONS (Exact DetailModal Header Style!) ==================== */}
       {activeDetail && (

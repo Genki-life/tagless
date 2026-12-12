@@ -1,3 +1,4 @@
+import { FeedPager } from './FeedPager';
 import type { GuestQuizScore } from '../data/guestQuizScores';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -492,9 +493,9 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
 
       {/* ==================== STAGE 1: PARTY LOBBY (Hero Big Card + 2 Waiting Room Big Cards, Vertical Snap) ==================== */}
       {stage === 'lobby' && (
-        <div className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]">
+        <FeedPager>
           {/* Card 0: Party Hero Big Card */}
-          <section className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+          <section className="feed-page">
           {/* Rounded Big Card with Light Creamy Apricot-Peach Radial Sky */}
           <div
             style={{
@@ -684,7 +685,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
             return (
               <section
                 key={room.id}
-                className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+                className="feed-page"
               >
                 <div
                   style={{
@@ -812,7 +813,7 @@ export const PartyAuditView: React.FC<PartyAuditViewProps> = ({
               </section>
             );
           })}
-        </div>
+        </FeedPager>
       )}
 
       {/* ==================== STAGE 2 & 3: LIVE SYNCED PARTY GAME ==================== */}

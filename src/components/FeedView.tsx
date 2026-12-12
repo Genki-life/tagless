@@ -1,3 +1,4 @@
+import { FeedPager, feedCardTop, visibleFeedIndex } from './FeedPager';
 import type { GuestQuizScore } from '../data/guestQuizScores';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -127,6 +128,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onQuickChatAuthor,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const reportedIndex = useRef<number | null>(null);
   const mountedRef = useRef(false);
   const ignoringScrollRef = useRef(false);
   const [animatingAction, setAnimatingAction] = useState<{ cardId: string; kind: 'tear' | 'stamp'; key: number } | null>(
@@ -190,7 +192,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
 
     if (!mountedRef.current || filterChanged) {
       const clampedIdx = Math.max(0, Math.min(activeIndex, Math.max(0, curatedSlots.length - 1)));
-      const targetTop = clampedIdx * el.clientHeight;
+      const targetTop = feedCardTop(el, clampedIdx);
       ignoringScrollRef.current = true;
       el.scrollTop = targetTop;
       const slot = curatedSlots[clampedIdx];
@@ -213,7 +215,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
     const el = scrollerRef.current;
     if (!el || isImmersiveTab || scrollTargetIndex < 0 || el.clientHeight === 0) return;
 
-    el.scrollTo({ top: scrollTargetIndex * el.clientHeight, behavior: 'instant' });
+    el.scrollTo({ top: feedCardTop(el, scrollTargetIndex), behavior: 'instant' });
     if (filter === 'all' && scrollTargetCardId) onHomeSlotVisible(scrollTargetCardId);
     onScrollTargetReached(scrollTargetIndex);
   }, [filter, isImmersiveTab, onHomeSlotVisible, onScrollTargetReached, scrollTargetCardId, scrollTargetIndex]);
@@ -223,7 +225,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
     if (!mountedRef.current || isImmersiveTab || ignoringScrollRef.current) return;
     const el = scrollerRef.current;
     if (!el) return;
-    const targetTop = activeIndex * el.clientHeight;
+    if (reportedIndex.current === activeIndex) return;
+    const targetTop = feedCardTop(el, activeIndex);
     if (Math.abs(el.scrollTop - targetTop) > 12) {
       el.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
@@ -233,10 +236,11 @@ export const FeedView: React.FC<FeedViewProps> = ({
     if (isImmersiveTab) return;
     const el = scrollerRef.current;
     if (!el || el.clientHeight === 0) return;
-    const idx = Math.round(el.scrollTop / el.clientHeight);
+    const idx = visibleFeedIndex(el);
     const slot = curatedSlots[idx];
     if (!slot) return;
     if (filter === 'all') onHomeSlotVisible(slot.id);
+    reportedIndex.current = idx;
     if (!ignoringScrollRef.current && idx !== activeIndex) onIndexChange(idx);
   };
 
@@ -346,13 +350,11 @@ export const FeedView: React.FC<FeedViewProps> = ({
       )}
 
       {/* Mode 2: Persistently Mounted Bright White Full-Screen Vertical Snap Feed (Curated 5-Card 「拆签」 Feed!) */}
-      <div
-        ref={scrollerRef}
+      <FeedPager
+        scrollerRef={scrollerRef}
         onScroll={handleScroll}
         aria-hidden={isImmersiveTab}
-        className={`h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar ${
-          isImmersiveTab ? 'invisible pointer-events-none' : 'visible pointer-events-auto'
-        }`}
+        className={isImmersiveTab ? 'invisible pointer-events-none' : 'visible pointer-events-auto'}
       >
         {curatedSlots.map((slot, idx) => {
           const hasNext = idx < curatedSlots.length - 1;
@@ -369,7 +371,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             return (
               <section
                 key={slot.id}
-                className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+                className="feed-page"
               >
                 <div
                   style={{
@@ -579,7 +581,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             return (
               <section
                 key={slot.id}
-                className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+                className="feed-page"
               >
                 <div
                   style={{
@@ -701,7 +703,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             return (
               <section
                 key={slot.id}
-                className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+                className="feed-page"
               >
                 <div
                   style={{
@@ -827,7 +829,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
           return (
             <section
               key={card.id}
-              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+              className="feed-page"
             >
               {/* Minimalist Lumo Botanical Studio Card */}
               <div
@@ -1132,7 +1134,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
             </section>
           );
         })}
-      </div>
+      </FeedPager>
     </div>
   );
 };

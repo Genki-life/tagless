@@ -1,3 +1,4 @@
+import { FeedPager, feedCardTop } from './FeedPager';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -210,7 +211,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
   const scrollToAuditCard = (cardIdx: number) => {
     const el = cardScrollerRef.current;
     if (!el) return;
-    el.scrollTo({ top: cardIdx * el.clientHeight, behavior: 'smooth' });
+    el.scrollTo({ top: feedCardTop(el, cardIdx), behavior: 'smooth' });
   };
 
   // Notify parent to hide/show top & bottom floating navbars (also slide out when drawer/modal is open)
@@ -550,12 +551,9 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
 
       {/* ==================== CARD MODE (IDLE & SUMMARY — Exact Same Snap Container & Smooth Scroll as 推荐!) ==================== */}
       {isCardMode && (
-        <div
-          ref={cardScrollerRef}
-          className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-[#FAFAFC]"
-        >
+        <FeedPager scrollerRef={cardScrollerRef}>
           {/* Card 0: Today's 3/4 3D CRT Big Card + Dual Pill Buttons */}
-          <section className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]">
+          <section className="feed-page">
           {/* Rounded Single Card with Clean Soft Indigo-Lavender Radial Sky */}
           <div
             style={{
@@ -799,7 +797,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
           {PAST_AUDIT_ISSUES.map((issue) => (
             <section
               key={issue.id}
-              className="h-full w-full snap-start snap-always relative flex flex-col justify-between pt-[92px] pb-[calc(var(--dock-height)+30px)] px-4 overflow-hidden bg-[#FAFAFC]"
+              className="feed-page"
             >
               {/* Rounded Big Card Container */}
               <div
@@ -925,7 +923,7 @@ export const DailyAuditView: React.FC<DailyAuditViewProps> = ({
               </div>
             </section>
           ))}
-        </div>
+        </FeedPager>
       )}
 
       {/* ==================== ACTIVE GAMEPLAY MODE (PLAYING & FEEDBACK — Full-Screen Pixel Boutique + CRT HUD) ==================== */}
