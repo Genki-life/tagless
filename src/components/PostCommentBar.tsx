@@ -108,8 +108,9 @@ export function PostCommentBar({ open, replyTarget, onOpenChange, watched, watch
         <PencilLine size={17} className="shrink-0" /><span className="truncate">{content || '评一句…'}</span>
       </button>
       <button onClick={onToggleWatch} aria-pressed={watched}
-        className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 detail-action font-semibold tabular-nums aria-pressed:text-[#5358D6]">
-        <Eye size={20} aria-hidden="true" />
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 detail-action font-semibold tabular-nums">
+        <Eye size={20} aria-hidden="true"
+          className={watched ? 'text-black fill-current [&>circle]:stroke-white' : undefined} />
         {watched ? '已插眼' : '插眼'} {watchCount}
       </button>
     </div>

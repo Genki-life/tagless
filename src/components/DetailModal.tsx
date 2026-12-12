@@ -23,6 +23,8 @@ interface DetailModalProps {
   onAddComment: (cardId: string, payload: CommentDraft, target?: CommentReplyTarget) => void;
   onAddAuthorUpdate: (cardId: string, text: string) => void;
   onSettleCard: (cardId: string, outcome: 'saved' | 'bought_happy' | 'regret') => void;
+  collapsedThreads?: ReadonlySet<string>;
+  onToggleThread: (commentId: string) => void;
   onLikeComment: (cardId: string, rootId: string, replyId?: string) => void;
 }
 
@@ -35,6 +37,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   onToggleWatch,
   onAddAuthorUpdate,
   onSettleCard,
+  collapsedThreads,
+  onToggleThread,
   onLikeComment,
 }) => {
   const theme = getPostCardWaveTheme(card);
@@ -412,6 +416,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             <div>
               {filteredComments.map(comment => (
                 <CommentThread key={comment.id} comment={comment} onReply={openComposer}
+                  expanded={!collapsedThreads?.has(comment.id)} onToggle={() => onToggleThread(comment.id)}
                   onLike={(rootId, replyId) => onLikeComment(card.id, rootId, replyId)} />
               ))}
             </div>

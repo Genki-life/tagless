@@ -21,6 +21,7 @@ import {
   INITIAL_USER,
 } from './data/seedData';
 import { generateSimulatedReply } from './utils/scoring';
+import { initialCollapsedThreads } from './utils/comments';
 import { HOME_FEED_START_SLOT_ID } from './utils/feedOrder';
 import { AuditMatchPeer, AuditSessionResult } from './data/dailyAuditData';
 import { FeedView } from './components/FeedView';
@@ -63,6 +64,7 @@ function loadState(): PersistedState {
       for (const card of saved.cards) {
         const seedCard = INITIAL_FEEDS.find(seed => seed.id === card.id);
         if (!seedCard) continue;
+        if (card.comments.length === 0) card.comments = [...seedCard.comments];
         for (const comment of card.comments) {
           const seed = seedCard.comments.find(item => item.id === comment.id);
           if (!seed) continue;
@@ -115,6 +117,7 @@ export const App: React.FC = () => {
   const publishAnchorId = useRef<string | null>(null);
 
   const [cards, setCards] = useState<FeedCard[]>(initial.cards);
+  const [collapsedThreads, setCollapsedThreads] = useState(() => initialCollapsedThreads(initial.cards));
   const [threads, setThreads] = useState<ChatThread[]>(initial.threads);
   const [radar, setRadar] = useState<RadarCandidate[]>(initial.radar);
   const [historyDives, setHistoryDives] = useState<HistoryDiveCard[]>(initial.historyDives);
@@ -206,6 +209,7 @@ export const App: React.FC = () => {
     localStorage.removeItem('tagless_audit_progress_v1');
     localStorage.removeItem('tagless_audit_peer_match_v2');
     setCards(INITIAL_FEEDS);
+    setCollapsedThreads(initialCollapsedThreads(INITIAL_FEEDS));
     setThreads(INITIAL_THREADS);
     setRadar(INITIAL_RADAR);
     setHistoryDives(INITIAL_HISTORY_DIVES);
@@ -484,6 +488,15 @@ export const App: React.FC = () => {
       setUser((u) => ({ ...u, clarityPoints: u.clarityPoints + 20 }));
       showToast('已提交买后结案回执 · +20 清醒值');
     }
+  };
+
+  const toggleThread = (cardId: string, commentId: string) => {
+    setCollapsedThreads(previous => {
+      const collapsed = new Set(previous.get(cardId));
+      if (collapsed.has(commentId)) collapsed.delete(commentId);
+      else collapsed.add(commentId);
+      return new Map(previous).set(cardId, collapsed);
+    });
   };
 
   const handleLikeComment = (cardId: string, rootId: string, replyId?: string) => {
@@ -1129,6 +1142,8 @@ export const App: React.FC = () => {
                 onAddComment={handleAddComment}
                 onAddAuthorUpdate={handleAddAuthorUpdate}
                 onSettleCard={handleSettleCard}
+                collapsedThreads={collapsedThreads.get(detailCard.id)}
+                onToggleThread={commentId => toggleThread(detailCard.id, commentId)}
                 onLikeComment={handleLikeComment}
               />
             )}

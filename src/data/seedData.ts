@@ -333,7 +333,20 @@ export const INITIAL_FEEDS: FeedCard[] = [
     ],
     aiSummaryBuy: '已有 3,280 个微信群在周末晚上开局晒踩雷单品。',
     aiSummarySkip: '单人也可一键开房与 3 位 AI 牌友实时接龙体验。',
-    comments: [],
+    comments: [
+      {
+        id: 'c-party-1',
+        author: '林小满',
+        avatarChar: '满',
+        avatarBg: '#98B5FF',
+        badge: '居家鉴宝师',
+        stance: 'buy',
+        content: '我们四个人居然有三个都买过酸奶机，最后一轮全撞词了。',
+        likes: 6,
+        time: '18分钟前',
+        location: '上海',
+      },
+    ],
     authorUpdates: [],
   },
 ];

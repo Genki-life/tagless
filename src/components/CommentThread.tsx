@@ -1,9 +1,11 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { CommentItem, CommentMessage, CommentReplyTarget } from '../types';
 import { UserAvatar } from './UserAvatar';
 
 interface CommentThreadProps {
   comment: CommentItem;
+  expanded: boolean;
+  onToggle: () => void;
   onReply: (target: CommentReplyTarget) => void;
   onLike: (rootId: string, replyId?: string) => void;
 }
@@ -44,8 +46,7 @@ function CommentRow({ message, reply, onReply, onLike, children, addressedTo, de
   );
 }
 
-export function CommentThread({ comment, onReply, onLike }: CommentThreadProps) {
-  const [expanded, setExpanded] = useState(false);
+export function CommentThread({ comment, expanded, onToggle, onReply, onLike }: CommentThreadProps) {
   const listId = useId();
   const replies = comment.replies ?? [];
   function replyTo(message: CommentMessage) {
@@ -57,7 +58,7 @@ export function CommentThread({ comment, onReply, onLike }: CommentThreadProps) 
         detail={comment.dupeName && <div className="mt-1 text-[13px] text-[#62677A]">
           平替 · {comment.dupeName}{comment.dupePrice != null && ` · ¥${comment.dupePrice}`}
         </div>}>
-        <div id={listId} hidden={replies.length > 1 && !expanded} className="space-y-2">
+        <div id={listId} hidden={!expanded} className="space-y-2">
           {replies.map(reply => (
             <CommentRow key={reply.id} message={reply} reply
               addressedTo={reply.replyToId !== comment.id ? reply.replyToAuthor : undefined}
@@ -65,7 +66,7 @@ export function CommentThread({ comment, onReply, onLike }: CommentThreadProps) 
           ))}
         </div>
         {replies.length > 1 && (
-          <button aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(value => !value)}
+          <button aria-expanded={expanded} aria-controls={listId} onClick={onToggle}
             className="flex min-h-8 items-center gap-1.5 text-[12px] font-semibold text-[#727783]">
             <span aria-hidden="true" className="mr-1 h-px w-5 bg-[#D6D8DF]" />
             {expanded ? '收起' : `展开${replies.length}条回复`}
