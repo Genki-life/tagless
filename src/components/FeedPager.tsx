@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type RefObject } from 'react';
 
+const snapTolerance = 1;
+const fadeDistance = 16;
+
 export function feedCardTop(pager: HTMLElement, index: number) {
   const first = pager.firstElementChild as HTMLElement | null;
   const card = pager.children[index] as HTMLElement | undefined;
@@ -26,12 +29,26 @@ export function FeedPager({ scrollerRef, className = '', ...props }: Props) {
   useLayoutEffect(() => {
     const pager = ref.current!;
     let visible = new Set<HTMLElement>();
+    let previousTop = pager.scrollTop;
+    let settledCard: Element | null = null;
+    function beginDrag() {
+      settledCard = null;
+    }
     function update() {
       const current = visibleFeedIndex(pager);
-      const delta = pager.scrollTop - feedCardTop(pager, current);
+      const top = pager.scrollTop;
+      const snapTop = feedCardTop(pager, current);
+      const delta = top - snapTop;
+      const cardAtSnap = pager.children[current];
+      if (settledCard !== cardAtSnap) settledCard = null;
+      if (previousTop < snapTop - snapTolerance && delta >= -snapTolerance) settledCard = cardAtSnap;
+      previousTop = top;
       const next = new Set<HTMLElement>();
-      // Reveal the neighbor across the first 16px of travel. Account for snap-position rounding.
-      const neighborOpacity = Math.min(1, Math.max(0, (Math.abs(delta) - 1) / 16));
+      // After a forward snap, a small inertial recoil must not reveal the card we just hid.
+      // A fresh drag reveals it immediately; sustained reverse scrolling fades it back in.
+      const revealStart = snapTolerance + (settledCard && delta < 0 ? fadeDistance : 0);
+      const neighborOpacity = Math.min(1, Math.max(0, (Math.abs(delta) - revealStart) / fadeDistance));
+      if (delta < 0 && neighborOpacity === 1) settledCard = null;
       for (const [index, opacity] of [[current, 1], [current + Math.sign(delta), neighborOpacity]]) {
         const card = pager.children[index] as HTMLElement | undefined;
         if (!card || !opacity) continue;
@@ -52,10 +69,12 @@ export function FeedPager({ scrollerRef, className = '', ...props }: Props) {
     resize.observe(pager);
     const items = new MutationObserver(update);
     items.observe(pager, { childList: true });
+    pager.addEventListener('pointerdown', beginDrag, { passive: true });
     pager.addEventListener('scroll', update, { passive: true });
     return () => {
       resize.disconnect();
       items.disconnect();
+      pager.removeEventListener('pointerdown', beginDrag);
       pager.removeEventListener('scroll', update);
     };
   }, [ref]);
